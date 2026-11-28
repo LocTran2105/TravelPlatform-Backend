@@ -60,6 +60,15 @@ public class AdminModeratorService {
         if (userId == null) {
             throw new IllegalArgumentException("Vui lòng chọn người dùng cần cấp quyền.");
         }
+        return toSummary(promoteToModerator(adminEmail, userId));
+    }
+
+    /**
+     * Cấp ROLE_MODERATOR (dùng chung cho cấp trực tiếp và duyệt đơn ứng tuyển). Nơi gọi đã kiểm tra quyền
+     * quản trị viên và phải đang trong transaction. Khóa dòng người dùng để hai thao tác cùng lúc không ghi đè.
+     */
+    @Transactional
+    public User promoteToModerator(String adminEmail, Long userId) {
         User target = users.findByIdForUpdate(userId)
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy người dùng."));
 
@@ -76,7 +85,7 @@ public class AdminModeratorService {
 
         String oldRole = target.getRole();
         target.setRole(ROLE_MODERATOR);
-        UserSummary saved = toSummary(users.save(target));
+        User saved = users.save(target);
         auditService.log(adminEmail, null, "ADMIN_GRANT_MODERATOR", "USER", target.getId(), oldRole, ROLE_MODERATOR);
         return saved;
     }
@@ -102,12 +111,14 @@ public class AdminModeratorService {
 
     // ------------------------------------------------------------------
 
-    private void requireAdmin(String email) {
+    /** Trả về quản trị viên đang gọi, hoặc AccessDeniedException. */
+    public User requireAdmin(String email) {
         User caller = users.findByEmail(email == null ? "" : email)
                 .orElseThrow(() -> new AccessDeniedException("Bạn cần đăng nhập."));
         if (!ROLE_ADMIN.equals(caller.getRole())) {
             throw new AccessDeniedException("Chỉ quản trị viên mới được quản lý kiểm duyệt viên.");
         }
+        return caller;
     }
 
     private static String describe(String role) {

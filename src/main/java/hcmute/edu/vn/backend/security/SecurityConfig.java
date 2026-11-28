@@ -52,6 +52,11 @@ public class SecurityConfig {
                         // xem bài viết). Sao chép vẫn phải đăng nhập.
                         .requestMatchers(HttpMethod.GET, "/api/posts/*/trip").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/trips/*/reviews").permitAll()
+                        // Bài tuyển kiểm duyệt viên: khách xem được (nộp / rút đơn vẫn phải đăng nhập)
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/moderator-recruitments",
+                                "/api/moderator-recruitments/*"
+                        ).permitAll()
                         // Người cầm link mời được xem trước lời mời khi chưa đăng nhập
                         // (token là chuỗi ngẫu nhiên 256 bit nên không đoán được).
                         .requestMatchers(HttpMethod.GET, "/api/invitations/preview/*").permitAll()

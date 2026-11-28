@@ -47,6 +47,17 @@ public class NotificationEvents {
         dispatch("postTripCopied", () -> writer.postTripCopied(actorId, postId));
     }
 
+    /** Bài tuyển kiểm duyệt viên được đăng lần đầu -> báo cho mọi người dùng thường đang hoạt động. */
+    public void onModeratorRecruitmentPublished(Long recruitmentId, String title) {
+        dispatch("moderatorRecruitmentPublished", () -> writer.moderatorRecruitmentPublished(recruitmentId, title));
+    }
+
+    public void onModeratorApplicationReviewed(boolean approved, Long applicationId, Long applicantId,
+                                               Long recruitmentId, String note) {
+        dispatch("moderatorApplicationReviewed",
+                () -> writer.moderatorApplicationReviewed(approved, applicationId, applicantId, recruitmentId, note));
+    }
+
     public void onContentModerated(boolean hidden, String targetType, Long targetId,
                                    Long authorId, Long postId, String reason) {
         dispatch("contentModerated",

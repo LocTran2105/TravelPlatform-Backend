@@ -36,6 +36,10 @@ public class Notification {
     public static final String CONTENT_HIDDEN = "CONTENT_HIDDEN";
     public static final String CONTENT_RESTORED = "CONTENT_RESTORED";
     public static final String REPORT_REVIEWED = "REPORT_REVIEWED";
+    // Tuyển kiểm duyệt viên
+    public static final String MODERATOR_RECRUITMENT = "MODERATOR_RECRUITMENT";
+    public static final String MODERATOR_APPROVED = "MODERATOR_APPROVED";
+    public static final String MODERATOR_REJECTED = "MODERATOR_REJECTED";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

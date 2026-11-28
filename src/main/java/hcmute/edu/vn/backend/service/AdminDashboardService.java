@@ -5,6 +5,7 @@ import hcmute.edu.vn.backend.dto.AdminDashboardResponse.ActivityDay;
 import hcmute.edu.vn.backend.dto.AdminDashboardResponse.MapPoint;
 import hcmute.edu.vn.backend.dto.AdminDashboardResponse.QueueItem;
 import hcmute.edu.vn.backend.dto.AdminDashboardResponse.TypeCount;
+import hcmute.edu.vn.backend.repository.ModeratorApplicationRepository;
 import hcmute.edu.vn.backend.repository.PartnerApplicationRepository;
 import hcmute.edu.vn.backend.repository.PartnerBusinessRepository;
 import hcmute.edu.vn.backend.repository.PartnerProfileRepository;
@@ -41,6 +42,7 @@ public class AdminDashboardService {
     private final PartnerApplicationRepository applicationRepository;
     private final PartnerBusinessRepository businessRepository;
     private final PartnerSubmissionRepository submissionRepository;
+    private final ModeratorApplicationRepository moderatorApplicationRepository;
     private final EntityManager entityManager;
 
     @Transactional(readOnly = true)
@@ -59,6 +61,7 @@ public class AdminDashboardService {
                 submissionRepository.countByStatus("PENDING"),
                 businessRepository.countByPublicationStatusAndDeletedAtIsNull("PUBLISHED"),
                 countPendingReports(),
+                moderatorApplicationRepository.countByStatus("PENDING"),
                 activity(),
                 queue(),
                 businessTypeMix(),

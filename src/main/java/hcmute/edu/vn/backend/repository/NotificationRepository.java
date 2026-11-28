@@ -45,6 +45,31 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
             """)
     long countPostLikesExcludingOwner(@Param("postId") Long postId, @Param("ownerId") Long ownerId);
 
+    /**
+     * Gửi một thông báo tới MỌI tài khoản người dùng thường (ROLE_TRAVELLER) đang hoạt động bằng MỘT câu SQL.
+     * Khóa chống trùng (recipient_id, dedupe_key) giữ cho mỗi người chỉ nhận một lần dù gọi lại.
+     *
+     * @return số dòng tác động (MySQL tính cả dòng trùng bị bỏ qua là 0)
+     */
+    @Modifying
+    @Query(value = """
+            INSERT INTO notifications
+                (recipient_id, actor_id, type, target_type, target_id, link, message,
+                 actor_count, is_read, dedupe_key, created_at, event_at)
+            SELECT u.id, NULL, :type, :targetType, :targetId, :link, :message,
+                   1, 0, :dedupeKey, :now, :now
+            FROM users u
+            WHERE u.role = 'ROLE_TRAVELLER' AND u.status = 'ACTIVE'
+            ON DUPLICATE KEY UPDATE id = id
+            """, nativeQuery = true)
+    int broadcastToActiveTravellers(@Param("type") String type,
+                                    @Param("targetType") String targetType,
+                                    @Param("targetId") Long targetId,
+                                    @Param("link") String link,
+                                    @Param("message") String message,
+                                    @Param("dedupeKey") String dedupeKey,
+                                    @Param("now") LocalDateTime now);
+
     @Modifying
     @Query("UPDATE Notification n SET n.seen = true WHERE n.recipientId = :recipientId AND n.seen = false")
     int markAllRead(@Param("recipientId") Long recipientId);

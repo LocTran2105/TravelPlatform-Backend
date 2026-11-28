@@ -16,6 +16,8 @@ public record AdminDashboardResponse(
         long pendingSubmissions,
         long publishedBusinesses,
         long pendingReports,
+        // Đơn ứng tuyển kiểm duyệt viên đang chờ xét
+        long pendingModeratorApplications,
         // 14 ngày gần nhất (cũ -> mới), đủ mọi ngày kể cả ngày không có hoạt động
         List<ActivityDay> activity,
         // Việc chờ lâu nhất (địa điểm + đơn đối tác), cũ nhất trước

@@ -228,6 +228,46 @@ public class NotificationWriter {
     }
 
     // =====================================================================
+    // TUYỂN KIỂM DUYỆT VIÊN
+    // =====================================================================
+
+    /** Gửi thông báo bài tuyển cho mọi người dùng thường đang hoạt động (một câu SQL, mỗi người một lần). */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void moderatorRecruitmentPublished(Long recruitmentId, String title) {
+        if (recruitmentId == null) {
+            return;
+        }
+        LocalDateTime now = LocalDateTime.now();
+        repository.broadcastToActiveTravellers(
+                Notification.MODERATOR_RECRUITMENT,
+                "RECRUITMENT",
+                recruitmentId,
+                recruitmentLink(recruitmentId),
+                truncate(title),
+                "RC:" + recruitmentId,
+                now);
+    }
+
+    /** Kết quả xét đơn ứng tuyển: được duyệt (mở khu kiểm duyệt) hoặc bị từ chối (kèm lý do). */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void moderatorApplicationReviewed(boolean approved, Long applicationId, Long applicantId,
+                                             Long recruitmentId, String note) {
+        if (applicationId == null || applicantId == null || !isActive(applicantId)) {
+            return;
+        }
+        String type = approved ? Notification.MODERATOR_APPROVED : Notification.MODERATOR_REJECTED;
+        Notification n = base(applicantId, null, type, "MODERATOR_APPLICATION", applicationId,
+                (approved ? "MA:" : "MJ:") + applicationId);
+        n.setLink(approved ? "/moderation" : recruitmentLink(recruitmentId));
+        n.setMessage(truncate(note));
+        upsertFresh(n);
+    }
+
+    private static String recruitmentLink(Long recruitmentId) {
+        return recruitmentId == null ? "/tuyen-kiem-duyet-vien" : "/tuyen-kiem-duyet-vien/" + recruitmentId;
+    }
+
+    // =====================================================================
     // KIỂM DUYỆT
     // =====================================================================
 

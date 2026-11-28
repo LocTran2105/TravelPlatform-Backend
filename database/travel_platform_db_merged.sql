@@ -1440,3 +1440,63 @@ CREATE TABLE IF NOT EXISTS trip_stays (
     CONSTRAINT fk_trip_stays_place FOREIGN KEY (place_id) REFERENCES places (id) ON DELETE SET NULL,
     CONSTRAINT fk_trip_stays_creator FOREIGN KEY (created_by) REFERENCES users (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+/* ============================================================================
+   TUYỂN KIỂM DUYỆT VIÊN
+   - moderator_recruitments: bài tuyển do quản trị viên đăng.
+       DRAFT (nháp) -> PUBLISHED (đang đăng) <-> HIDDEN (tạm ẩn) -> CLOSED (đóng nhận đơn).
+       is_featured: bài ưu tiên, hiện banner ở trang chủ / Cộng đồng (lấy bài ưu tiên mới nhất).
+       published_at: lần đăng đầu tiên = lúc gửi thông báo cho người dùng (chỉ gửi 1 lần).
+   - moderator_applications: đơn ứng tuyển, mỗi người 1 đơn cho mỗi bài tuyển.
+       PENDING -> APPROVED (được cấp ROLE_MODERATOR) / REJECTED / WITHDRAWN (người nộp rút đơn,
+       được nộp lại -> dùng lại dòng cũ, submitted_at là lần nộp gần nhất).
+   ============================================================================ */
+CREATE TABLE IF NOT EXISTS moderator_recruitments (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    title VARCHAR(255) NOT NULL,
+    summary VARCHAR(500) NULL COMMENT 'Mô tả ngắn, hiện trên banner / thông báo',
+    content TEXT NOT NULL COMMENT 'Yêu cầu, quyền lợi, cách làm việc (văn bản thuần)',
+    cover_image_url VARCHAR(500) NULL,
+    slots INT NULL COMMENT 'Số lượng cần tuyển (NULL = không giới hạn)',
+    deadline DATETIME NULL COMMENT 'Hạn nộp đơn (NULL = không có hạn)',
+    status VARCHAR(20) NOT NULL DEFAULT 'DRAFT' COMMENT 'DRAFT, PUBLISHED, HIDDEN, CLOSED',
+    is_featured BOOLEAN NOT NULL DEFAULT FALSE,
+    featured_at DATETIME NULL COMMENT 'Lúc bật ưu tiên (banner lấy bài mới nhất)',
+    created_by BIGINT NULL,
+    published_at DATETIME NULL COMMENT 'Lần đăng đầu tiên (đã gửi thông báo)',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_mod_recruit_status (status, is_featured, featured_at),
+    KEY idx_mod_recruit_published (status, published_at),
+    CONSTRAINT fk_mod_recruit_creator FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL,
+    CONSTRAINT chk_mod_recruit_status CHECK (status IN ('DRAFT', 'PUBLISHED', 'HIDDEN', 'CLOSED')),
+    CONSTRAINT chk_mod_recruit_slots CHECK (slots IS NULL OR slots > 0)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS moderator_applications (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    recruitment_id BIGINT NOT NULL,
+    user_id BIGINT NOT NULL,
+    motivation TEXT NOT NULL COMMENT 'Vì sao muốn làm kiểm duyệt viên',
+    experience TEXT NULL COMMENT 'Kinh nghiệm kiểm duyệt / quản lý cộng đồng',
+    weekly_hours INT NULL COMMENT 'Số giờ có thể dành mỗi tuần',
+    contact_phone VARCHAR(20) NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING, APPROVED, REJECTED, WITHDRAWN',
+    admin_note TEXT NULL,
+    reviewed_by BIGINT NULL,
+    reviewed_at DATETIME NULL,
+    submitted_at DATETIME NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_mod_app_user (recruitment_id, user_id),
+    KEY idx_mod_app_status (recruitment_id, status, submitted_at),
+    KEY idx_mod_app_pending (status),
+    KEY idx_mod_app_user (user_id),
+    CONSTRAINT fk_mod_app_recruit FOREIGN KEY (recruitment_id) REFERENCES moderator_recruitments(id) ON DELETE CASCADE,
+    CONSTRAINT fk_mod_app_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_mod_app_reviewer FOREIGN KEY (reviewed_by) REFERENCES users(id) ON DELETE SET NULL,
+    CONSTRAINT chk_mod_app_status CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED', 'WITHDRAWN')),
+    CONSTRAINT chk_mod_app_hours CHECK (weekly_hours IS NULL OR weekly_hours BETWEEN 1 AND 168)
+) ENGINE=InnoDB;
