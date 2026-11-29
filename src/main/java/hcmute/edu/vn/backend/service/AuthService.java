@@ -29,6 +29,13 @@ import java.util.UUID;
 @Service // Đánh dấu đây là tầng Service
 public class AuthService {
 
+    /** Sai email hoặc mật khẩu (controller dùng để đếm số lần đăng nhập sai). */
+    public static class BadCredentialsException extends Exception {
+        public BadCredentialsException() {
+            super(BAD_CREDENTIALS);
+        }
+    }
+
     private static final int SAVE_ATTEMPTS = 5;
 
     @Autowired
@@ -42,6 +49,12 @@ public class AuthService {
 
     @Value("${google.client.id}")
     private String googleClientId;
+
+    @Value("${app.frontend-url:http://localhost:5173}")
+    private String frontendUrl;
+
+    /** Một câu chung cho mọi lần đăng nhập sai: không cho người lạ dò email nào đã đăng ký. */
+    public static final String BAD_CREDENTIALS = "Email hoặc mật khẩu không chính xác!";
 
     @Autowired
     private JavaMailSender mailSender;
@@ -115,13 +128,14 @@ public class AuthService {
         Optional<User> userOptional = userRepository.findByEmail(loginRequest.getEmail());
 
         if (userOptional.isEmpty()) {
-            throw new Exception("Không tìm thấy tài khoản với email này!");
+            throw new BadCredentialsException();
         }
 
         User user = userOptional.get();
 
-        if (!passwordEncoder.matches(loginRequest.getPassword(), user.getPasswordHash())) {
-            throw new Exception("Mật khẩu không chính xác!");
+        if (loginRequest.getPassword() == null
+                || !passwordEncoder.matches(loginRequest.getPassword(), user.getPasswordHash())) {
+            throw new BadCredentialsException();
         }
 
         assertAccountUsable(user);
@@ -189,10 +203,11 @@ public class AuthService {
     }
 
     // 1. Logic Gửi Email Quên Mật Khẩu
+    // Email không tồn tại thì lặng lẽ bỏ qua: controller luôn trả cùng một câu trả lời.
     public void processForgotPassword(String email) throws Exception {
-        Optional<User> userOpt = userRepository.findByEmail(email);
+        Optional<User> userOpt = email == null ? Optional.empty() : userRepository.findByEmail(email.trim());
         if (userOpt.isEmpty()) {
-            throw new Exception("Không tìm thấy tài khoản với email này!");
+            return;
         }
 
         User user = userOpt.get();
@@ -203,7 +218,7 @@ public class AuthService {
         userRepository.save(user);
 
         // Gửi email
-        String resetLink = "http://localhost:5173/reset-password?token=" + token; // Link trỏ về ReactJS
+        String resetLink = frontendUrl.replaceAll("/+$", "") + "/reset-password?token=" + token; // Link trỏ về ReactJS
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(user.getEmail());
         message.setSubject("[TravelPlatform] Yêu cầu khôi phục mật khẩu");
@@ -224,8 +239,12 @@ public class AuthService {
             throw new Exception("Token không hợp lệ hoặc không tồn tại!");
         }
 
+        if (newPassword == null || newPassword.isBlank()) {
+            throw new Exception("Mật khẩu mới không được để trống!");
+        }
+
         User user = userOpt.get();
-        if (user.getTokenExpiryDate().isBefore(LocalDateTime.now())) {
+        if (user.getTokenExpiryDate() == null || user.getTokenExpiryDate().isBefore(LocalDateTime.now())) {
             throw new Exception("Token đã hết hạn. Vui lòng yêu cầu lại!");
         }
 

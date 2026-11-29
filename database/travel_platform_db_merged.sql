@@ -14,6 +14,12 @@
    post_comments.status + moderated_*, place_reviews.moderated_*, reports.reason_code/
    resolution + mỗi người báo cáo 1 lần / nội dung, bảng moderation_actions).
 
+   MERGED 2026-11-28/29: posts <-> trips (bản chụp lịch trình), trip_stays (nơi ở),
+   tuyển kiểm duyệt viên (moderator_recruitments / moderator_applications).
+
+   FLYWAY (từ 29/11/2026): cài mới = chạy file này 1 lần rồi khởi động backend; sau đó backend
+   tự chạy các migration mới trong src/main/resources/db/migration. Xem database/README.md.
+
    WARNING:
    - THIS SCRIPT DROPS THE EXISTING DATABASE travel_platform_db COMPLETELY.
    - Export/backup the old database before running this file.
@@ -1443,7 +1449,6 @@ ALTER TABLE trips
     ADD COLUMN cloned_from_post_id BIGINT NULL AFTER cloned_from_trip_id,
     ADD KEY idx_trips_cloned_from_post (cloned_from_post_id),
     ADD CONSTRAINT fk_trips_cloned_from_post FOREIGN KEY (cloned_from_post_id) REFERENCES posts(id) ON DELETE SET NULL;
-=======
 
 -- Nơi ở của chuyến đi (khách sạn/homestay): tách khỏi các điểm đi chơi trong ngày.
 -- Đêm D thuộc stay có check_in_date <= D < check_out_date. Dùng làm điểm xuất phát/kết thúc khi tối ưu lộ trình.
@@ -1527,12 +1532,15 @@ CREATE TABLE IF NOT EXISTS moderator_applications (
     CONSTRAINT chk_mod_app_hours CHECK (weekly_hours IS NULL OR weekly_hours BETWEEN 1 AND 168)
 ) ENGINE=InnoDB;
 
+/* ============================================================================
+   XÁC MINH EMAIL BẰNG MÃ OTP (đăng ký, đổi mật khẩu) - Flyway: V3__xac_minh_email_otp.sql
+   ============================================================================ */
 ALTER TABLE users
     ADD COLUMN email_verified BOOLEAN NOT NULL DEFAULT FALSE
         COMMENT 'Đã xác minh email (mã OTP; đăng nhập Google / đặt lại mật khẩu qua email cũng tính)'
         AFTER token_expiry_date;
 
-        -- 2. Mã xác nhận gửi qua email (OTP 6 số)
+-- Mã xác nhận gửi qua email (OTP 6 số)
 CREATE TABLE IF NOT EXISTS email_verification_codes (
     id BIGINT NOT NULL AUTO_INCREMENT,
     user_id BIGINT NOT NULL,
@@ -1548,3 +1556,60 @@ CREATE TABLE IF NOT EXISTS email_verification_codes (
     CONSTRAINT fk_email_code_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     CONSTRAINT chk_email_code_purpose CHECK (purpose IN ('REGISTER', 'CHANGE_PASSWORD'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+/* ============================================================================
+   THỦ TỤC HỖ TRỢ MIGRATION (Flyway) - giống hệt V2__dong_bo_thay_doi_gan_day.sql
+   Từ 29/11/2026 backend tự cập nhật DB bằng Flyway (src/main/resources/db/migration).
+   Mỗi thay đổi cấu trúc DB mới: tạo file V{n}__mo_ta.sql VÀ dán nguyên nội dung đó vào
+   cuối file này (cài mới từ file này vẫn đủ bảng). Xem database/README.md.
+   ============================================================================ */
+DROP PROCEDURE IF EXISTS tp_add_column;
+DROP PROCEDURE IF EXISTS tp_modify_column;
+DROP PROCEDURE IF EXISTS tp_add_index;
+DROP PROCEDURE IF EXISTS tp_add_fk;
+DROP PROCEDURE IF EXISTS tp_exec;
+
+DELIMITER $$
+
+CREATE PROCEDURE tp_exec(IN p_sql TEXT)
+BEGIN
+    SET @tp_sql = p_sql;
+    PREPARE tp_stmt FROM @tp_sql;
+    EXECUTE tp_stmt;
+    DEALLOCATE PREPARE tp_stmt;
+END$$
+
+CREATE PROCEDURE tp_add_column(IN p_table VARCHAR(64), IN p_column VARCHAR(64), IN p_definition TEXT)
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM information_schema.COLUMNS
+                   WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = p_table AND COLUMN_NAME = p_column) THEN
+        CALL tp_exec(CONCAT('ALTER TABLE `', p_table, '` ADD COLUMN `', p_column, '` ', p_definition));
+    END IF;
+END$$
+
+CREATE PROCEDURE tp_modify_column(IN p_table VARCHAR(64), IN p_column VARCHAR(64), IN p_definition TEXT)
+BEGIN
+    IF EXISTS (SELECT 1 FROM information_schema.COLUMNS
+               WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = p_table AND COLUMN_NAME = p_column) THEN
+        CALL tp_exec(CONCAT('ALTER TABLE `', p_table, '` MODIFY COLUMN `', p_column, '` ', p_definition));
+    END IF;
+END$$
+
+CREATE PROCEDURE tp_add_index(IN p_table VARCHAR(64), IN p_index VARCHAR(64), IN p_definition TEXT)
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM information_schema.STATISTICS
+                   WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = p_table AND INDEX_NAME = p_index) THEN
+        CALL tp_exec(CONCAT('ALTER TABLE `', p_table, '` ADD ', p_definition));
+    END IF;
+END$$
+
+CREATE PROCEDURE tp_add_fk(IN p_table VARCHAR(64), IN p_fk VARCHAR(64), IN p_definition TEXT)
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM information_schema.TABLE_CONSTRAINTS
+                   WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = p_table
+                     AND CONSTRAINT_NAME = p_fk AND CONSTRAINT_TYPE = 'FOREIGN KEY') THEN
+        CALL tp_exec(CONCAT('ALTER TABLE `', p_table, '` ADD ', p_definition));
+    END IF;
+END$$
+
+DELIMITER ;
