@@ -5,8 +5,10 @@ import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
 import com.google.api.client.http.javanet.NetHttpTransport;
 import com.google.api.client.json.gson.GsonFactory;
 import hcmute.edu.vn.backend.dto.AuthResponse;
+import hcmute.edu.vn.backend.dto.EmailVerificationDtos.CodeSentResponse;
 import hcmute.edu.vn.backend.dto.LoginRequest;
 import hcmute.edu.vn.backend.dto.SignupRequest;
+import hcmute.edu.vn.backend.entity.EmailVerificationCode;
 import hcmute.edu.vn.backend.entity.User;
 import hcmute.edu.vn.backend.repository.UserRepository;
 import hcmute.edu.vn.backend.security.JwtUtils;
@@ -17,6 +19,7 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -43,25 +46,68 @@ public class AuthService {
     @Autowired
     private JavaMailSender mailSender;
 
-    // Logic Đăng ký
-    public void registerUser(SignupRequest signUpRequest) throws Exception {
-        if (userRepository.existsByEmail(signUpRequest.getEmail())) {
+    @Autowired
+    private VerificationCodeService verificationCodeService;
+
+    /**
+     * Logic Đăng ký: tạo tài khoản CHƯA xác minh và gửi mã 6 số về email.
+     * Email đã có tài khoản nhưng chưa xác minh (vd. người khác gõ nhầm email của bạn, hoặc bạn đăng ký
+     * lại vì không nhận được mã) thì cho đăng ký lại: cập nhật thông tin và gửi mã mới.
+     */
+    public CodeSentResponse registerUser(SignupRequest signUpRequest) throws Exception {
+        String email = signUpRequest.getEmail() == null ? "" : signUpRequest.getEmail().trim();
+        if (email.isEmpty()) {
+            throw new Exception("Vui lòng nhập email!");
+        }
+        if (signUpRequest.getPassword() == null || signUpRequest.getPassword().isEmpty()) {
+            throw new Exception("Vui lòng nhập mật khẩu!");
+        }
+
+        User existing = userRepository.findByEmail(email).orElse(null);
+        if (existing != null && existing.isEmailVerified()) {
             throw new Exception("Email đã được sử dụng!");
         }
-        if (signUpRequest.getPhoneNumber() != null && userRepository.existsByPhoneNumber(signUpRequest.getPhoneNumber())) {
+        String phone = signUpRequest.getPhoneNumber();
+        if (phone != null && userRepository.findByPhoneNumber(phone)
+                .filter(owner -> existing == null || !owner.getId().equals(existing.getId()))
+                .isPresent()) {
             throw new Exception("Số điện thoại đã được sử dụng!");
         }
 
-        User user = new User();
-        user.setEmail(signUpRequest.getEmail());
-        user.setPhoneNumber(signUpRequest.getPhoneNumber());
+        User user = existing != null ? existing : new User();
+        user.setEmail(email);
+        user.setPhoneNumber(phone);
         user.setFullName(signUpRequest.getFullName());
         user.setPasswordHash(passwordEncoder.encode(signUpRequest.getPassword()));
         user.setRole("ROLE_TRAVELLER");
         user.setStatus("ACTIVE");
+        user.setEmailVerified(false);
 
         // Username tự tạo từ email (đăng ký thường và đăng nhập Google dùng chung một hàm)
-        saveWithUniqueUsername(user);
+        user = existing != null ? userRepository.save(user) : saveWithUniqueUsername(user);
+
+        return verificationCodeService.sendCode(user, EmailVerificationCode.REGISTER, null);
+    }
+
+    /** Nhập mã xác minh email. Đúng mã thì tài khoản được kích hoạt (đăng nhập được). */
+    @Transactional
+    public void verifyEmail(String email, String code) throws Exception {
+        User user = findByEmailOrThrow(email);
+        if (user.isEmailVerified()) {
+            return; // đã xác minh trước đó (vd. bấm xác nhận hai lần): coi như thành công
+        }
+        verificationCodeService.consume(user.getId(), EmailVerificationCode.REGISTER, code);
+        user.setEmailVerified(true);
+        userRepository.save(user);
+    }
+
+    /** Gửi lại mã xác minh email (giới hạn 1 lần mỗi 60 giây). */
+    public CodeSentResponse resendVerification(String email) throws Exception {
+        User user = findByEmailOrThrow(email);
+        if (user.isEmailVerified()) {
+            throw new Exception("Email này đã được xác minh. Bạn có thể đăng nhập ngay.");
+        }
+        return verificationCodeService.sendCode(user, EmailVerificationCode.REGISTER, null);
     }
 
     // Logic Đăng nhập
@@ -79,6 +125,11 @@ public class AuthService {
         }
 
         assertAccountUsable(user);
+
+        // Kiểm tra sau mật khẩu: chỉ người biết mật khẩu mới biết tài khoản đang chờ xác minh
+        if (!user.isEmailVerified()) {
+            throw new EmailNotVerifiedException(user.getEmail());
+        }
 
         String jwtToken = jwtUtils.generateJwtTokenFromEmail(user.getEmail());
 
@@ -115,6 +166,7 @@ public class AuthService {
             user.setFullName(name != null && !name.isBlank() ? name.trim() : email.split("@")[0]);
             user.setRole("ROLE_TRAVELLER");
             user.setStatus("ACTIVE");
+            user.setEmailVerified(true); // Google đã xác minh email này
             user.setPasswordHash(passwordEncoder.encode(java.util.UUID.randomUUID().toString()));
             // Xử lý tạm số điện thoại để không bị lỗi null
             user.setPhoneNumber(String.valueOf(System.currentTimeMillis()).substring(3));
@@ -123,6 +175,11 @@ public class AuthService {
         } else {
             // Tài khoản đã có: Google cũng phải tuân thủ trạng thái khóa / ngừng hoạt động
             assertAccountUsable(user);
+            // Đăng ký thường nhưng chưa nhập mã: đăng nhập Google chứng minh được quyền sở hữu email
+            if (!user.isEmailVerified()) {
+                user.setEmailVerified(true);
+                user = userRepository.save(user);
+            }
         }
 
         String jwt = jwtUtils.generateJwtTokenFromEmail(user.getEmail());
@@ -176,12 +233,23 @@ public class AuthService {
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         user.setResetPasswordToken(null);
         user.setTokenExpiryDate(null);
+        // Mở được link trong email = sở hữu email này
+        user.setEmailVerified(true);
         userRepository.save(user);
     }
 
     // ------------------------------------------------------------------
     // HỖ TRỢ
     // ------------------------------------------------------------------
+
+    private User findByEmailOrThrow(String email) throws Exception {
+        String normalized = email == null ? "" : email.trim();
+        if (normalized.isEmpty()) {
+            throw new Exception("Vui lòng nhập email!");
+        }
+        return userRepository.findByEmail(normalized)
+                .orElseThrow(() -> new Exception("Không tìm thấy tài khoản với email này!"));
+    }
 
     /** Chỉ tài khoản ACTIVE mới được đăng nhập (khớp với AuthTokenFilter). */
     private void assertAccountUsable(User user) throws Exception {

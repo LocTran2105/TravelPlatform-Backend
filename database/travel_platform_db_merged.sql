@@ -7,6 +7,9 @@
    lời mời, link chia sẻ, lịch sử thao tác (trip_activities), ảnh bìa (cover_images,
    trips.cover_image_url), users.username, posts.visibility/status.
 
+   MERGED 2026-11-29: xác minh email bằng mã OTP khi đăng ký và đổi mật khẩu
+   (users.email_verified, bảng email_verification_codes).
+
    MERGED 2026-11-27: module báo cáo / kiểm duyệt nội dung (ROLE_MODERATOR,
    post_comments.status + moderated_*, place_reviews.moderated_*, reports.reason_code/
    resolution + mỗi người báo cáo 1 lần / nội dung, bảng moderation_actions).
@@ -68,6 +71,8 @@ CREATE TABLE users (
         COMMENT 'ACTIVE, LOCKED, DISABLED',
     reset_password_token VARCHAR(255) NULL,
     token_expiry_date DATETIME NULL,
+    email_verified BOOLEAN NOT NULL DEFAULT FALSE
+        COMMENT 'Đã xác minh email (mã OTP; đăng nhập Google / đặt lại mật khẩu qua email cũng tính)',
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
@@ -77,6 +82,27 @@ CREATE TABLE users (
     KEY idx_users_role_status (role, status),
     CONSTRAINT chk_users_role CHECK (role IN ('ROLE_TRAVELLER', 'ROLE_PARTNER', 'ROLE_MODERATOR', 'ROLE_ADMIN')),
     CONSTRAINT chk_users_status CHECK (status IN ('ACTIVE', 'LOCKED', 'DISABLED'))
+) ENGINE=InnoDB;
+
+/* Mã xác nhận gửi qua email (OTP 6 số).
+   - REGISTER: xác minh email khi đăng ký (users.email_verified = TRUE khi nhập đúng).
+   - CHANGE_PASSWORD: xác nhận đổi mật khẩu; pending_password_hash là mật khẩu mới chờ áp dụng.
+   Mỗi người chỉ có 1 mã đang hiệu lực cho mỗi mục đích; gửi lại thì thay mã cũ.
+   Chỉ lưu BCrypt của mã, hết hạn sau 10 phút, sai 5 lần phải gửi mã mới. */
+CREATE TABLE email_verification_codes (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    user_id BIGINT NOT NULL,
+    purpose VARCHAR(30) NOT NULL COMMENT 'REGISTER, CHANGE_PASSWORD',
+    code_hash VARCHAR(255) NOT NULL COMMENT 'BCrypt của mã 6 số',
+    pending_password_hash VARCHAR(255) NULL COMMENT 'CHANGE_PASSWORD: mật khẩu mới (đã băm) chờ xác nhận',
+    attempts INT NOT NULL DEFAULT 0 COMMENT 'Số lần nhập sai',
+    expires_at DATETIME NOT NULL,
+    sent_at DATETIME NOT NULL COMMENT 'Lần gửi gần nhất (giới hạn gửi lại)',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_email_code_user_purpose (user_id, purpose),
+    CONSTRAINT fk_email_code_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT chk_email_code_purpose CHECK (purpose IN ('REGISTER', 'CHANGE_PASSWORD'))
 ) ENGINE=InnoDB;
 
 /* ============================================================================
@@ -1156,9 +1182,9 @@ CREATE TABLE ai_usage_logs (
    Sau khi chạy hết file này, bảng users có thêm cột username (NOT NULL, 3-10 ký tự
    a-z 0-9 . _ -), nên câu INSERT phải có username:
 
-   INSERT INTO users (email, username, password_hash, full_name, role, status)
+   INSERT INTO users (email, username, password_hash, full_name, role, status, email_verified)
    VALUES ('admin@your-domain.vn', 'admin', '<BCrypt-hash-generated-by-your-app>',
-           'System Administrator', 'ROLE_ADMIN', 'ACTIVE');
+           'System Administrator', 'ROLE_ADMIN', 'ACTIVE', TRUE);
 
    Public registration must ALWAYS assign ROLE_TRAVELLER in AuthService.
    Partner applications are submitted separately; only after admin approval:
@@ -1500,3 +1526,25 @@ CREATE TABLE IF NOT EXISTS moderator_applications (
     CONSTRAINT chk_mod_app_status CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED', 'WITHDRAWN')),
     CONSTRAINT chk_mod_app_hours CHECK (weekly_hours IS NULL OR weekly_hours BETWEEN 1 AND 168)
 ) ENGINE=InnoDB;
+
+ALTER TABLE users
+    ADD COLUMN email_verified BOOLEAN NOT NULL DEFAULT FALSE
+        COMMENT 'Đã xác minh email (mã OTP; đăng nhập Google / đặt lại mật khẩu qua email cũng tính)'
+        AFTER token_expiry_date;
+
+        -- 2. Mã xác nhận gửi qua email (OTP 6 số)
+CREATE TABLE IF NOT EXISTS email_verification_codes (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    user_id BIGINT NOT NULL,
+    purpose VARCHAR(30) NOT NULL COMMENT 'REGISTER, CHANGE_PASSWORD',
+    code_hash VARCHAR(255) NOT NULL COMMENT 'BCrypt của mã 6 số',
+    pending_password_hash VARCHAR(255) NULL COMMENT 'CHANGE_PASSWORD: mật khẩu mới (đã băm) chờ xác nhận',
+    attempts INT NOT NULL DEFAULT 0 COMMENT 'Số lần nhập sai',
+    expires_at DATETIME NOT NULL,
+    sent_at DATETIME NOT NULL COMMENT 'Lần gửi gần nhất (giới hạn gửi lại)',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_email_code_user_purpose (user_id, purpose),
+    CONSTRAINT fk_email_code_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT chk_email_code_purpose CHECK (purpose IN ('REGISTER', 'CHANGE_PASSWORD'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

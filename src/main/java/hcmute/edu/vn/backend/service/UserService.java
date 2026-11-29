@@ -1,8 +1,10 @@
 package hcmute.edu.vn.backend.service;
 
+import hcmute.edu.vn.backend.dto.EmailVerificationDtos.CodeSentResponse;
 import hcmute.edu.vn.backend.dto.UpdateProfileRequest;
 import hcmute.edu.vn.backend.dto.UserMinimalDTO;
 import hcmute.edu.vn.backend.dto.UserProfileDTO;
+import hcmute.edu.vn.backend.entity.EmailVerificationCode;
 import hcmute.edu.vn.backend.entity.User;
 import hcmute.edu.vn.backend.repository.FollowRepository;
 import hcmute.edu.vn.backend.repository.UserRepository;
@@ -24,6 +26,12 @@ public class UserService {
 
     @Autowired
     private FollowRepository followRepository;
+
+    @Autowired
+    private VerificationCodeService verificationCodeService;
+
+    @Autowired
+    private MailService mailService;
 
     // 1. Lấy thông tin User
     public UserProfileDTO getUserProfile(String email) throws Exception {
@@ -79,18 +87,54 @@ public class UserService {
         userRepository.save(user);
     }
 
-    // 3. Đổi mật khẩu
-    @Transactional
-    public void changePassword(String email, String oldPassword, String newPassword) throws Exception {
+    // 3. Đổi mật khẩu (2 bước: kiểm tra mật khẩu cũ + gửi mã về email -> nhập đúng mã mới đổi)
+
+    /** Bước 1: kiểm tra mật khẩu hiện tại, giữ mật khẩu mới (đã băm) chờ xác nhận và gửi mã 6 số về email. */
+    public CodeSentResponse requestPasswordChange(String email, String oldPassword, String newPassword) throws Exception {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new Exception("Không tìm thấy người dùng"));
 
-        if (!passwordEncoder.matches(oldPassword, user.getPasswordHash())) {
+        if (oldPassword == null || !passwordEncoder.matches(oldPassword, user.getPasswordHash())) {
             throw new Exception("Mật khẩu hiện tại không chính xác!");
         }
+        if (newPassword == null || newPassword.isEmpty()) {
+            throw new Exception("Vui lòng nhập mật khẩu mới!");
+        }
+        if (passwordEncoder.matches(newPassword, user.getPasswordHash())) {
+            throw new Exception("Mật khẩu mới phải khác mật khẩu hiện tại!");
+        }
 
-        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        return verificationCodeService.sendCode(user, EmailVerificationCode.CHANGE_PASSWORD,
+                passwordEncoder.encode(newPassword));
+    }
+
+    /** Gửi lại mã cho yêu cầu đổi mật khẩu đang chờ (giữ nguyên mật khẩu mới đã nhập). */
+    public CodeSentResponse resendPasswordChangeCode(String email) throws Exception {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new Exception("Không tìm thấy người dùng"));
+        EmailVerificationCode pending = verificationCodeService.findPending(user.getId(), EmailVerificationCode.CHANGE_PASSWORD);
+        if (pending == null || pending.getPendingPasswordHash() == null) {
+            throw new Exception("Không có yêu cầu đổi mật khẩu nào đang chờ. Vui lòng nhập lại mật khẩu.");
+        }
+        return verificationCodeService.sendCode(user, EmailVerificationCode.CHANGE_PASSWORD,
+                pending.getPendingPasswordHash());
+    }
+
+    /** Bước 2: nhập đúng mã thì áp dụng mật khẩu mới và gửi email thông báo. */
+    @Transactional
+    public void confirmPasswordChange(String email, String code) throws Exception {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new Exception("Không tìm thấy người dùng"));
+
+        // Sai mã: checked Exception nên số lần nhập sai vẫn được lưu (không rollback)
+        EmailVerificationCode record = verificationCodeService.consume(user.getId(), EmailVerificationCode.CHANGE_PASSWORD, code);
+        if (record.getPendingPasswordHash() == null) {
+            throw new Exception("Yêu cầu đổi mật khẩu không hợp lệ. Vui lòng thử lại.");
+        }
+
+        user.setPasswordHash(record.getPendingPasswordHash());
         userRepository.save(user);
+        mailService.sendPasswordChangedNotice(user.getEmail(), user.getFullName());
     }
 
     //4. Trang hồ sơ cá nhân, hiển thị thông tin

@@ -59,6 +59,10 @@ public class User {
     @Column(name = "token_expiry_date")
     private LocalDateTime tokenExpiryDate;
 
+    /** Đã xác minh email (mã OTP khi đăng ký; đăng nhập Google / đặt lại mật khẩu qua email cũng tính). */
+    @Column(name = "email_verified", nullable = false)
+    private boolean emailVerified = false;
+
     @Column(name = "created_at", insertable = false, updatable = false)
     private LocalDateTime createdAt;
 

@@ -54,6 +54,18 @@ public class MailService {
             Long recruitmentId,
             String note) {}
 
+    /**
+     * Mã xác nhận 6 số gửi qua email.
+     *
+     * @param changePassword true: xác nhận đổi mật khẩu; false: xác minh email khi đăng ký
+     */
+    public record VerificationCodeMail(
+            String toEmail,
+            String fullName,
+            String code,
+            boolean changePassword,
+            int expiresInMinutes) {}
+
     private final JavaMailSender mailSender;
     private final String fromAddress;
     private final String frontendUrl;
@@ -135,11 +147,143 @@ public class MailService {
         });
     }
 
+    /**
+     * Gửi mã xác nhận NGAY (đồng bộ) và ném lỗi nếu gửi thất bại, để người dùng biết mà gửi lại
+     * thay vì chờ một email không bao giờ tới.
+     */
+    public void sendVerificationCode(VerificationCodeMail mail) throws MessagingException, UnsupportedEncodingException {
+        MimeMessage message = mailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+        if (!fromAddress.isEmpty()) {
+            helper.setFrom(fromAddress, "TravelPlatform");
+        }
+        helper.setTo(mail.toEmail());
+        helper.setSubject(buildCodeSubject(mail));
+        helper.setText(buildCodePlainText(mail), buildCodeHtml(mail));
+        mailSender.send(message);
+    }
+
+    /** Gửi bất đồng bộ email báo mật khẩu vừa được đổi; không ném lỗi ra ngoài. */
+    public void sendPasswordChangedNotice(String toEmail, String fullName) {
+        if (!notBlank(toEmail)) return;
+        LocalDateTime changedAt = LocalDateTime.now();
+        executor.execute(() -> {
+            try {
+                String link = buildLink("/login");
+                MimeMessage message = mailSender.createMimeMessage();
+                MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+                if (!fromAddress.isEmpty()) {
+                    helper.setFrom(fromAddress, "TravelPlatform");
+                }
+                helper.setTo(toEmail);
+                helper.setSubject("Mật khẩu TravelPlatform của bạn vừa được thay đổi");
+                helper.setText(buildPasswordChangedPlainText(fullName, changedAt, link),
+                        buildPasswordChangedHtml(fullName, changedAt, link));
+                mailSender.send(message);
+            } catch (Exception e) {
+                log.error("Không gửi được email báo đổi mật khẩu (người nhận: {}): {}",
+                        maskForLog(toEmail), e.getMessage());
+            }
+        });
+    }
+
     /** Ghép đường dẫn frontend: buildLink("/moderation") -> "http://localhost:5173/moderation". */
     String buildLink(String path) {
         String base = frontendUrl;
         while (base.endsWith("/")) base = base.substring(0, base.length() - 1);
         return base + path;
+    }
+
+    // ------------------------------------------------------------------
+    // Email mã xác nhận (đăng ký / đổi mật khẩu) và báo đổi mật khẩu
+    // ------------------------------------------------------------------
+
+    static String buildCodeSubject(VerificationCodeMail m) {
+        return m.changePassword()
+                ? m.code() + " là mã xác nhận đổi mật khẩu TravelPlatform"
+                : m.code() + " là mã xác minh email TravelPlatform của bạn";
+    }
+
+    static String buildCodePlainText(VerificationCodeMail m) {
+        String name = notBlank(m.fullName()) ? clean(m.fullName()) : "bạn";
+        StringBuilder sb = new StringBuilder();
+        sb.append("Chào ").append(name).append(",\n\n");
+        sb.append(m.changePassword()
+                ? "Bạn vừa yêu cầu đổi mật khẩu tài khoản TravelPlatform. Nhập mã sau để xác nhận:\n\n"
+                : "Cảm ơn bạn đã đăng ký TravelPlatform. Nhập mã sau để xác minh email và kích hoạt tài khoản:\n\n");
+        sb.append("    ").append(m.code()).append("\n\n");
+        sb.append("Mã có hiệu lực trong ").append(m.expiresInMinutes()).append(" phút và chỉ dùng được một lần. ")
+                .append("Không chia sẻ mã này cho bất kỳ ai, kể cả người tự nhận là nhân viên TravelPlatform.\n\n");
+        sb.append(m.changePassword()
+                ? "Nếu bạn không yêu cầu đổi mật khẩu, hãy bỏ qua email này: mật khẩu sẽ không thay đổi. "
+                        + "Có người đã biết mật khẩu hiện tại của bạn, nên hãy đổi mật khẩu càng sớm càng tốt.\n\n"
+                : "Nếu bạn không đăng ký tài khoản, hãy bỏ qua email này.\n\n");
+        sb.append("TravelPlatform");
+        return sb.toString();
+    }
+
+    static String buildCodeHtml(VerificationCodeMail m) {
+        String name = esc(notBlank(m.fullName()) ? clean(m.fullName()) : "bạn");
+        String heading = m.changePassword() ? "Xác nhận đổi mật khẩu" : "Xác minh địa chỉ email";
+        String intro = m.changePassword()
+                ? "Chào <strong style=\"color:#0f172a;\">" + name + "</strong>, bạn vừa yêu cầu đổi mật khẩu tài khoản TravelPlatform. Nhập mã dưới đây để xác nhận."
+                : "Chào <strong style=\"color:#0f172a;\">" + name + "</strong>, cảm ơn bạn đã đăng ký TravelPlatform. Nhập mã dưới đây để xác minh email và kích hoạt tài khoản.";
+        String footer = m.changePassword()
+                ? "Nếu bạn không yêu cầu đổi mật khẩu, hãy bỏ qua email này: mật khẩu sẽ không thay đổi. "
+                        + "Có người đã biết mật khẩu hiện tại của bạn, nên hãy đổi mật khẩu càng sớm càng tốt."
+                : "Nếu bạn không đăng ký tài khoản TravelPlatform, hãy bỏ qua email này.";
+
+        String body = "<p style=\"margin:0 0 20px;font-size:15px;line-height:1.6;color:#475569;\">" + intro + "</p>"
+                + "<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 auto 18px;\"><tr>"
+                + "<td style=\"background:#fff5f3;border:1px dashed #ffb4a8;border-radius:14px;padding:16px 30px;"
+                + "font-family:Consolas,Menlo,monospace;font-size:32px;font-weight:800;letter-spacing:10px;color:#0f172a;\">"
+                + esc(m.code()) + "</td></tr></table>"
+                + "<p style=\"margin:0 0 20px;font-size:13px;line-height:1.6;color:#64748b;text-align:center;\">"
+                + "Mã có hiệu lực trong <strong>" + m.expiresInMinutes() + " phút</strong> và chỉ dùng được một lần.<br>"
+                + "Không chia sẻ mã này cho bất kỳ ai, kể cả người tự nhận là nhân viên TravelPlatform.</p>";
+        return emailLayout(heading, "#0f172a", body, footer);
+    }
+
+    static String buildPasswordChangedPlainText(String fullName, LocalDateTime changedAt, String link) {
+        String name = notBlank(fullName) ? clean(fullName) : "bạn";
+        return "Chào " + name + ",\n\n"
+                + "Mật khẩu tài khoản TravelPlatform của bạn đã được thay đổi lúc " + changedAt.format(DATE_TIME) + ".\n\n"
+                + "Nếu đó là bạn, bạn không cần làm gì thêm.\n"
+                + "Nếu không phải bạn, hãy dùng chức năng \"Quên mật khẩu\" ở trang đăng nhập để lấy lại tài khoản ngay:\n"
+                + link + "\n\n"
+                + "TravelPlatform";
+    }
+
+    static String buildPasswordChangedHtml(String fullName, LocalDateTime changedAt, String link) {
+        String name = esc(notBlank(fullName) ? clean(fullName) : "bạn");
+        String href = esc(link);
+        String body = "<p style=\"margin:0 0 18px;font-size:15px;line-height:1.6;color:#475569;\">Chào <strong style=\"color:#0f172a;\">"
+                + name + "</strong>, mật khẩu tài khoản TravelPlatform của bạn đã được thay đổi lúc <strong style=\"color:#0f172a;\">"
+                + esc(changedAt.format(DATE_TIME)) + "</strong>.</p>"
+                + infoBox("Không phải bạn?", "Hãy dùng chức năng <strong>Quên mật khẩu</strong> ở trang đăng nhập để đặt lại mật khẩu ngay.",
+                        "#fef2f2", "#fecaca")
+                + "<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 auto 22px;\"><tr><td style=\"background:#FF5645;border-radius:999px;\">"
+                + "<a href=\"" + href + "\" style=\"display:inline-block;padding:13px 34px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;\">Đến trang đăng nhập</a>"
+                + "</td></tr></table>";
+        return emailLayout("Mật khẩu đã được thay đổi", "#0f172a", body,
+                "Nếu đó là bạn, bạn không cần làm gì thêm. Email này được gửi tự động để bảo vệ tài khoản của bạn.");
+    }
+
+    /** Khung chung (logo, tiêu đề, nội dung, chân email). bodyHtml phải đã được escape; heading/footer là chữ thường. */
+    private static String emailLayout(String heading, String headingColor, String bodyHtml, String footer) {
+        return "<!DOCTYPE html><html lang=\"vi\"><head><meta charset=\"UTF-8\">"
+                + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"></head>"
+                + "<body style=\"margin:0;padding:0;background:#f1f5f9;font-family:Segoe UI,Arial,sans-serif;\">"
+                + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f1f5f9;padding:32px 12px;\"><tr><td align=\"center\">"
+                + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:520px;background:#ffffff;border-radius:16px;overflow:hidden;\">"
+                + "<tr><td style=\"padding:22px 32px;border-bottom:1px solid #f1f5f9;font-size:18px;font-weight:800;color:#0f172a;\">"
+                + "<span style=\"color:#FF5645;\">&#9679;</span> TravelPlatform</td></tr>"
+                + "<tr><td style=\"padding:28px 32px 8px;\">"
+                + "<h1 style=\"margin:0 0 10px;font-size:22px;line-height:1.3;color:" + headingColor + ";\">" + esc(heading) + "</h1>"
+                + bodyHtml
+                + "</td></tr>"
+                + "<tr><td style=\"padding:16px 32px 24px;font-size:12px;line-height:1.6;color:#94a3b8;border-top:1px solid #f1f5f9;\">" + esc(footer) + "</td></tr>"
+                + "</table></td></tr></table></body></html>";
     }
 
     // ------------------------------------------------------------------
