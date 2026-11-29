@@ -392,6 +392,233 @@ public class ItineraryOptimizationService {
         return "Đổi thứ tự giúp " + String.join(", ", parts) + ".";
     }
 
+    // ====================================================================== chế độ "Đang đi"
+
+    private static final java.time.ZoneId VN_ZONE = java.time.ZoneId.of("Asia/Ho_Chi_Minh");
+    private static final Pattern CLOCK = Pattern.compile("^\\s*(\\d{1,2}):(\\d{2})\\s*$");
+    /** Trễ từ chừng này phút trở lên thì coi là chậm kế hoạch và gợi ý sắp xếp lại. */
+    private static final int LATE_THRESHOLD_MINUTES = 15;
+    private static final int OVERTIME_THRESHOLD_MINUTES = 30;
+
+    /**
+     * Chế độ "Đang đi": từ vị trí + giờ hiện tại, tính điểm kế tiếp, giờ đến dự kiến của các điểm CHƯA đến
+     * (giữ thứ tự hiện tại) và đề xuất thứ tự tốt hơn cho phần còn lại của ngày (dùng lại {@link ItineraryOptimizer}
+     * với strictStart: xuất phát đúng lúc này).
+     */
+    @Transactional(readOnly = true)
+    public TodayResponse today(Long tripId, TodayRequest request, String email) {
+        Trip trip = accessService.requireMember(tripId, email);
+        TripPreference preference = trip.getPreference();
+        String transport = firstNonBlank(request == null ? null : request.transport(),
+                preference == null ? null : preference.getPreferredTransport(), "MOTORBIKE").toUpperCase(Locale.ROOT);
+        String intensity = firstNonBlank(request == null ? null : request.intensity(),
+                preference == null ? null : preference.getIntensity(), "BALANCED").toUpperCase(Locale.ROOT);
+        List<String> tripTags = preference == null || preference.getPreferenceTags() == null
+                ? List.of() : preference.getPreferenceTags();
+
+        List<TripDay> days = sortedDays(trip);
+        List<DayOption> options = days.stream()
+                .map(d -> new DayOption(d.getId(), d.getDayNumber(), knownDate(trip, d))).toList();
+        java.time.ZonedDateTime clock = java.time.ZonedDateTime.now(VN_ZONE);
+        LocalDate today = clock.toLocalDate();
+        Integer simulatedMinute = parseClock(request == null ? null : request.time());
+        int nowMinute = simulatedMinute != null ? simulatedMinute : clock.getHour() * 60 + clock.getMinute();
+        String nowLabel = TimeWindow.format(nowMinute);
+        String signature = signature(trip);
+
+        if (days.isEmpty()) {
+            return emptyToday(tripId, "NO_DAYS", "Chuyến đi chưa có ngày nào trong lịch trình.", nowLabel,
+                    simulatedMinute != null, null, null, signature, options);
+        }
+
+        // Chọn ngày: theo yêu cầu (xem thử) hoặc ngày trùng hôm nay
+        int index = -1;
+        Long requestedDay = request == null ? null : request.dayId();
+        if (requestedDay != null) {
+            for (int i = 0; i < days.size(); i++) if (days.get(i).getId().equals(requestedDay)) index = i;
+            if (index < 0) throw new TripAccessException(HttpStatus.BAD_REQUEST, "Ngày không thuộc chuyến đi này.");
+        } else {
+            for (int i = 0; i < days.size(); i++) if (today.equals(knownDate(trip, days.get(i)))) index = i;
+            if (index < 0) {
+                LocalDate first = knownDate(trip, days.get(0));
+                LocalDate last = knownDate(trip, days.get(days.size() - 1));
+                if (first == null) {
+                    return emptyToday(tripId, "NO_DATES", "Chuyến đi chưa đặt ngày đi. Chọn một ngày để xem thử chế độ Đang đi.",
+                            nowLabel, simulatedMinute != null, null, null, signature, options);
+                }
+                if (today.isBefore(first)) {
+                    int until = (int) java.time.temporal.ChronoUnit.DAYS.between(today, first);
+                    return emptyToday(tripId, "BEFORE_TRIP", "Còn " + until + " ngày nữa là tới chuyến đi.",
+                            nowLabel, simulatedMinute != null, until, null, signature, options);
+                }
+                String status = last != null && today.isAfter(last) ? "AFTER_TRIP" : "NO_DAY";
+                return emptyToday(tripId, status, "AFTER_TRIP".equals(status)
+                                ? "Chuyến đi đã kết thúc." : "Hôm nay không có trong lịch trình của chuyến đi.",
+                        nowLabel, simulatedMinute != null, null, null, signature, options);
+            }
+        }
+        TripDay day = days.get(index);
+        LocalDate date = dateOf(trip, day);
+        boolean simulated = simulatedMinute != null || requestedDay != null && !today.equals(knownDate(trip, day));
+        List<TripStay> stays = stayService.staysOf(tripId);
+        Anchor[] anchors = anchorsFor(day, index > 0 ? days.get(index - 1) : null, date, stays);
+        boolean legacyAccommodation = stays.isEmpty();
+
+        // Tách điểm đã đến / còn lại (giữ thứ tự hiện tại)
+        List<TripDestination> ordered = destinationsOf(day);
+        List<Long> currentOrder = ordered.stream().map(TripDestination::getId).toList();
+        List<VisitedStop> visited = new ArrayList<>();
+        List<Source> remaining = new ArrayList<>();
+        List<TripDestination> excluded = new ArrayList<>();
+        List<UnplacedStop> unplaced = new ArrayList<>();
+        Source lastVisited = null;
+        int countable = 0;
+        for (TripDestination dest : ordered) {
+            if (legacyAccommodation && isAccommodation(dest)) {
+                excluded.add(dest);
+                continue;
+            }
+            countable++;
+            Source source = sourceOf(dest, tripTags);
+            if (Boolean.TRUE.equals(dest.getIsVisited())) {
+                visited.add(new VisitedStop(dest.getId(), dest.getPlaceName(), blankToNull(dest.getTimeRange())));
+                if (source != null) lastVisited = source;
+            } else if (source == null) {
+                unplaced.add(new UnplacedStop(dest.getId(), dest.getPlaceName(), "Chưa có vị trí trên bản đồ."));
+                excluded.add(dest);
+            } else {
+                remaining.add(source);
+            }
+        }
+
+        // Điểm xuất phát: vị trí hiện tại > điểm vừa đến > nơi ở đêm trước
+        Anchor origin;
+        Double lat = request == null ? null : request.latitude();
+        Double lng = request == null ? null : request.longitude();
+        if (lat != null && lng != null && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+            origin = new Anchor("Vị trí của bạn", lat, lng, "CURRENT");
+        } else if (lastVisited != null) {
+            origin = new Anchor(lastVisited.name(), lastVisited.lat(), lastVisited.lng(), "LAST_VISITED");
+        } else {
+            origin = anchors[0];
+        }
+        Anchor end = anchors[1];
+
+        if (ordered.isEmpty() || countable == 0) {
+            return new TodayResponse(tripId, "EMPTY_DAY", "Ngày " + day.getDayNumber() + " chưa có địa điểm nào.",
+                    nowLabel, simulated, day.getId(), day.getDayNumber(), date, null, origin, end, 0, 0, visited,
+                    null, null, List.of(), unplaced, null, 0, 0, false, null, null, signature, List.of(), options);
+        }
+        if (remaining.isEmpty()) {
+            String message = unplaced.isEmpty()
+                    ? "Bạn đã đến hết các điểm của Ngày " + day.getDayNumber() + "."
+                    : "Các điểm còn lại chưa có vị trí trên bản đồ.";
+            return new TodayResponse(tripId, unplaced.isEmpty() ? "DONE" : "ACTIVE", message, nowLabel, simulated,
+                    day.getId(), day.getDayNumber(), date, null, origin, end, visited.size(), countable, visited,
+                    null, null, List.of(), unplaced, null, 0, 0, false, null, null, signature, List.of(), options);
+        }
+        if (remaining.size() > ItineraryOptimizer.MAX_STOPS) {
+            return new TodayResponse(tripId, "TOO_MANY", "Còn hơn " + ItineraryOptimizer.MAX_STOPS
+                    + " điểm chưa đến, hãy chia bớt sang ngày khác.", nowLabel, simulated, day.getId(), day.getDayNumber(),
+                    date, null, origin, end, visited.size(), countable, visited, null, null, List.of(), unplaced, null,
+                    0, 0, false, null, null, signature, List.of(), options);
+        }
+
+        HoursCache hours = new HoursCache();
+        List<Stop> stops = new ArrayList<>();
+        List<String> labels = new ArrayList<>();
+        for (Source source : remaining) {
+            Built built = buildStop(source, date, intensity, hours);
+            stops.add(built.stop());
+            labels.add(built.hoursLabel());
+        }
+        DayProblem base = problemFor(stops, remaining, origin, end, intensity, transport, true);
+        DayProblem problem = new DayProblem(base.stops(), base.startNode(), base.endNode(), nowMinute,
+                Math.max(base.dayEnd(), nowMinute), base.matrix(), true);
+
+        Schedule keep = optimizer.simulate(problem, IntStream.range(0, stops.size()).toArray());
+        List<PlannedStop> keepStops = describeAll(keep, remaining, problem, labels, date, currentOrder);
+        PlannedStop next = keepStops.get(0);
+        Stop nextStop = problem.stops().get(keep.visits().get(0).stop());
+        Integer nextLate = nextStop.fixedStart() == null ? null : keep.visits().get(0).arrive() - nextStop.fixedStart();
+        int missed = (int) keep.visits().stream()
+                .filter(v -> v.issues().contains(ItineraryOptimizer.ISSUE_LATE_FOR_FIXED)).count();
+        boolean behind = (nextLate != null && nextLate >= LATE_THRESHOLD_MINUTES) || missed > 0
+                || keep.overtimeMinutes() >= OVERTIME_THRESHOLD_MINUTES;
+
+        Replan replan = null;
+        Schedule best = optimizer.optimize(problem);
+        if (!Arrays.equals(best.order(), keep.order())) {
+            List<Long> proposed = new ArrayList<>();
+            for (VisitedStop v : visited) proposed.add(v.destinationId());
+            for (int idx : best.order()) proposed.add(remaining.get(idx).dest().getId());
+            for (TripDestination ex : excluded) proposed.add(ex.getId());
+            List<PlannedStop> bestStops = describeAll(best, remaining, problem, labels, date, currentOrder);
+            Map<Long, String> times = new LinkedHashMap<>();
+            for (PlannedStop s : bestStops) if (s.suggestedTime() != null) times.put(s.destinationId(), s.suggestedTime());
+            int finishKeep = finishOf(keep);
+            int finishBest = finishOf(best);
+            Totals before = totals(keep);
+            Totals after = totals(best);
+            replan = new Replan(proposed, bestStops, before, after, TimeWindow.format(finishKeep),
+                    TimeWindow.format(finishBest), finishKeep - finishBest, summary(true, before, after), times);
+        }
+
+        List<String> warnings = new ArrayList<>();
+        if (keep.overtimeMinutes() >= OVERTIME_THRESHOLD_MINUTES) {
+            warnings.add("Theo nhịp hiện tại, bạn về muộn hơn dự kiến khoảng " + keep.overtimeMinutes() + " phút.");
+        }
+        if (missed > 0) warnings.add("Có " + missed + " điểm sẽ không kịp giờ đã đặt.");
+        if (origin == null) warnings.add("Chưa biết bạn đang ở đâu: bật vị trí hoặc thêm Nơi ở để tính giờ đến chính xác hơn.");
+
+        return new TodayResponse(tripId, "ACTIVE", null, nowLabel, simulated, day.getId(), day.getDayNumber(), date,
+                null, origin, end, visited.size(), countable, visited, next, nextLate, keepStops, unplaced,
+                TimeWindow.format(finishOf(keep)), keep.overtimeMinutes(), missed, behind, replan,
+                problem.matrix().source(), signature, warnings, options);
+    }
+
+    private List<PlannedStop> describeAll(Schedule schedule, List<Source> sources, DayProblem problem,
+                                          List<String> labels, LocalDate date, List<Long> currentOrder) {
+        List<PlannedStop> result = new ArrayList<>();
+        for (Visit v : schedule.visits()) {
+            Source source = sources.get(v.stop());
+            result.add(describe(source, problem.stops().get(v.stop()), v, labels.get(v.stop()), date,
+                    currentOrder.indexOf(source.dest().getId()) + 1));
+        }
+        return result;
+    }
+
+    /** Giờ kết thúc ngày: về tới nơi ở, hoặc rời điểm cuối. */
+    private static int finishOf(Schedule s) {
+        if (s.returnAt() != null) return s.returnAt();
+        return s.visits().isEmpty() ? s.departAt() : s.visits().get(s.visits().size() - 1).depart();
+    }
+
+    private static TodayResponse emptyToday(Long tripId, String status, String message, String now, boolean simulated,
+                                            Integer daysUntilStart, Anchor origin, String signature, List<DayOption> days) {
+        return new TodayResponse(tripId, status, message, now, simulated, null, null, null, daysUntilStart, origin, null,
+                0, 0, List.of(), null, null, List.of(), List.of(), null, 0, 0, false, null, null, signature, List.of(), days);
+    }
+
+    /** "HH:mm" -> phút trong ngày; sai định dạng thì null (dùng giờ thật). */
+    static Integer parseClock(String value) {
+        if (value == null) return null;
+        Matcher m = CLOCK.matcher(value);
+        if (!m.matches()) return null;
+        int h = Integer.parseInt(m.group(1));
+        int min = Integer.parseInt(m.group(2));
+        return h < 24 && min < 60 ? h * 60 + min : null;
+    }
+
+    /** Ngày thật của một ngày trong lịch trình; null khi chuyến đi chưa đặt ngày (khác dateOf: không lấy hôm nay). */
+    private static LocalDate knownDate(Trip trip, TripDay day) {
+        if (day.getDayDate() != null) return day.getDayDate();
+        if (trip.getStartDate() != null && day.getDayNumber() != null) {
+            return trip.getStartDate().plusDays(day.getDayNumber() - 1L);
+        }
+        return null;
+    }
+
     // ====================================================================== gợi ý chuyển ngày
 
     private List<MoveSuggestion> suggestMoves(List<DayContext> contexts, List<String> tripTags, String intensity,

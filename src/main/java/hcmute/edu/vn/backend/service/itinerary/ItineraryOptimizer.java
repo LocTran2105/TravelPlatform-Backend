@@ -134,8 +134,9 @@ public final class ItineraryOptimizer {
         double meters = prev == null ? 0 : p.matrix().meters(prev, s);
 
         // Điểm đầu tiên: được xuất phát sớm hơn đầu ngày nếu điểm đó cần (săn mây, giờ hẹn sớm).
+        // Chế độ "Đang đi" (strictStart): đã quá giờ đó rồi, xuất phát từ bây giờ.
         double depart = time;
-        if (first) {
+        if (first && !p.strictStart()) {
             depart = p.dayStart();
             Integer desired = desiredArrival(stop);
             if (desired != null && desired - travel < depart) {

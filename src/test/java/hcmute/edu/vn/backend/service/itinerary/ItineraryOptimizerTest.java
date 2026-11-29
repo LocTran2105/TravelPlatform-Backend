@@ -192,4 +192,30 @@ class ItineraryOptimizerTest {
         assertEquals("OUTDOOR", VisitProfileResolver.resolve(
                 new PlaceFacts("KDL Thác Datanla", "ATTRACTION", List.of(), null, List.of()), DAY, DALAT_LAT, DALAT_LNG, null).purpose());
     }
+
+    @Test
+    void dangDi_xuatPhatDungGioHienTai() {
+        // Điểm có giờ hẹn 06:00: bình thường được xuất phát sớm để kịp; chế độ Đang đi lúc 09:00 thì không lùi giờ.
+        Stop early = new Stop(1L, "Hẹn sớm", 30, null, false, 6 * 60, flexible(30));
+        double[][] m = {{0, 20}, {20, 0}};
+        DayProblem normal = new DayProblem(List.of(early), 1, null, 8 * 60, 21 * 60, matrix(m));
+        DayProblem now = new DayProblem(List.of(early), 1, null, 9 * 60, 21 * 60, matrix(m), true);
+
+        Schedule planned = optimizer.simulate(normal, new int[]{0});
+        Schedule live = optimizer.simulate(now, new int[]{0});
+
+        assertEquals(6 * 60 - 20, planned.departAt(), "lịch thường: xuất phát sớm để kịp giờ hẹn");
+        assertEquals(9 * 60, live.departAt(), "đang đi: xuất phát từ bây giờ");
+        assertEquals(9 * 60 + 20, live.visits().get(0).arrive());
+        assertTrue(live.visits().get(0).issues().contains(ItineraryOptimizer.ISSUE_LATE_FOR_FIXED));
+    }
+
+    @Test
+    void dangDi_docGioGiaLap() {
+        assertEquals(14 * 60 + 5, ItineraryOptimizationService.parseClock("14:05"));
+        assertEquals(7 * 60, ItineraryOptimizationService.parseClock(" 7:00 "));
+        assertNull(ItineraryOptimizationService.parseClock("25:00"));
+        assertNull(ItineraryOptimizationService.parseClock("abc"));
+        assertNull(ItineraryOptimizationService.parseClock(null));
+    }
 }
