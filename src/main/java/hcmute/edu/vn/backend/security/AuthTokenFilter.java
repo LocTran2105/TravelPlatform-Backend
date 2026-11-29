@@ -97,12 +97,17 @@ public class AuthTokenFilter extends OncePerRequestFilter {
         User user = userOptional.get();
 
         // 3. Kiểm tra trạng thái tài khoản.
+        // code = ACCOUNT_LOCKED: frontend đăng xuất ngay và hiện lý do ở trang đăng nhập.
         if (!"ACTIVE".equalsIgnoreCase(user.getStatus())) {
 
+            String reason = user.getLockedReason();
             writeError(
                     response,
                     HttpServletResponse.SC_FORBIDDEN,
-                    "Tài khoản của bạn đã bị khóa hoặc ngừng hoạt động."
+                    reason == null || reason.isBlank()
+                            ? "Tài khoản của bạn đã bị khóa hoặc ngừng hoạt động."
+                            : "Tài khoản của bạn đã bị khóa. Lý do: " + reason,
+                    "ACCOUNT_LOCKED"
             );
             return;
         }
@@ -165,6 +170,15 @@ public class AuthTokenFilter extends OncePerRequestFilter {
             int status,
             String message
     ) throws IOException {
+        writeError(response, status, message, null);
+    }
+
+    private void writeError(
+            HttpServletResponse response,
+            int status,
+            String message,
+            String code
+    ) throws IOException {
 
         SecurityContextHolder.clearContext();
 
@@ -172,8 +186,29 @@ public class AuthTokenFilter extends OncePerRequestFilter {
         response.setCharacterEncoding("UTF-8");
         response.setContentType("application/json;charset=UTF-8");
 
-        response.getWriter().write(
-                "{\"message\":\"" + message + "\"}"
-        );
+        String body = "{\"message\":\"" + jsonEscape(message) + "\""
+                + (code == null ? "" : ",\"code\":\"" + jsonEscape(code) + "\"")
+                + "}";
+        response.getWriter().write(body);
+    }
+
+    /** Lý do khóa do admin nhập có thể chứa dấu nháy / xuống dòng: phải escape để JSON hợp lệ. */
+    static String jsonEscape(String value) {
+        if (value == null) return "";
+        StringBuilder sb = new StringBuilder(value.length() + 8);
+        for (char c : value.toCharArray()) {
+            switch (c) {
+                case '"' -> sb.append("\\\"");
+                case '\\' -> sb.append("\\\\");
+                case '\n' -> sb.append("\\n");
+                case '\r' -> sb.append("\\r");
+                case '\t' -> sb.append("\\t");
+                default -> {
+                    if (c < 0x20) sb.append(String.format("\\u%04x", (int) c));
+                    else sb.append(c);
+                }
+            }
+        }
+        return sb.toString();
     }
 }
