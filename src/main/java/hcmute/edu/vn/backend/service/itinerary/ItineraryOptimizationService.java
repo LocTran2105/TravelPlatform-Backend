@@ -399,6 +399,8 @@ public class ItineraryOptimizationService {
     /** Trễ từ chừng này phút trở lên thì coi là chậm kế hoạch và gợi ý sắp xếp lại. */
     private static final int LATE_THRESHOLD_MINUTES = 15;
     private static final int OVERTIME_THRESHOLD_MINUTES = 30;
+    /** Vị trí hiện tại cách mọi điểm còn lại / nơi ở xa hơn mức này: chưa tới nơi, không dùng để tính giờ đến. */
+    private static final double FAR_FROM_PLAN_KM = 50;
 
     /**
      * Chế độ "Đang đi": từ vị trí + giờ hiện tại, tính điểm kế tiếp, giờ đến dự kiến của các điểm CHƯA đến
@@ -491,16 +493,25 @@ public class ItineraryOptimizationService {
             }
         }
 
-        // Điểm xuất phát: vị trí hiện tại > điểm vừa đến > nơi ở đêm trước
-        Anchor origin;
+        // Điểm xuất phát: vị trí hiện tại > điểm vừa đến > nơi ở đêm trước.
+        // Vị trí hiện tại chỉ dùng khi đang đi thật (không phải xem thử ngày khác) và đang ở gần khu vực lịch trình:
+        // ở nhà cách 300 km mà tính giờ đến từ đó thì "trễ 3 tiếng" là vô nghĩa.
+        List<String> earlyWarnings = new ArrayList<>();
+        Anchor fallbackOrigin = lastVisited != null
+                ? new Anchor(lastVisited.name(), lastVisited.lat(), lastVisited.lng(), "LAST_VISITED")
+                : anchors[0];
+        Anchor origin = fallbackOrigin;
         Double lat = request == null ? null : request.latitude();
         Double lng = request == null ? null : request.longitude();
-        if (lat != null && lng != null && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
-            origin = new Anchor("Vị trí của bạn", lat, lng, "CURRENT");
-        } else if (lastVisited != null) {
-            origin = new Anchor(lastVisited.name(), lastVisited.lat(), lastVisited.lng(), "LAST_VISITED");
-        } else {
-            origin = anchors[0];
+        boolean previewOtherDay = requestedDay != null && !today.equals(knownDate(trip, day));
+        if (lat != null && lng != null && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && !previewOtherDay) {
+            double nearestKm = nearestKm(lat, lng, remaining, fallbackOrigin);
+            if (nearestKm <= FAR_FROM_PLAN_KM) {
+                origin = new Anchor("Vị trí của bạn", lat, lng, "CURRENT");
+            } else {
+                earlyWarnings.add("Bạn đang cách khu vực lịch trình khoảng " + Math.round(nearestKm)
+                        + " km nên giờ đến được tính từ " + (fallbackOrigin != null ? fallbackOrigin.name() : "điểm đầu tiên") + ".");
+            }
         }
         Anchor end = anchors[1];
 
@@ -564,7 +575,7 @@ public class ItineraryOptimizationService {
                     TimeWindow.format(finishBest), finishKeep - finishBest, summary(true, before, after), times);
         }
 
-        List<String> warnings = new ArrayList<>();
+        List<String> warnings = new ArrayList<>(earlyWarnings);
         if (keep.overtimeMinutes() >= OVERTIME_THRESHOLD_MINUTES) {
             warnings.add("Theo nhịp hiện tại, bạn về muộn hơn dự kiến khoảng " + keep.overtimeMinutes() + " phút.");
         }
@@ -586,6 +597,19 @@ public class ItineraryOptimizationService {
                     currentOrder.indexOf(source.dest().getId()) + 1));
         }
         return result;
+    }
+
+    /** Khoảng cách (km) từ vị trí tới điểm gần nhất trong các điểm còn lại hoặc nơi ở. */
+    private static double nearestKm(double lat, double lng, List<Source> remaining, Anchor stay) {
+        GeoPoint here = new GeoPoint(lat, lng);
+        double best = Double.MAX_VALUE;
+        for (Source s : remaining) {
+            best = Math.min(best, EstimatedTravelMatrix.haversineMeters(here, new GeoPoint(s.lat(), s.lng())));
+        }
+        if (stay != null) {
+            best = Math.min(best, EstimatedTravelMatrix.haversineMeters(here, new GeoPoint(stay.latitude(), stay.longitude())));
+        }
+        return best == Double.MAX_VALUE ? 0 : best / 1000.0;
     }
 
     /** Giờ kết thúc ngày: về tới nơi ở, hoặc rời điểm cuối. */
