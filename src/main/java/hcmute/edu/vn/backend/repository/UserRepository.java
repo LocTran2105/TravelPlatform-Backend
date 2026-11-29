@@ -36,24 +36,30 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     long countByStatus(String status);
 
+    long countByEmailVerifiedFalse();
+
     /**
-     * Admin tìm kiếm người dùng theo email, tên hoặc số điện thoại.
+     * Admin tìm kiếm người dùng theo email, tên, tên đăng nhập hoặc số điện thoại.
+     * verified = null: không lọc theo trạng thái xác minh email.
      */
     @Query("""
         SELECT u
         FROM User u
         WHERE (:role IS NULL OR u.role = :role)
           AND (:status IS NULL OR u.status = :status)
+          AND (:verified IS NULL OR u.emailVerified = :verified)
           AND (
                 :keyword IS NULL
                 OR LOWER(u.email) LIKE LOWER(CONCAT('%', :keyword, '%'))
                 OR LOWER(u.fullName) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                OR LOWER(u.username) LIKE LOWER(CONCAT('%', :keyword, '%'))
                 OR u.phoneNumber LIKE CONCAT('%', :keyword, '%')
           )
         """)
     Page<User> searchUsers(
             @Param("role") String role,
             @Param("status") String status,
+            @Param("verified") Boolean verified,
             @Param("keyword") String keyword,
             Pageable pageable
     );

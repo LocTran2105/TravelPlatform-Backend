@@ -51,6 +51,20 @@ public class User {
     @Column(name = "status", nullable = false, length = 20)
     private String status = "ACTIVE";
 
+    /** Lý do admin khóa tài khoản (null khi đang hoạt động). Hiện cho người dùng khi đăng nhập. */
+    @JsonIgnore
+    @Column(name = "locked_reason", length = 500)
+    private String lockedReason;
+
+    @JsonIgnore
+    @Column(name = "locked_at")
+    private LocalDateTime lockedAt;
+
+    /** Id admin đã khóa (không map quan hệ để tránh nạp thêm User khi đọc). */
+    @JsonIgnore
+    @Column(name = "locked_by")
+    private Long lockedBy;
+
     @JsonIgnore
     @Column(name = "reset_password_token", length = 255)
     private String resetPasswordToken;

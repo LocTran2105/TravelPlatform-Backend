@@ -187,6 +187,65 @@ public class MailService {
         });
     }
 
+    /** Gửi bất đồng bộ email báo tài khoản bị khóa / được mở khóa; không ném lỗi ra ngoài. */
+    public void sendAccountStatusNotice(String toEmail, String fullName, boolean locked, String reason) {
+        if (!notBlank(toEmail)) return;
+        executor.execute(() -> {
+            try {
+                String link = buildLink("/login");
+                MimeMessage message = mailSender.createMimeMessage();
+                MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+                if (!fromAddress.isEmpty()) {
+                    helper.setFrom(fromAddress, "TravelPlatform");
+                }
+                helper.setTo(toEmail);
+                helper.setSubject(locked
+                        ? "Tài khoản TravelPlatform của bạn đã bị tạm khóa"
+                        : "Tài khoản TravelPlatform của bạn đã được mở khóa");
+                helper.setText(buildAccountStatusPlainText(fullName, locked, reason, link),
+                        buildAccountStatusHtml(fullName, locked, reason, link));
+                mailSender.send(message);
+            } catch (Exception e) {
+                log.error("Không gửi được email báo trạng thái tài khoản (người nhận: {}): {}",
+                        maskForLog(toEmail), e.getMessage());
+            }
+        });
+    }
+
+    static String buildAccountStatusPlainText(String fullName, boolean locked, String reason, String link) {
+        String name = notBlank(fullName) ? clean(fullName) : "bạn";
+        if (locked) {
+            return "Chào " + name + ",\n\n"
+                    + "Tài khoản TravelPlatform của bạn đã bị quản trị viên tạm khóa.\n"
+                    + "Lý do: " + (notBlank(reason) ? clean(reason) : "vi phạm quy định cộng đồng") + "\n\n"
+                    + "Trong thời gian bị khóa, bạn không thể đăng nhập. Nếu cho rằng đây là nhầm lẫn, "
+                    + "hãy trả lời email này để được xem xét lại.\n\n"
+                    + "TravelPlatform";
+        }
+        return "Chào " + name + ",\n\n"
+                + "Tài khoản TravelPlatform của bạn đã được mở khóa. Bạn có thể đăng nhập lại:\n"
+                + link + "\n\n"
+                + "TravelPlatform";
+    }
+
+    static String buildAccountStatusHtml(String fullName, boolean locked, String reason, String link) {
+        String name = esc(notBlank(fullName) ? clean(fullName) : "bạn");
+        if (locked) {
+            String body = "<p style=\"margin:0 0 18px;font-size:15px;line-height:1.6;color:#475569;\">Chào <strong style=\"color:#0f172a;\">"
+                    + name + "</strong>, tài khoản TravelPlatform của bạn đã bị quản trị viên tạm khóa.</p>"
+                    + infoBox("Lý do", esc(notBlank(reason) ? clean(reason) : "Vi phạm quy định cộng đồng"), "#fef2f2", "#fecaca");
+            return emailLayout("Tài khoản đã bị tạm khóa", "#b91c1c", body,
+                    "Trong thời gian bị khóa, bạn không thể đăng nhập. Nếu cho rằng đây là nhầm lẫn, hãy trả lời email này để được xem xét lại.");
+        }
+        String body = "<p style=\"margin:0 0 18px;font-size:15px;line-height:1.6;color:#475569;\">Chào <strong style=\"color:#0f172a;\">"
+                + name + "</strong>, tài khoản TravelPlatform của bạn đã được mở khóa.</p>"
+                + "<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 auto 22px;\"><tr><td style=\"background:#FF5645;border-radius:999px;\">"
+                + "<a href=\"" + esc(link) + "\" style=\"display:inline-block;padding:13px 34px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;\">Đăng nhập</a>"
+                + "</td></tr></table>";
+        return emailLayout("Tài khoản đã được mở khóa", "#0f172a", body,
+                "Email này được gửi tự động khi trạng thái tài khoản của bạn thay đổi.");
+    }
+
     /** Ghép đường dẫn frontend: buildLink("/moderation") -> "http://localhost:5173/moderation". */
     String buildLink(String path) {
         String base = frontendUrl;

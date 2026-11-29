@@ -291,7 +291,10 @@ public class AuthService {
             return;
         }
         if ("LOCKED".equalsIgnoreCase(status)) {
-            throw new Exception("Tài khoản của bạn đã bị khóa!");
+            String reason = user.getLockedReason();
+            throw new Exception(reason == null || reason.isBlank()
+                    ? "Tài khoản của bạn đã bị khóa!"
+                    : "Tài khoản của bạn đã bị khóa. Lý do: " + reason);
         }
         if ("DISABLED".equalsIgnoreCase(status)) {
             throw new Exception("Tài khoản của bạn đã ngừng hoạt động!");
