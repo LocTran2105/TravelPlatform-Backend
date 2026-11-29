@@ -5,8 +5,21 @@ public final class EmailVerificationDtos {
 
     private EmailVerificationDtos() {}
 
-    /** Đã gửi mã: email nhận, mã còn hiệu lực bao lâu, bao lâu nữa mới được gửi lại. */
-    public record CodeSentResponse(String message, String email, int expiresInMinutes, int resendAfterSeconds) {}
+    /**
+     * Đã gửi mã: email nhận, mã còn hiệu lực bao lâu, bao lâu nữa mới được gửi lại.
+     * verificationRequired = false: tài khoản demo, không gửi mã, đăng nhập được ngay.
+     */
+    public record CodeSentResponse(String message, String email, int expiresInMinutes, int resendAfterSeconds,
+                                   boolean verificationRequired) {
+
+        public CodeSentResponse(String message, String email, int expiresInMinutes, int resendAfterSeconds) {
+            this(message, email, expiresInMinutes, resendAfterSeconds, true);
+        }
+
+        public static CodeSentResponse noVerificationNeeded(String email) {
+            return new CodeSentResponse("Tài khoản demo đã được tạo, bạn có thể đăng nhập ngay.", email, 0, 0, false);
+        }
+    }
 
     /** POST /api/auth/verify-email */
     public record VerifyEmailRequest(String email, String code) {}

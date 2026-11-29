@@ -62,6 +62,9 @@ public class AuthService {
     @Autowired
     private VerificationCodeService verificationCodeService;
 
+    @Autowired
+    private DemoAccountPolicy demoAccountPolicy;
+
     /**
      * Logic Đăng ký: tạo tài khoản CHƯA xác minh và gửi mã 6 số về email.
      * Email đã có tài khoản nhưng chưa xác minh (vd. người khác gõ nhầm email của bạn, hoặc bạn đăng ký
@@ -94,11 +97,16 @@ public class AuthService {
         user.setPasswordHash(passwordEncoder.encode(signUpRequest.getPassword()));
         user.setRole("ROLE_TRAVELLER");
         user.setStatus("ACTIVE");
-        user.setEmailVerified(false);
+        // Tài khoản demo (vd. partner seed @example.com): không có hộp thư thật nên coi như đã xác minh
+        boolean demo = demoAccountPolicy.isDemoEmail(email);
+        user.setEmailVerified(demo);
 
         // Username tự tạo từ email (đăng ký thường và đăng nhập Google dùng chung một hàm)
         user = existing != null ? userRepository.save(user) : saveWithUniqueUsername(user);
 
+        if (demo) {
+            return CodeSentResponse.noVerificationNeeded(email);
+        }
         return verificationCodeService.sendCode(user, EmailVerificationCode.REGISTER, null);
     }
 
@@ -139,6 +147,12 @@ public class AuthService {
         }
 
         assertAccountUsable(user);
+
+        // Tài khoản demo tạo trước khi có ngoại lệ này: tự đánh dấu đã xác minh
+        if (!user.isEmailVerified() && demoAccountPolicy.isDemoEmail(user.getEmail())) {
+            user.setEmailVerified(true);
+            user = userRepository.save(user);
+        }
 
         // Kiểm tra sau mật khẩu: chỉ người biết mật khẩu mới biết tài khoản đang chờ xác minh
         if (!user.isEmailVerified()) {
