@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.dto.PartnerApplicationRequest;
 import hcmute.edu.vn.backend.service.PartnerApplicationService;
 
@@ -42,7 +43,7 @@ public class PartnerApplicationController {
                  | IllegalStateException exception) {
 
             return ResponseEntity.badRequest()
-                    .body(exception.getMessage());
+                    .body(ApiErrors.safeMessage(exception));
         }
     }
 
@@ -65,7 +66,7 @@ public class PartnerApplicationController {
         } catch (IllegalArgumentException exception) {
 
             return ResponseEntity.badRequest()
-                    .body(exception.getMessage());
+                    .body(ApiErrors.safeMessage(exception));
         }
     }
 }

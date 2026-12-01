@@ -14,7 +14,7 @@ public class PlaceReview {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @JsonIgnoreProperties({"passwordHash", "hibernateLazyInitializer", "handler"})
+    @JsonIgnoreProperties({"email", "phoneNumber", "passwordHash", "hibernateLazyInitializer", "handler"})
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;

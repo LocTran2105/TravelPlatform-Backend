@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.dto.AdminReviewRequest;
 import hcmute.edu.vn.backend.service.AdminPostService;
 
@@ -46,7 +47,7 @@ public class AdminPostController {
         } catch (IllegalArgumentException exception) {
 
             return ResponseEntity.badRequest()
-                    .body(exception.getMessage());
+                    .body(ApiErrors.safeMessage(exception));
         }
     }
 
@@ -67,7 +68,7 @@ public class AdminPostController {
         } catch (IllegalArgumentException exception) {
 
             return ResponseEntity.badRequest()
-                    .body(exception.getMessage());
+                    .body(ApiErrors.safeMessage(exception));
         }
     }
 
@@ -95,7 +96,7 @@ public class AdminPostController {
                  | IllegalStateException exception) {
 
             return ResponseEntity.badRequest()
-                    .body(exception.getMessage());
+                    .body(ApiErrors.safeMessage(exception));
         }
     }
 
@@ -123,7 +124,7 @@ public class AdminPostController {
                  | IllegalStateException exception) {
 
             return ResponseEntity.badRequest()
-                    .body(exception.getMessage());
+                    .body(ApiErrors.safeMessage(exception));
         }
     }
 
@@ -151,7 +152,7 @@ public class AdminPostController {
                  | IllegalStateException exception) {
 
             return ResponseEntity.badRequest()
-                    .body(exception.getMessage());
+                    .body(ApiErrors.safeMessage(exception));
         }
     }
 
@@ -179,7 +180,7 @@ public class AdminPostController {
                  | IllegalStateException exception) {
 
             return ResponseEntity.badRequest()
-                    .body(exception.getMessage());
+                    .body(ApiErrors.safeMessage(exception));
         }
     }
 }

@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.dto.ModeratorRecruitmentDtos.ApproveRequest;
 import hcmute.edu.vn.backend.dto.ModeratorRecruitmentDtos.FeaturedRequest;
 import hcmute.edu.vn.backend.dto.ModeratorRecruitmentDtos.RecruitmentRequest;
@@ -98,15 +99,15 @@ public class AdminModeratorRecruitmentController {
         try {
             return ResponseEntity.ok(action.get());
         } catch (NoSuchElementException e) {
-            return ResponseEntity.status(404).body(e.getMessage());
+            return ResponseEntity.status(404).body(ApiErrors.safeMessage(e));
         } catch (AccessDeniedException e) {
-            return ResponseEntity.status(403).body(e.getMessage());
+            return ResponseEntity.status(403).body(ApiErrors.safeMessage(e));
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(e));
         } catch (IllegalStateException e) {
-            return ResponseEntity.status(409).body(e.getMessage());
+            return ResponseEntity.status(409).body(ApiErrors.safeMessage(e));
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Lỗi quản lý tuyển kiểm duyệt viên: " + e.getMessage());
+            return ResponseEntity.internalServerError().body("Lỗi quản lý tuyển kiểm duyệt viên: " + ApiErrors.safeMessage(e));
         }
     }
 }

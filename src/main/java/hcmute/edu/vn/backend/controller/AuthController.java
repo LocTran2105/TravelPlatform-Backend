@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
 import com.google.api.client.http.javanet.NetHttpTransport;
@@ -55,7 +56,7 @@ public class AuthController {
     private static ResponseEntity<String> tooMany(LimitExceededException e) {
         return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
                 .header(HttpHeaders.RETRY_AFTER, String.valueOf(e.getRetryAfterSeconds()))
-                .body(e.getMessage());
+                .body(ApiErrors.safeMessage(e));
     }
 
     /** Tạo tài khoản chưa xác minh và gửi mã 6 số về email; trả về { message, email, expiresInMinutes, resendAfterSeconds }. */
@@ -67,7 +68,7 @@ public class AuthController {
         } catch (LimitExceededException e) {
             return tooMany(e);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
         }
     }
 
@@ -78,7 +79,7 @@ public class AuthController {
             authService.verifyEmail(request.email(), request.code());
             return ResponseEntity.ok("Xác minh email thành công! Bạn có thể đăng nhập.");
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(e));
         }
     }
 
@@ -88,7 +89,7 @@ public class AuthController {
         try {
             return ResponseEntity.ok(authService.resendVerification(request.email()));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(e));
         }
     }
 
@@ -109,16 +110,16 @@ public class AuthController {
             // Frontend nhận code này để chuyển sang trang nhập mã xác minh
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
                     "code", EmailNotVerifiedException.CODE,
-                    "message", e.getMessage(),
+                    "message", ApiErrors.safeMessage(e),
                     "email", e.getEmail()));
         } catch (LimitExceededException e) {
             return tooMany(e);
         } catch (AuthService.BadCredentialsException e) {
             rateLimiter.record(Rule.LOGIN_EMAIL, email);
             rateLimiter.record(Rule.LOGIN_IP, ip);
-            return ResponseEntity.badRequest().body("Lỗi: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
         }
     }
 
@@ -128,7 +129,7 @@ public class AuthController {
         try {
             return ResponseEntity.ok(authService.authenticateGoogleUser(request.getToken()));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi xác thực: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Lỗi xác thực: " + ApiErrors.safeMessage(e));
         }
     }
 
@@ -154,7 +155,7 @@ public class AuthController {
             authService.resetPassword(token, newPassword);
             return ResponseEntity.ok("Đặt lại mật khẩu thành công!");
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(e));
         }
     }
 }

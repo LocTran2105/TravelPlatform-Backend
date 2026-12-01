@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.dto.CommentRequest;
 import hcmute.edu.vn.backend.service.CommentService;
 import lombok.RequiredArgsConstructor;
@@ -71,14 +72,14 @@ public class CommentController {
     /** Trả đúng mã HTTP thay vì gom hết vào 400 / 500. */
     private ResponseEntity<String> error(Exception e, String prefix) {
         if (e instanceof NoSuchElementException) {
-            return ResponseEntity.status(404).body(e.getMessage());
+            return ResponseEntity.status(404).body(ApiErrors.safeMessage(e));
         }
         if (e instanceof AccessDeniedException) {
-            return ResponseEntity.status(403).body(e.getMessage());
+            return ResponseEntity.status(403).body(ApiErrors.safeMessage(e));
         }
         if (e instanceof IllegalArgumentException || e instanceof IllegalStateException) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(e));
         }
-        return ResponseEntity.internalServerError().body(prefix + e.getMessage());
+        return ResponseEntity.internalServerError().body(prefix + ApiErrors.safeMessage(e));
     }
 }

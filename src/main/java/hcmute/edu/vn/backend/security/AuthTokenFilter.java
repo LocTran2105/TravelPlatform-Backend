@@ -112,6 +112,21 @@ public class AuthTokenFilter extends OncePerRequestFilter {
             return;
         }
 
+        // 3b. Token phát hành trước lần đổi / đặt lại mật khẩu gần nhất: buộc đăng nhập lại.
+        if (user.getPasswordChangedAt() != null) {
+            java.util.Date issuedAt = jwtUtils.getIssuedAtFromToken(jwt);
+            long changedSec = user.getPasswordChangedAt()
+                    .atZone(java.time.ZoneId.systemDefault()).toEpochSecond();
+            if (issuedAt == null || issuedAt.toInstant().getEpochSecond() < changedSec) {
+                writeError(
+                        response,
+                        HttpServletResponse.SC_UNAUTHORIZED,
+                        "Mật khẩu đã được thay đổi. Vui lòng đăng nhập lại."
+                );
+                return;
+            }
+        }
+
         // 4. Kiểm tra role.
         if (user.getRole() == null || user.getRole().isBlank()) {
 

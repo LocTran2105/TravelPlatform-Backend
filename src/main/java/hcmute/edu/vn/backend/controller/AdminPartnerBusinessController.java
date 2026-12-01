@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.dto.AdminBusinessApprovalRequest;
 import hcmute.edu.vn.backend.dto.AdminBusinessLocationRequest;
 import hcmute.edu.vn.backend.dto.AdminBusinessOperatingStatusRequest;
@@ -30,7 +31,7 @@ public class AdminPartnerBusinessController {
         try {
             return ResponseEntity.ok(businessService.getSubmissions(status));
         } catch (IllegalArgumentException ex) {
-            return ResponseEntity.badRequest().body(ex.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(ex));
         }
     }
 
@@ -39,7 +40,7 @@ public class AdminPartnerBusinessController {
         try {
             return ResponseEntity.ok(businessService.getSubmission(submissionId));
         } catch (IllegalArgumentException ex) {
-            return ResponseEntity.badRequest().body(ex.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(ex));
         }
     }
 
@@ -53,7 +54,7 @@ public class AdminPartnerBusinessController {
             return ResponseEntity.ok(businessService.getOsmCandidates(
                     submissionId, radiusMeters, principal.getName()));
         } catch (IllegalArgumentException | IllegalStateException ex) {
-            return ResponseEntity.badRequest().body(ex.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(ex));
         }
     }
 
@@ -67,7 +68,7 @@ public class AdminPartnerBusinessController {
             return ResponseEntity.ok(businessService.approveSubmission(
                     submissionId, request, principal.getName()));
         } catch (IllegalArgumentException | IllegalStateException ex) {
-            return ResponseEntity.badRequest().body(ex.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(ex));
         }
     }
 
@@ -80,7 +81,7 @@ public class AdminPartnerBusinessController {
             return ResponseEntity.ok(businessService.rejectSubmission(
                     submissionId, request == null ? null : request.note(), principal.getName()));
         } catch (IllegalArgumentException | IllegalStateException ex) {
-            return ResponseEntity.badRequest().body(ex.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(ex));
         }
     }
 
@@ -96,7 +97,7 @@ public class AdminPartnerBusinessController {
             return ResponseEntity.ok(businessService.getBusinesses(
                     verificationStatus, publicationStatus, businessType, keyword, page, size));
         } catch (IllegalArgumentException ex) {
-            return ResponseEntity.badRequest().body(ex.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(ex));
         }
     }
 
@@ -106,7 +107,7 @@ public class AdminPartnerBusinessController {
         try {
             return ResponseEntity.ok(businessService.updateVisibility(businessId, request, principal.getName()));
         } catch (IllegalArgumentException | IllegalStateException ex) {
-            return ResponseEntity.badRequest().body(ex.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(ex));
         }
     }
 
@@ -116,7 +117,7 @@ public class AdminPartnerBusinessController {
         try {
             return ResponseEntity.ok(businessService.updateOperatingStatus(businessId, request, principal.getName()));
         } catch (IllegalArgumentException | IllegalStateException ex) {
-            return ResponseEntity.badRequest().body(ex.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(ex));
         }
     }
 
@@ -126,7 +127,7 @@ public class AdminPartnerBusinessController {
         try {
             return ResponseEntity.ok(businessService.updateLocation(businessId, request, principal.getName()));
         } catch (IllegalArgumentException | IllegalStateException ex) {
-            return ResponseEntity.badRequest().body(ex.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(ex));
         }
     }
 }

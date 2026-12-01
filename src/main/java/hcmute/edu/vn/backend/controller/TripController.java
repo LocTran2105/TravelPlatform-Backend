@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.dto.BudgetRequest;
 import hcmute.edu.vn.backend.dto.TripRequest;
 import hcmute.edu.vn.backend.dto.TripSummaryResponse;
@@ -32,7 +33,7 @@ public class TripController {
         try {
             return ResponseEntity.ok(tripService.createTrip(request, principal.getName()));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
         }
     }
 
@@ -44,7 +45,7 @@ public class TripController {
             coverImageService.applySuggestions(trips);
             return ResponseEntity.ok(trips);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
         }
     }
 
@@ -55,8 +56,10 @@ public class TripController {
             Trip trip = tripService.getTripDetails(tripId, principal.getName());
             coverImageService.applySuggestion(trip);
             return ResponseEntity.ok(trip);
+        } catch (hcmute.edu.vn.backend.service.TripAccessException e) {
+            return ResponseEntity.status(e.getStatus()).body(e.getMessage());
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
         }
     }
 
@@ -66,9 +69,9 @@ public class TripController {
         try {
             return ResponseEntity.ok(tripService.updateBudget(tripId, request.getTotalBudget(), principal.getName()));
         } catch (TripAccessException e) {
-            return ResponseEntity.status(e.getStatus()).body(e.getMessage());
+            return ResponseEntity.status(e.getStatus()).body(ApiErrors.safeMessage(e));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
         }
     }
 
@@ -81,7 +84,7 @@ public class TripController {
             coverImageService.applySuggestionsToSummaries(trips);
             return ResponseEntity.ok(trips);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
         }
     }
 
@@ -92,7 +95,7 @@ public class TripController {
             String visibility = tripService.updateVisibility(tripId, request.getVisibility(), principal.getName());
             return ResponseEntity.ok(Map.of("visibility", visibility));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
         }
     }
 
@@ -102,7 +105,7 @@ public class TripController {
         try {
             return ResponseEntity.ok(tripService.cloneTrip(originalTripId, principal.getName()));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
         }
     }
 
@@ -113,7 +116,7 @@ public class TripController {
             tripService.deleteTrip(tripId, principal.getName());
             return ResponseEntity.ok("Đã xóa chuyến đi");
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
         }
     }
 }

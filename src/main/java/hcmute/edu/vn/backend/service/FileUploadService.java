@@ -5,7 +5,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
@@ -29,16 +28,7 @@ public class FileUploadService {
             );
         }
 
-        String contentType = file.getContentType();
-
-        if (contentType == null
-                || !contentType.toLowerCase(Locale.ROOT)
-                .startsWith("image/")) {
-
-            throw new IllegalArgumentException(
-                    "File tải lên phải là hình ảnh."
-            );
-        }
+        MediaFileValidator.requireImage(file);
 
         return cloudinaryService.uploadFile(
                 file,

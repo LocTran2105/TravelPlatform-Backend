@@ -58,32 +58,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
      * Lưu ý: tên entity Follow và các field follower / followed phải khớp
      * với entity của bạn (FollowRepository.existsByFollowerAndFollowed
      * cho thấy field là follower, followed).
-     */
-    @Query("""
-            SELECT p
-            FROM Post p
-            JOIN FETCH p.user u
-            WHERE p.status = 'PUBLISHED'
-              AND p.moderationStatus = 'APPROVED'
-              AND (
-                    p.visibility = 'PUBLIC'
-                 OR u.id = :viewerId
-                 OR (p.visibility = 'FOLLOWERS' AND EXISTS (
-                        SELECT 1 FROM Follow f
-                        WHERE f.follower.id = :viewerId AND f.followed.id = u.id))
-                 OR (p.visibility = 'FRIENDS'
-                     AND EXISTS (
-                        SELECT 1 FROM Follow f1
-                        WHERE f1.follower.id = :viewerId AND f1.followed.id = u.id)
-                     AND EXISTS (
-                        SELECT 1 FROM Follow f2
-                        WHERE f2.follower.id = u.id AND f2.followed.id = :viewerId))
-              )
-            ORDER BY p.createdAt DESC, p.id DESC
-            """)
-    List<Post> findFeedForViewer(@Param("viewerId") Long viewerId);
-
-    /**
+     *
      * PHÂN TRANG theo con trỏ (keyset): lấy các bài có id NHỎ HƠN beforeId,
      * mới nhất trước. Trang đầu truyền beforeId = Long.MAX_VALUE.
      * Dùng id thay vì OFFSET nên có bài mới đăng giữa chừng cũng không bị
@@ -97,6 +72,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
             WHERE p.id < :beforeId
               AND p.status = 'PUBLISHED'
               AND p.moderationStatus = 'APPROVED'
+              AND u.status = 'ACTIVE'
               AND (
                     p.visibility = 'PUBLIC'
                  OR u.id = :viewerId
@@ -127,7 +103,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
             AND (
                 (:isOwner = true AND p.moderationStatus IN ('PENDING', 'APPROVED', 'REJECTED', 'HIDDEN'))
                 OR
-                (:isOwner = false AND p.moderationStatus = 'APPROVED' AND (
+                (:isOwner = false AND p.moderationStatus = 'APPROVED' AND u.status = 'ACTIVE' AND (
                     (p.visibility = 'PUBLIC') OR
                     (p.visibility = 'FOLLOWERS' AND :isFollower = true) OR
                     (p.visibility = 'FRIENDS' AND :isFriend = true)
@@ -152,7 +128,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
             AND (
                 (:isOwner = true AND p.moderationStatus IN ('PENDING', 'APPROVED', 'REJECTED', 'HIDDEN'))
                 OR
-                (:isOwner = false AND p.moderationStatus = 'APPROVED' AND (
+                (:isOwner = false AND p.moderationStatus = 'APPROVED' AND u.status = 'ACTIVE' AND (
                     (p.visibility = 'PUBLIC') OR
                     (p.visibility = 'FOLLOWERS' AND :isFollower = true) OR
                     (p.visibility = 'FRIENDS' AND :isFriend = true)
@@ -178,8 +154,50 @@ public interface PostRepository extends JpaRepository<Post, Long> {
             WHERE p.status = 'PUBLISHED'
               AND p.moderationStatus = 'APPROVED'
               AND p.visibility = 'PUBLIC'
+              AND p.user.status = 'ACTIVE'
               AND LOWER(p.locationName) LIKE :pattern ESCAPE '!'
             """)
     List<Object[]> countPublicPostsByLocation(@Param("pattern") String pattern,
                                               @Param("since") LocalDateTime since);
+
+    /**
+     * Bài đăng gắn một địa điểm (tab "Bài đăng" của điểm đến trong chuyến đi): bài có tọa độ nằm trong khung
+     * [minLat..maxLat] x [minLng..maxLng] HOẶC tên địa điểm chứa :namePattern (LIKE, escape !; truyền '' để bỏ qua).
+     * Áp dụng đúng quyền hiển thị như bảng tin; nơi gọi lọc tiếp cho chính xác và giới hạn số bài qua Pageable.
+     */
+    @Query("""
+            SELECT p
+            FROM Post p
+            JOIN FETCH p.user u
+            WHERE p.status = 'PUBLISHED'
+              AND p.moderationStatus = 'APPROVED'
+              AND u.status = 'ACTIVE'
+              AND (
+                    (p.latitude BETWEEN :minLat AND :maxLat AND p.longitude BETWEEN :minLng AND :maxLng)
+                 OR (:namePattern <> '' AND LOWER(p.locationName) LIKE :namePattern ESCAPE '!')
+              )
+              AND (
+                    p.visibility = 'PUBLIC'
+                 OR u.id = :viewerId
+                 OR (p.visibility = 'FOLLOWERS' AND EXISTS (
+                        SELECT 1 FROM Follow f
+                        WHERE f.follower.id = :viewerId AND f.followed.id = u.id))
+                 OR (p.visibility = 'FRIENDS'
+                     AND EXISTS (
+                        SELECT 1 FROM Follow f1
+                        WHERE f1.follower.id = :viewerId AND f1.followed.id = u.id)
+                     AND EXISTS (
+                        SELECT 1 FROM Follow f2
+                        WHERE f2.follower.id = u.id AND f2.followed.id = :viewerId))
+              )
+            ORDER BY p.id DESC
+            """)
+    List<Post> findNearPlaceForViewer(
+            @Param("viewerId") Long viewerId,
+            @Param("minLat") java.math.BigDecimal minLat,
+            @Param("maxLat") java.math.BigDecimal maxLat,
+            @Param("minLng") java.math.BigDecimal minLng,
+            @Param("maxLng") java.math.BigDecimal maxLng,
+            @Param("namePattern") String namePattern,
+            Pageable pageable);
 }

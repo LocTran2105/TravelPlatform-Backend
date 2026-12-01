@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.dto.ModeratorRecruitmentDtos.ApplyRequest;
 import hcmute.edu.vn.backend.service.ModeratorApplicationService;
 import lombok.RequiredArgsConstructor;
@@ -41,7 +42,7 @@ public class ModeratorRecruitmentController {
                     .<ResponseEntity<?>>map(ResponseEntity::ok)
                     .orElseGet(() -> ResponseEntity.noContent().build());
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Lỗi tải bài tuyển: " + e.getMessage());
+            return ResponseEntity.internalServerError().body("Lỗi tải bài tuyển: " + ApiErrors.safeMessage(e));
         }
     }
 
@@ -67,15 +68,15 @@ public class ModeratorRecruitmentController {
         try {
             return ResponseEntity.ok(action.get());
         } catch (NoSuchElementException e) {
-            return ResponseEntity.status(404).body(e.getMessage());
+            return ResponseEntity.status(404).body(ApiErrors.safeMessage(e));
         } catch (AccessDeniedException e) {
-            return ResponseEntity.status(403).body(e.getMessage());
+            return ResponseEntity.status(403).body(ApiErrors.safeMessage(e));
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(e));
         } catch (IllegalStateException e) {
-            return ResponseEntity.status(409).body(e.getMessage());
+            return ResponseEntity.status(409).body(ApiErrors.safeMessage(e));
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Lỗi tuyển kiểm duyệt viên: " + e.getMessage());
+            return ResponseEntity.internalServerError().body("Lỗi tuyển kiểm duyệt viên: " + ApiErrors.safeMessage(e));
         }
     }
 }

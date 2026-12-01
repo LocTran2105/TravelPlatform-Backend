@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.dto.ModerationDto.ActionRequest;
 import hcmute.edu.vn.backend.service.ModerationService;
 import lombok.RequiredArgsConstructor;
@@ -83,15 +84,15 @@ public class ModerationController {
         try {
             return ResponseEntity.ok(action.get());
         } catch (NoSuchElementException e) {
-            return ResponseEntity.status(404).body(e.getMessage());
+            return ResponseEntity.status(404).body(ApiErrors.safeMessage(e));
         } catch (AccessDeniedException e) {
-            return ResponseEntity.status(403).body(e.getMessage());
+            return ResponseEntity.status(403).body(ApiErrors.safeMessage(e));
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(e));
         } catch (IllegalStateException e) {
-            return ResponseEntity.status(409).body(e.getMessage());
+            return ResponseEntity.status(409).body(ApiErrors.safeMessage(e));
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Lỗi kiểm duyệt: " + e.getMessage());
+            return ResponseEntity.internalServerError().body("Lỗi kiểm duyệt: " + ApiErrors.safeMessage(e));
         }
     }
 }

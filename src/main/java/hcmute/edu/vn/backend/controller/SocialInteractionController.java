@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.dto.InteractionRequest;
 import hcmute.edu.vn.backend.service.SocialInteractionService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,7 +25,7 @@ public class SocialInteractionController {
         try {
             return ResponseEntity.ok(socialService.toggleLike(request, principal.getName()));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
         }
     }
 
@@ -34,7 +35,7 @@ public class SocialInteractionController {
         try {
             return ResponseEntity.ok(socialService.recordShare(request, principal.getName()));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
         }
     }
 }

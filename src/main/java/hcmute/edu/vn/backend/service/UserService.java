@@ -33,6 +33,9 @@ public class UserService {
     @Autowired
     private MailService mailService;
 
+    @Autowired
+    private hcmute.edu.vn.backend.security.JwtUtils jwtUtils;
+
     // 1. Lấy thông tin User
     public UserProfileDTO getUserProfile(String email) throws Exception {
         User user = userRepository.findByEmail(email)
@@ -97,9 +100,7 @@ public class UserService {
         if (oldPassword == null || !passwordEncoder.matches(oldPassword, user.getPasswordHash())) {
             throw new Exception("Mật khẩu hiện tại không chính xác!");
         }
-        if (newPassword == null || newPassword.isEmpty()) {
-            throw new Exception("Vui lòng nhập mật khẩu mới!");
-        }
+        PasswordPolicy.requireValid(newPassword);
         if (passwordEncoder.matches(newPassword, user.getPasswordHash())) {
             throw new Exception("Mật khẩu mới phải khác mật khẩu hiện tại!");
         }
@@ -122,7 +123,7 @@ public class UserService {
 
     /** Bước 2: nhập đúng mã thì áp dụng mật khẩu mới và gửi email thông báo. */
     @Transactional
-    public void confirmPasswordChange(String email, String code) throws Exception {
+    public String confirmPasswordChange(String email, String code) throws Exception {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new Exception("Không tìm thấy người dùng"));
 
@@ -133,8 +134,11 @@ public class UserService {
         }
 
         user.setPasswordHash(record.getPendingPasswordHash());
+        user.setPasswordChangedAt(java.time.LocalDateTime.now());
         userRepository.save(user);
         mailService.sendPasswordChangedNotice(user.getEmail(), user.getFullName());
+        // Các phiên đăng nhập cũ (thiết bị khác) hết hiệu lực; phiên hiện tại nhận token mới.
+        return jwtUtils.generateJwtTokenFromEmail(user.getEmail());
     }
 
     //4. Trang hồ sơ cá nhân, hiển thị thông tin

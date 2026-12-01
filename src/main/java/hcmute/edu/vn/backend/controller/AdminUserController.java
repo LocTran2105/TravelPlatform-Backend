@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.dto.AdminUserStatusRequest;
 import hcmute.edu.vn.backend.service.AdminUserService;
 import lombok.RequiredArgsConstructor;
@@ -59,7 +60,7 @@ public class AdminUserController {
         try {
             return ResponseEntity.ok(userService.updateStatus(userId, request, principal.getName()));
         } catch (IllegalArgumentException | IllegalStateException exception) {
-            return ResponseEntity.badRequest().body(exception.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(exception));
         }
     }
 
@@ -69,7 +70,7 @@ public class AdminUserController {
         try {
             return ResponseEntity.ok(userService.verifyEmail(userId, principal.getName()));
         } catch (IllegalArgumentException | IllegalStateException exception) {
-            return ResponseEntity.badRequest().body(exception.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(exception));
         }
     }
 }

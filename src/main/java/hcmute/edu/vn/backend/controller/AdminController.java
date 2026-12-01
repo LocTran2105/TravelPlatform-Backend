@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.service.AdminService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -19,7 +20,7 @@ public class AdminController {
         try {
             return ResponseEntity.ok(adminService.processAlert(alertId, isApproved));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
         }
     }
 
@@ -51,7 +52,7 @@ public class AdminController {
                  | IllegalStateException exception) {
 
             return ResponseEntity.badRequest()
-                    .body("Lỗi: " + exception.getMessage());
+                    .body("Lỗi: " + ApiErrors.safeMessage(exception));
         }
     }
 }

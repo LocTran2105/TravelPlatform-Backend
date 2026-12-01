@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.dto.PostTripDtos;
 import hcmute.edu.vn.backend.dto.UpdatePostRequest;
 import hcmute.edu.vn.backend.entity.Post;
@@ -85,18 +86,18 @@ public class PostController {
 
             return ResponseEntity.badRequest()
                     .body("Dữ liệu không hợp lệ: "
-                            + exception.getMessage());
+                            + ApiErrors.safeMessage(exception));
 
         } catch (IllegalStateException exception) {
 
             return ResponseEntity.badRequest()
-                    .body(exception.getMessage());
+                    .body(ApiErrors.safeMessage(exception));
 
         } catch (Exception exception) {
 
             return ResponseEntity.internalServerError()
                     .body("Lỗi khi đăng bài: "
-                            + exception.getMessage());
+                            + ApiErrors.safeMessage(exception));
         }
     }
 
@@ -153,6 +154,19 @@ public class PostController {
      *  Trả { items, hasMore, nextCursor }.
      *  Không có tham số nào: giữ hành vi cũ, trả mảng toàn bộ (TripDetail.jsx đang gọi kiểu này).
      */
+    /** Bài đăng gắn một địa điểm (tối đa 30 bài, theo quyền xem). GET /api/posts/near?lat=&lng=&name=&limit= */
+    @GetMapping("/near")
+    public ResponseEntity<?> getPostsNearPlace(
+            @RequestParam(value = "lat", required = false) Double lat,
+            @RequestParam(value = "lng", required = false) Double lng,
+            @RequestParam(value = "name", required = false) String name,
+            @RequestParam(value = "limit", required = false) Integer limit,
+            Principal principal
+    ) {
+        String viewer = principal != null ? principal.getName() : null;
+        return ResponseEntity.ok(postService.getPostsNearPlace(viewer, lat, lng, name, limit));
+    }
+
     @GetMapping
     public ResponseEntity<?> getAllPosts(
             @RequestParam(value = "size", required = false) Integer size,
@@ -167,7 +181,8 @@ public class PostController {
             boolean noParams = size == null && before == null
                     && (cursor == null || cursor.isBlank()) && (sort == null || sort.isBlank());
             if (noParams) {
-                return ResponseEntity.ok(postService.getAllPosts(currentUserEmail));
+                // Không còn trả toàn bộ bài (tránh tải/scrape cả bảng tin): mặc định trang đầu.
+                return ResponseEntity.ok(postService.getFeedPage(currentUserEmail, null, null));
             }
 
             if ("ranked".equalsIgnoreCase(sort)) {
@@ -187,9 +202,9 @@ public class PostController {
             }
             return ResponseEntity.ok(postService.getFeedPage(currentUserEmail, latestBefore, size));
         } catch (IllegalArgumentException exception) {
-            return ResponseEntity.badRequest().body(exception.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(exception));
         } catch (Exception exception) {
-            return ResponseEntity.internalServerError().body("Lỗi tải bài viết: " + exception.getMessage());
+            return ResponseEntity.internalServerError().body("Lỗi tải bài viết: " + ApiErrors.safeMessage(exception));
         }
     }
 
@@ -260,9 +275,9 @@ public class PostController {
             return ResponseEntity.ok(postService.getUserPostsPage(username, currentUserEmail, before, size));
         } catch (IllegalArgumentException e) {
             // "Không tìm thấy người dùng." -> 404 thay vì 400
-            return ResponseEntity.status(404).body(e.getMessage());
+            return ResponseEntity.status(404).body(ApiErrors.safeMessage(e));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi tải bài viết: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Lỗi tải bài viết: " + ApiErrors.safeMessage(e));
         }
     }
 
@@ -270,15 +285,15 @@ public class PostController {
 
     private ResponseEntity<String> errorResponse(Exception exception, String prefix) {
         if (exception instanceof NoSuchElementException) {
-            return ResponseEntity.status(404).body(exception.getMessage());
+            return ResponseEntity.status(404).body(ApiErrors.safeMessage(exception));
         }
         if (exception instanceof AccessDeniedException) {
-            return ResponseEntity.status(403).body(exception.getMessage());
+            return ResponseEntity.status(403).body(ApiErrors.safeMessage(exception));
         }
         if (exception instanceof IllegalArgumentException
                 || exception instanceof IllegalStateException) {
-            return ResponseEntity.badRequest().body(exception.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(exception));
         }
-        return ResponseEntity.internalServerError().body(prefix + exception.getMessage());
+        return ResponseEntity.internalServerError().body(prefix + ApiErrors.safeMessage(exception));
     }
 }

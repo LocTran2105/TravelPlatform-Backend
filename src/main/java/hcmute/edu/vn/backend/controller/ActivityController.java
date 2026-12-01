@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.service.TripAccessException;
 import hcmute.edu.vn.backend.service.TripActivityService;
 import org.slf4j.Logger;
@@ -39,7 +40,7 @@ public class ActivityController {
         try {
             return ResponseEntity.ok(activityService.list(tripId, principal.getName(), before, size));
         } catch (TripAccessException e) {
-            return ResponseEntity.status(e.getStatus()).body(e.getMessage());
+            return ResponseEntity.status(e.getStatus()).body(ApiErrors.safeMessage(e));
         } catch (Exception e) {
             log.error("Lỗi đọc lịch sử thao tác", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Có lỗi xảy ra, vui lòng thử lại.");

@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.dto.BookingRequest;
 import hcmute.edu.vn.backend.dto.BookingStatusRequest;
 import hcmute.edu.vn.backend.service.BookingService;
@@ -43,7 +44,7 @@ public class BookingController {
                  | IllegalStateException exception) {
 
             return ResponseEntity.badRequest()
-                    .body(exception.getMessage());
+                    .body(ApiErrors.safeMessage(exception));
         }
     }
 
@@ -64,7 +65,7 @@ public class BookingController {
                  | IllegalStateException exception) {
 
             return ResponseEntity.badRequest()
-                    .body(exception.getMessage());
+                    .body(ApiErrors.safeMessage(exception));
         }
     }
 
@@ -87,7 +88,7 @@ public class BookingController {
                  | IllegalStateException exception) {
 
             return ResponseEntity.badRequest()
-                    .body(exception.getMessage());
+                    .body(ApiErrors.safeMessage(exception));
         }
     }
 
@@ -110,7 +111,7 @@ public class BookingController {
                  | IllegalStateException exception) {
 
             return ResponseEntity.badRequest()
-                    .body(exception.getMessage());
+                    .body(ApiErrors.safeMessage(exception));
         }
     }
 
@@ -148,7 +149,7 @@ public class BookingController {
                  | IllegalStateException exception) {
 
             return ResponseEntity.badRequest()
-                    .body(exception.getMessage());
+                    .body(ApiErrors.safeMessage(exception));
         }
     }
 }

@@ -112,9 +112,9 @@ public class ModerationService {
         String t = ModerationTargets.normalizeType(type);
         Target target = targets.load(t, id, false);
 
-        // Nội dung đã xóa mà chưa từng có báo cáo / thao tác nào -> thật sự không có gì để xem.
-        if (!target.exists()
-                && reportRepository.findAllByTarget(t, id).isEmpty()
+        // Chỉ xem được nội dung đã bị báo cáo hoặc đã từng được xử lý: kiểm duyệt viên không được
+        // tự mở bài riêng tư / chỉ bạn bè của người khác bằng id khi chưa ai báo cáo.
+        if (reportRepository.findAllByTarget(t, id).isEmpty()
                 && actionRepository.findByTarget(t, id).isEmpty()) {
             throw new NoSuchElementException("Không tìm thấy nội dung.");
         }

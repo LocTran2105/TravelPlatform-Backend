@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.service.CoverImageService;
 import hcmute.edu.vn.backend.service.TripAccessException;
 import hcmute.edu.vn.backend.service.TripCoverService;
@@ -41,11 +42,11 @@ public class CoverImageController {
             else if (raw instanceof String s && !s.isBlank()) imageId = Long.valueOf(s.trim());
             return ResponseEntity.ok(tripCoverService.setFromLibrary(tripId, imageId, principal.getName()));
         } catch (TripAccessException e) {
-            return ResponseEntity.status(e.getStatus()).body(e.getMessage());
+            return ResponseEntity.status(e.getStatus()).body(ApiErrors.safeMessage(e));
         } catch (NumberFormatException e) {
             return ResponseEntity.badRequest().body("Mã ảnh không hợp lệ.");
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
         }
     }
 
@@ -57,9 +58,9 @@ public class CoverImageController {
         try {
             return ResponseEntity.ok(tripCoverService.upload(tripId, file, principal.getName()));
         } catch (TripAccessException e) {
-            return ResponseEntity.status(e.getStatus()).body(e.getMessage());
+            return ResponseEntity.status(e.getStatus()).body(ApiErrors.safeMessage(e));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
         }
     }
 
@@ -69,9 +70,9 @@ public class CoverImageController {
         try {
             return ResponseEntity.ok(tripCoverService.remove(tripId, principal.getName()));
         } catch (TripAccessException e) {
-            return ResponseEntity.status(e.getStatus()).body(e.getMessage());
+            return ResponseEntity.status(e.getStatus()).body(ApiErrors.safeMessage(e));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
         }
     }
 }

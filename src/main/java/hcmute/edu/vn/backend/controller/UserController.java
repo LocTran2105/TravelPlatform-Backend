@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.dto.EmailVerificationDtos.ChangePasswordRequest;
 import hcmute.edu.vn.backend.dto.EmailVerificationDtos.CodeRequest;
 import hcmute.edu.vn.backend.dto.UpdateProfileRequest;
@@ -30,7 +31,7 @@ public class UserController {
             UserProfileDTO profile = userService.getUserProfile(email);
             return ResponseEntity.ok(profile);
         } catch (Exception e) {
-            return ResponseEntity.status(404).body(e.getMessage());
+            return ResponseEntity.status(404).body(ApiErrors.safeMessage(e));
         }
     }
 
@@ -42,7 +43,7 @@ public class UserController {
             userService.updateProfile(email, request);
             return ResponseEntity.ok("Cập nhật thông tin thành công!");
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(e));
         }
     }
 
@@ -55,7 +56,7 @@ public class UserController {
             return ResponseEntity.ok(userService.requestPasswordChange(
                     getCurrentUserEmail(), request.oldPassword(), request.newPassword()));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(e));
         }
     }
 
@@ -65,7 +66,7 @@ public class UserController {
         try {
             return ResponseEntity.ok(userService.resendPasswordChangeCode(getCurrentUserEmail()));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(e));
         }
     }
 
@@ -73,10 +74,10 @@ public class UserController {
     @PostMapping("/change-password/confirm")
     public ResponseEntity<?> confirmPasswordChange(@RequestBody CodeRequest request) {
         try {
-            userService.confirmPasswordChange(getCurrentUserEmail(), request.code());
-            return ResponseEntity.ok("Đổi mật khẩu thành công!");
+            String token = userService.confirmPasswordChange(getCurrentUserEmail(), request.code());
+            return ResponseEntity.ok(java.util.Map.of("message", "Đổi mật khẩu thành công!", "token", token));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(e));
         }
     }
 
@@ -91,7 +92,7 @@ public class UserController {
             UserMinimalDTO publicProfile = userService.getPublicProfile(username, currentUserEmail);
             return ResponseEntity.ok(publicProfile);
         } catch (Exception e) {
-            return ResponseEntity.status(404).body(e.getMessage());
+            return ResponseEntity.status(404).body(ApiErrors.safeMessage(e));
         }
     }
 }

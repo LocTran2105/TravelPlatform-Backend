@@ -259,6 +259,11 @@ public class TripInvitationService {
         boolean isTripOwner = trip.getUser().getId().equals(user.getId());
         if (!isTripOwner) {
             Optional<TripMember> existing = memberRepository.findByTripIdAndUserId(trip.getId(), user.getId());
+            boolean alreadyMember = existing.filter(m -> "ACCEPTED".equals(m.getStatus())).isPresent();
+            if (!alreadyMember && memberRepository.countByTripIdAndStatus(trip.getId(), "ACCEPTED")
+                    >= TripShareService.MAX_MEMBERS_PER_TRIP) {
+                throw new InvitationException(HttpStatus.CONFLICT, "Chuyến đi đã đạt số thành viên tối đa.");
+            }
             if (existing.isEmpty()) {
                 TripMember member = new TripMember();
                 member.setTrip(trip);
@@ -355,6 +360,20 @@ public class TripInvitationService {
     // ==================================================================
     // 5. THU HỒI / GỬI LẠI (chủ chuyến đi)
     // ==================================================================
+
+    /** Thu hồi mọi lời mời còn chờ gửi tới một người (dùng khi chủ chuyến xóa họ khỏi chuyến đi). */
+    @Transactional
+    public void revokePendingFor(Trip trip, User user) {
+        LocalDateTime now = LocalDateTime.now();
+        for (TripInvitation inv : invitationRepository.findPendingByTripId(trip.getId())) {
+            String email = inv.getEmail();
+            if (email != null && email.equalsIgnoreCase(user.getEmail())) {
+                inv.setStatus("REVOKED");
+                inv.setRespondedAt(now);
+                invitationRepository.save(inv);
+            }
+        }
+    }
 
     @Transactional
     public void revoke(Long tripId, Long invitationId, String ownerEmail) {

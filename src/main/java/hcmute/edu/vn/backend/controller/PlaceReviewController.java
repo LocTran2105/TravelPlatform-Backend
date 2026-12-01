@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.service.PlaceReviewService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -26,7 +27,7 @@ public class PlaceReviewController {
         try {
             return ResponseEntity.ok(placeReviewService.addOrUpdateReview(locationName, rating, content, principal.getName(), files));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi gửi đánh giá: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Lỗi gửi đánh giá: " + ApiErrors.safeMessage(e));
         }
     }
 
@@ -41,7 +42,7 @@ public class PlaceReviewController {
         try {
             return ResponseEntity.ok(placeReviewService.toggleLike(reviewId, principal.getName()));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(e));
         }
     }
 }

@@ -113,13 +113,10 @@ public class PostService {
                     "Mỗi bài chỉ được đăng tối đa " + MAX_MEDIA_FILES + " ảnh/video.");
         }
 
-        // Kiểm tra loại file TRƯỚC khi upload / lưu bài để không bị dở dang.
+        // Kiểm tra loại file (theo nội dung thật) + dung lượng TRƯỚC khi upload / lưu bài để không bị dở dang.
+        List<MediaFileValidator.Kind> kinds = new ArrayList<>();
         for (MultipartFile file : media) {
-            String contentType = file.getContentType();
-            if (contentType == null
-                    || (!contentType.startsWith("image/") && !contentType.startsWith("video/"))) {
-                throw new IllegalArgumentException("Chỉ hỗ trợ upload ảnh và video.");
-            }
+            kinds.add(MediaFileValidator.check(file));
         }
 
         // Upload lên Cloudinary TRƯỚC khi ghi DB: nếu một file lỗi thì chưa có
@@ -127,9 +124,9 @@ public class PostService {
         // làm mất ảnh sau). Giữ nguyên thứ tự người dùng chọn.
         List<String> uploadedUrls = new ArrayList<>();
         List<String> uploadedTypes = new ArrayList<>();
-        for (MultipartFile file : media) {
-            uploadedUrls.add(cloudinaryService.uploadFile(file, "social_posts"));
-            uploadedTypes.add(file.getContentType().startsWith("video/") ? "VIDEO" : "IMAGE");
+        for (int i = 0; i < media.size(); i++) {
+            uploadedUrls.add(cloudinaryService.uploadFile(media.get(i), "social_posts"));
+            uploadedTypes.add(kinds.get(i).name());
         }
 
         Post post = new Post();
@@ -220,20 +217,6 @@ public class PostService {
     // ĐỌC
     // =====================================================================
 
-    /**
-     * Bảng tin cộng đồng: lọc theo status, kiểm duyệt VÀ quyền hiển thị
-     * so với người đang xem (currentUserEmail có thể null = khách).
-     */
-    @Transactional(readOnly = true)
-    public List<PostResponse> getAllPosts(String currentUserEmail) {
-
-        User currentUser = findUserOrNull(currentUserEmail);
-        Long viewerId = currentUser != null ? currentUser.getId() : -1L;
-
-        List<Post> posts = postRepository.findFeedForViewer(viewerId);
-
-        return toPostResponses(posts, currentUser);
-    }
 
     /**
      * Bảng tin theo TRANG (con trỏ). before = id bài cuối của trang trước
@@ -250,6 +233,40 @@ public class PostService {
                 viewerId, normalizeCursor(before), PageRequest.of(0, pageSize + 1));
 
         return buildPage(rows, pageSize, currentUser);
+    }
+
+    /** Khung tìm bài quanh một địa điểm: ±0,003° ≈ 330 m (nơi gọi lọc lại chính xác theo tên + khoảng cách). */
+    private static final BigDecimal NEAR_DELTA = new BigDecimal("0.003");
+    private static final int NEAR_MAX = 30;
+
+    /**
+     * Bài đăng gắn một địa điểm (tab "Bài đăng" của điểm đến trong chuyến đi), có giới hạn số lượng
+     * và áp dụng quyền hiển thị. Cần tọa độ hoặc tên (≥ 2 ký tự).
+     */
+    @Transactional(readOnly = true)
+    public List<PostResponse> getPostsNearPlace(String currentUserEmail, Double lat, Double lng, String name, Integer limit) {
+        User currentUser = findUserOrNull(currentUserEmail);
+        Long viewerId = currentUser != null ? currentUser.getId() : -1L;
+        boolean hasCoord = lat != null && lng != null && Double.isFinite(lat) && Double.isFinite(lng)
+                && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && (lat != 0 || lng != 0);
+        String trimmed = name == null ? "" : name.trim().toLowerCase(java.util.Locale.ROOT);
+        if (trimmed.length() > 200) trimmed = trimmed.substring(0, 200);
+        if (!hasCoord && trimmed.length() < 2) return List.of();
+
+        // Không có tọa độ: khung rỗng (min > max) để chỉ so theo tên
+        BigDecimal minLat = BigDecimal.ONE, maxLat = BigDecimal.ZERO, minLng = BigDecimal.ONE, maxLng = BigDecimal.ZERO;
+        if (hasCoord) {
+            BigDecimal la = BigDecimal.valueOf(lat), ln = BigDecimal.valueOf(lng);
+            minLat = la.subtract(NEAR_DELTA); maxLat = la.add(NEAR_DELTA);
+            minLng = ln.subtract(NEAR_DELTA); maxLng = ln.add(NEAR_DELTA);
+        }
+        String pattern = trimmed.length() >= 2
+                ? "%" + trimmed.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%"
+                : "";
+        int size = Math.max(1, Math.min(limit == null ? 20 : limit, NEAR_MAX));
+        List<Post> posts = postRepository.findNearPlaceForViewer(
+                viewerId, minLat, maxLat, minLng, maxLng, pattern, PageRequest.of(0, size));
+        return toPostResponses(posts, currentUser);
     }
 
     /** Bài viết của một người, có áp dụng quyền hiển thị (không phân trang, giữ cho nơi gọi cũ). */

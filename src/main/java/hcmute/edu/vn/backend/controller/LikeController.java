@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.entity.User;
 import hcmute.edu.vn.backend.entity.UserLike;
 import hcmute.edu.vn.backend.repository.UserLikeRepository;
@@ -109,11 +110,11 @@ public class LikeController {
 
     private ResponseEntity<String> error(Exception e) {
         if (e instanceof NoSuchElementException) {
-            return ResponseEntity.status(404).body(e.getMessage());
+            return ResponseEntity.status(404).body(ApiErrors.safeMessage(e));
         }
         if (e instanceof IllegalArgumentException || e instanceof IllegalStateException) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(e));
         }
-        return ResponseEntity.internalServerError().body("Lỗi thao tác: " + e.getMessage());
+        return ResponseEntity.internalServerError().body("Lỗi thao tác: " + ApiErrors.safeMessage(e));
     }
 }

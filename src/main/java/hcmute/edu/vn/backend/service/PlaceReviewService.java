@@ -28,8 +28,7 @@ public class PlaceReviewService {
 
     // Giới hạn đính kèm cho mỗi đánh giá (đổi ở đây nếu cần; frontend cũng có hằng số tương ứng)
     private static final int MAX_FILES = 5;
-    private static final long MAX_IMAGE_BYTES = 10L * 1024 * 1024; // 10MB
-    private static final long MAX_VIDEO_BYTES = 50L * 1024 * 1024; // 50MB
+    private static final int MAX_CONTENT = 2000;
 
     @Autowired private PlaceReviewRepository placeReviewRepository;
     @Autowired private PlaceReviewMediaRepository placeReviewMediaRepository;
@@ -42,6 +41,16 @@ public class PlaceReviewService {
                                          List<MultipartFile> files) throws Exception {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new Exception("Không tìm thấy người dùng!"));
+
+        if (locationName == null || locationName.isBlank() || locationName.length() > 255) {
+            throw new Exception("Thiếu tên địa điểm hoặc tên quá dài!");
+        }
+        if (rating == null || rating < 1 || rating > 5) {
+            throw new Exception("Số sao phải từ 1 đến 5!");
+        }
+        if (content != null && content.length() > MAX_CONTENT) {
+            throw new Exception("Nội dung đánh giá dài tối đa " + MAX_CONTENT + " ký tự!");
+        }
 
         // 0. Đánh giá đã bị kiểm duyệt viên ẩn thì không sửa / đăng lại (kiểm tra TRƯỚC khi upload file)
         Optional<PlaceReview> existingReview = placeReviewRepository.findByLocationNameAndUserId(locationName, user.getId());
@@ -157,15 +166,10 @@ public class PlaceReviewService {
             throw new Exception("Mỗi đánh giá chỉ được đính kèm tối đa " + MAX_FILES + " tệp!");
         }
         for (MultipartFile f : files) {
-            String type = f.getContentType() == null ? "" : f.getContentType();
-            boolean isImage = type.startsWith("image/");
-            boolean isVideo = type.startsWith("video/");
-            if (!isImage && !isVideo) {
-                throw new Exception("\"" + f.getOriginalFilename() + "\" không phải ảnh hoặc video!");
-            }
-            long limit = isVideo ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
-            if (f.getSize() > limit) {
-                throw new Exception("\"" + f.getOriginalFilename() + "\" vượt quá " + (limit / 1024 / 1024) + "MB!");
+            try {
+                MediaFileValidator.check(f); // nội dung thật + dung lượng (ảnh 10MB, video 50MB)
+            } catch (IllegalArgumentException e) {
+                throw new Exception("\"" + f.getOriginalFilename() + "\": " + e.getMessage());
             }
         }
     }

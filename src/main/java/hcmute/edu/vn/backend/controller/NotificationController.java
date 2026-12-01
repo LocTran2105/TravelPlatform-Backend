@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.service.NotificationService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -69,13 +70,13 @@ public class NotificationController {
         try {
             return ResponseEntity.ok(action.get());
         } catch (NoSuchElementException e) {
-            return ResponseEntity.status(404).body(e.getMessage());
+            return ResponseEntity.status(404).body(ApiErrors.safeMessage(e));
         } catch (AccessDeniedException e) {
-            return ResponseEntity.status(403).body(e.getMessage());
+            return ResponseEntity.status(403).body(ApiErrors.safeMessage(e));
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(e));
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Lỗi thông báo: " + e.getMessage());
+            return ResponseEntity.internalServerError().body("Lỗi thông báo: " + ApiErrors.safeMessage(e));
         }
     }
 }

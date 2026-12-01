@@ -37,6 +37,8 @@ public class Post {
 
     // Không trả thông tin nhạy cảm của User ra JSON.
     @JsonIgnoreProperties({
+            "email",
+            "phoneNumber",
             "passwordHash",
             "resetPasswordToken",
             "tokenExpiryDate",

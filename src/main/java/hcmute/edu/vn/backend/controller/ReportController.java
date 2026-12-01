@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.dto.ModerationDto.ReportRequest;
 import hcmute.edu.vn.backend.service.ReportService;
 import hcmute.edu.vn.backend.service.TooManyReportsException;
@@ -29,17 +30,17 @@ public class ReportController {
             reportService.createReport(principal.getName(), request);
             return ResponseEntity.ok(Map.of("message", "Cảm ơn bạn. Chúng tôi sẽ xem xét báo cáo sớm."));
         } catch (NoSuchElementException e) {
-            return ResponseEntity.status(404).body(e.getMessage());
+            return ResponseEntity.status(404).body(ApiErrors.safeMessage(e));
         } catch (AccessDeniedException e) {
-            return ResponseEntity.status(403).body(e.getMessage());
+            return ResponseEntity.status(403).body(ApiErrors.safeMessage(e));
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(e));
         } catch (IllegalStateException e) {
-            return ResponseEntity.status(409).body(e.getMessage());   // đã báo cáo rồi
+            return ResponseEntity.status(409).body(ApiErrors.safeMessage(e));   // đã báo cáo rồi
         } catch (TooManyReportsException e) {
-            return ResponseEntity.status(429).body(e.getMessage());
+            return ResponseEntity.status(429).body(ApiErrors.safeMessage(e));
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Lỗi gửi báo cáo: " + e.getMessage());
+            return ResponseEntity.internalServerError().body("Lỗi gửi báo cáo: " + ApiErrors.safeMessage(e));
         }
     }
 }

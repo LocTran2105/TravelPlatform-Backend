@@ -228,7 +228,7 @@ public class TripDestinationService {
                 break;
             }
             case "time": { // Giờ ghé thăm dạng "08:00 - 10:00" (ô giờ trong TripDetail)
-                String newTime = value != null ? value.toString() : null;
+                String newTime = validateTimeRange(value != null ? value.toString() : null);
                 changed = !Objects.equals(blankToNull(dest.getTimeRange()), blankToNull(newTime));
                 dest.setTimeRange(newTime);
                 action = TripActivityService.DESTINATION_TIME_CHANGED;
@@ -254,6 +254,9 @@ public class TripDestinationService {
             // --- LOGIC MỚI CHO CÁC TRƯỜNG THỜI GIAN/LOẠI ---
             case "startTime": {
                 LocalTime newStart = parseTime(value);
+                if (newStart != null && dest.getEndTime() != null && !dest.getEndTime().isAfter(newStart)) {
+                    throw new Exception("Giờ kết thúc phải sau giờ bắt đầu!");
+                }
                 changed = !Objects.equals(dest.getStartTime(), newStart);
                 dest.setStartTime(newStart);
                 action = TripActivityService.DESTINATION_TIME_CHANGED;
@@ -262,15 +265,22 @@ public class TripDestinationService {
             }
             case "endTime": {
                 LocalTime newEnd = parseTime(value);
+                if (newEnd != null && dest.getStartTime() != null && !newEnd.isAfter(dest.getStartTime())) {
+                    throw new Exception("Giờ kết thúc phải sau giờ bắt đầu!");
+                }
                 changed = !Objects.equals(dest.getEndTime(), newEnd);
                 dest.setEndTime(newEnd);
                 action = TripActivityService.DESTINATION_TIME_CHANGED;
                 detail = formatTimeSlot(dest.getStartTime(), dest.getEndTime());
                 break;
             }
-            case "itemType":
-                dest.setItemType(value != null ? value.toString() : "ATTRACTION");
+            case "itemType": {
+                String type = value == null || value.toString().isBlank()
+                        ? "ATTRACTION" : value.toString().trim().toUpperCase(Locale.ROOT);
+                if (!type.matches("[A-Z_]{1,30}")) throw new Exception("Loại địa điểm không hợp lệ!");
+                dest.setItemType(type);
                 break;
+            }
             // ------------------------------------------------
             default:
                 throw new Exception("Trường cần cập nhật không hợp lệ!");
@@ -357,7 +367,7 @@ public class TripDestinationService {
         if (request == null || request.days() == null || request.days().isEmpty()) {
             throw new Exception("Thiếu thứ tự lịch trình cần lưu!");
         }
-        if (request.days().size() > 31) {
+        if (request.days().size() > TripService.MAX_TRIP_DAYS) {
             throw new Exception("Quá nhiều ngày trong một lần sắp xếp!");
         }
 
@@ -434,5 +444,28 @@ public class TripDestinationService {
             activityService.logCoalesced(trip, userEmail, TripActivityService.ITINERARY_REORDERED,
                     "DAY", only.getId(), null, "Day " + only.getDayNumber());
         }
+    }
+
+    private static final java.util.regex.Pattern TIME_RANGE_INPUT =
+            java.util.regex.Pattern.compile("^(\\d{1,2}):(\\d{2})(?:\\s*-\\s*(\\d{1,2}):(\\d{2}))?$");
+
+    /** Kiểm tra ô giờ "HH:mm" hoặc "HH:mm - HH:mm" (giờ hợp lệ, kết thúc sau bắt đầu). Trống -> null. */
+    static String validateTimeRange(String raw) throws Exception {
+        if (raw == null || raw.isBlank()) return null;
+        String value = raw.trim();
+        java.util.regex.Matcher m = TIME_RANGE_INPUT.matcher(value);
+        if (!m.matches()) throw new Exception("Giờ không hợp lệ (dạng 08:00 hoặc 08:00 - 10:00)!");
+        int start = clockMinutes(m.group(1), m.group(2));
+        if (m.group(3) != null) {
+            int end = clockMinutes(m.group(3), m.group(4));
+            if (end <= start) throw new Exception("Giờ kết thúc phải sau giờ bắt đầu!");
+        }
+        return value;
+    }
+
+    private static int clockMinutes(String h, String m) throws Exception {
+        int hour = Integer.parseInt(h), minute = Integer.parseInt(m);
+        if (hour > 23 || minute > 59) throw new Exception("Giờ không hợp lệ!");
+        return hour * 60 + minute;
     }
 }

@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.dto.RoomRequest;
 import hcmute.edu.vn.backend.service.RoomService;
 import jakarta.validation.Valid;
@@ -42,7 +43,7 @@ public class RoomController {
                  | IllegalStateException exception) {
 
             return ResponseEntity.badRequest()
-                    .body(exception.getMessage());
+                    .body(ApiErrors.safeMessage(exception));
         }
     }
 
@@ -67,7 +68,7 @@ public class RoomController {
                  | IllegalStateException exception) {
 
             return ResponseEntity.badRequest()
-                    .body(exception.getMessage());
+                    .body(ApiErrors.safeMessage(exception));
         }
     }
 
@@ -94,7 +95,7 @@ public class RoomController {
                  | IllegalStateException exception) {
 
             return ResponseEntity.badRequest()
-                    .body(exception.getMessage());
+                    .body(ApiErrors.safeMessage(exception));
         }
     }
 
@@ -123,7 +124,7 @@ public class RoomController {
                  | IllegalStateException exception) {
 
             return ResponseEntity.badRequest()
-                    .body(exception.getMessage());
+                    .body(ApiErrors.safeMessage(exception));
         }
     }
 }

@@ -75,9 +75,7 @@ public class AuthService {
         if (email.isEmpty()) {
             throw new Exception("Vui lòng nhập email!");
         }
-        if (signUpRequest.getPassword() == null || signUpRequest.getPassword().isEmpty()) {
-            throw new Exception("Vui lòng nhập mật khẩu!");
-        }
+        PasswordPolicy.requireValid(signUpRequest.getPassword());
 
         User existing = userRepository.findByEmail(email).orElse(null);
         if (existing != null && existing.isEmailVerified()) {
@@ -183,6 +181,11 @@ public class AuthService {
 
         GoogleIdToken.Payload payload = idToken.getPayload();
         String email = payload.getEmail();
+        // Chỉ tin email Google đã xác minh: nếu không, người khác có thể gắn email của bạn vào tài khoản Google
+        // của họ rồi đăng nhập vào tài khoản của bạn ở đây.
+        if (email == null || email.isBlank() || !Boolean.TRUE.equals(payload.getEmailVerified())) {
+            throw new Exception("Email của tài khoản Google này chưa được Google xác minh.");
+        }
         String name = (String) payload.get("name");
 
         User user = userRepository.findByEmail(email).orElse(null);
@@ -196,8 +199,7 @@ public class AuthService {
             user.setStatus("ACTIVE");
             user.setEmailVerified(true); // Google đã xác minh email này
             user.setPasswordHash(passwordEncoder.encode(java.util.UUID.randomUUID().toString()));
-            // Xử lý tạm số điện thoại để không bị lỗi null
-            user.setPhoneNumber(String.valueOf(System.currentTimeMillis()).substring(3));
+            // Số điện thoại để trống (cột cho phép NULL); người dùng tự bổ sung trong hồ sơ nếu cần
             // username NOT NULL: lấy từ email Google (trước đây thiếu nên không tạo được tài khoản mới)
             user = saveWithUniqueUsername(user);
         } else {
@@ -253,9 +255,7 @@ public class AuthService {
             throw new Exception("Token không hợp lệ hoặc không tồn tại!");
         }
 
-        if (newPassword == null || newPassword.isBlank()) {
-            throw new Exception("Mật khẩu mới không được để trống!");
-        }
+        PasswordPolicy.requireValid(newPassword);
 
         User user = userOpt.get();
         if (user.getTokenExpiryDate() == null || user.getTokenExpiryDate().isBefore(LocalDateTime.now())) {
@@ -264,6 +264,7 @@ public class AuthService {
 
         // Cập nhật mật khẩu mới và xóa token
         user.setPasswordHash(passwordEncoder.encode(newPassword));
+        user.setPasswordChangedAt(LocalDateTime.now());
         user.setResetPasswordToken(null);
         user.setTokenExpiryDate(null);
         // Mở được link trong email = sở hữu email này

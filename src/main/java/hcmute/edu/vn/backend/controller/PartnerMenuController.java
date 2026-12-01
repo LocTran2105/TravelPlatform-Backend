@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.dto.MenuCategoryRequest;
 import hcmute.edu.vn.backend.dto.MenuItemRequest;
 import hcmute.edu.vn.backend.service.PartnerMenuService;
@@ -34,7 +35,7 @@ public class PartnerMenuController {
                     service.getCategories(businessId, principal.getName())
             );
         } catch (IllegalArgumentException | IllegalStateException exception) {
-            return ResponseEntity.badRequest().body(exception.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(exception));
         }
     }
 
@@ -49,7 +50,7 @@ public class PartnerMenuController {
                     service.createCategory(businessId, request, principal.getName())
             );
         } catch (IllegalArgumentException | IllegalStateException exception) {
-            return ResponseEntity.badRequest().body(exception.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(exception));
         }
     }
 
@@ -70,7 +71,7 @@ public class PartnerMenuController {
                     )
             );
         } catch (IllegalArgumentException | IllegalStateException exception) {
-            return ResponseEntity.badRequest().body(exception.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(exception));
         }
     }
 
@@ -88,7 +89,7 @@ public class PartnerMenuController {
             );
             return ResponseEntity.ok("Đã ẩn danh mục menu.");
         } catch (IllegalArgumentException | IllegalStateException exception) {
-            return ResponseEntity.badRequest().body(exception.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(exception));
         }
     }
 
@@ -102,7 +103,7 @@ public class PartnerMenuController {
                     service.getItems(businessId, principal.getName())
             );
         } catch (IllegalArgumentException | IllegalStateException exception) {
-            return ResponseEntity.badRequest().body(exception.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(exception));
         }
     }
 
@@ -117,7 +118,7 @@ public class PartnerMenuController {
                     service.createItem(businessId, request, principal.getName())
             );
         } catch (IllegalArgumentException | IllegalStateException exception) {
-            return ResponseEntity.badRequest().body(exception.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(exception));
         }
     }
 
@@ -138,7 +139,7 @@ public class PartnerMenuController {
                     )
             );
         } catch (IllegalArgumentException | IllegalStateException exception) {
-            return ResponseEntity.badRequest().body(exception.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(exception));
         }
     }
 
@@ -156,7 +157,7 @@ public class PartnerMenuController {
             );
             return ResponseEntity.ok("Đã ngừng kinh doanh món/dịch vụ.");
         } catch (IllegalArgumentException | IllegalStateException exception) {
-            return ResponseEntity.badRequest().body(exception.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(exception));
         }
     }
 
@@ -175,7 +176,7 @@ public class PartnerMenuController {
                     )
             );
         } catch (IllegalArgumentException | IllegalStateException exception) {
-            return ResponseEntity.badRequest().body(exception.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(exception));
         }
     }
 }

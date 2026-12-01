@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.dto.TripStayDtos.StayRequest;
 import hcmute.edu.vn.backend.service.TripAccessException;
 import hcmute.edu.vn.backend.service.TripStayService;
@@ -41,6 +42,6 @@ public class TripStayController {
 
     @ExceptionHandler(TripAccessException.class)
     public ResponseEntity<String> handleAccess(TripAccessException ex) {
-        return ResponseEntity.status(ex.getStatus()).body(ex.getMessage());
+        return ResponseEntity.status(ex.getStatus()).body(ApiErrors.safeMessage(ex));
     }
 }

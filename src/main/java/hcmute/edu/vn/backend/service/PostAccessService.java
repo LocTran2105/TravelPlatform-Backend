@@ -15,7 +15,7 @@ import java.util.NoSuchElementException;
  * Dùng cho bình luận và thả tim, để không ai đọc/viết bình luận trên bài
  * PRIVATE, bài đã xóa mềm hoặc bài chỉ dành cho người theo dõi / bạn bè.
  *
- * Quy tắc phải KHỚP với PostRepository.findFeedForViewer.
+ * Quy tắc phải KHỚP với PostRepository.findFeedPageForViewer.
  */
 @Service
 @RequiredArgsConstructor

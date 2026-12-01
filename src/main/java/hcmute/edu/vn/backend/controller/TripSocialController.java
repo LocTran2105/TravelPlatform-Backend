@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.dto.CommentRequest;
 import hcmute.edu.vn.backend.dto.ReviewRequest;
 import hcmute.edu.vn.backend.service.TripCommentService;
@@ -30,7 +31,7 @@ public class TripSocialController {
             // FIX 1: Đổi addReview thành addOrUpdateReview
             return ResponseEntity.ok(tripReviewService.addOrUpdateReview(tripId, request, principal.getName()));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
         }
     }
 
@@ -44,7 +45,7 @@ public class TripSocialController {
             // Cập nhật truyền page và size vào service
             return ResponseEntity.ok(tripReviewService.getReviewsByTrip(tripId, page, size));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
         }
     }
 
@@ -57,7 +58,7 @@ public class TripSocialController {
         try {
             return ResponseEntity.ok(tripCommentService.addComment(tripId, request, principal.getName()));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
         }
     }
 

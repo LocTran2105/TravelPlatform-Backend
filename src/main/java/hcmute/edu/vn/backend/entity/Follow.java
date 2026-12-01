@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -22,11 +23,13 @@ public class Follow {
     private Long id;
 
     // Người đi theo dõi (Ví dụ: Bạn)
+    @JsonIgnoreProperties({"email", "phoneNumber", "passwordHash", "hibernateLazyInitializer", "handler"})
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "follower_id", nullable = false)
     private User follower;
 
     // Người được theo dõi (Ví dụ: Travel Blogger)
+    @JsonIgnoreProperties({"email", "phoneNumber", "passwordHash", "hibernateLazyInitializer", "handler"})
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "followed_id", nullable = false)
     private User followed;

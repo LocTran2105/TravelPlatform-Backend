@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.dto.DestinationRequest;
 import hcmute.edu.vn.backend.dto.ItineraryOrderRequest;
 import hcmute.edu.vn.backend.service.TripAccessException;
@@ -31,9 +32,9 @@ public class TripDestinationController {
             accessService.requireEditByDay(dayId, principal.getName()); // người chỉ xem không được thêm địa điểm
             return ResponseEntity.ok(tripDestinationService.addDestinationToDay(dayId, request, principal.getName()));
         } catch (TripAccessException e) {
-            return ResponseEntity.status(e.getStatus()).body(e.getMessage());
+            return ResponseEntity.status(e.getStatus()).body(ApiErrors.safeMessage(e));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
         }
     }
     public static class UpdateFieldRequest {
@@ -47,9 +48,9 @@ public class TripDestinationController {
             tripDestinationService.updateDestinationProperty(destinationId, request.field, request.value, principal.getName());
             return ResponseEntity.ok("Cập nhật thành công!");
         } catch (TripAccessException e) {
-            return ResponseEntity.status(e.getStatus()).body(e.getMessage());
+            return ResponseEntity.status(e.getStatus()).body(ApiErrors.safeMessage(e));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(e));
         }
     }
     // API: Lưu thứ tự lịch trình sau khi kéo thả (trong ngày hoặc sang ngày khác)
@@ -59,9 +60,9 @@ public class TripDestinationController {
             tripDestinationService.reorderItinerary(request, principal.getName()); // kiểm quyền chỉnh sửa bên trong
             return ResponseEntity.ok("Đã lưu thứ tự lịch trình!");
         } catch (TripAccessException e) {
-            return ResponseEntity.status(e.getStatus()).body(e.getMessage());
+            return ResponseEntity.status(e.getStatus()).body(ApiErrors.safeMessage(e));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(e));
         }
     }
 
@@ -73,9 +74,9 @@ public class TripDestinationController {
             tripDestinationService.deleteDestination(destinationId, principal.getName());
             return ResponseEntity.ok("Đã xóa địa điểm khỏi lịch trình!");
         } catch (TripAccessException e) {
-            return ResponseEntity.status(e.getStatus()).body(e.getMessage());
+            return ResponseEntity.status(e.getStatus()).body(ApiErrors.safeMessage(e));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(e));
         }
     }
 }

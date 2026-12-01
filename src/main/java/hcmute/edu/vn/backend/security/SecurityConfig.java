@@ -45,6 +45,7 @@ public class SecurityConfig {
                                 "/error"
                         ).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/posts").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/posts/near").permitAll()
                         // Khách xem được bình luận của bài PUBLIC (quyền xem vẫn
                         // được CommentService kiểm tra theo từng bài).
                         .requestMatchers(HttpMethod.GET, "/api/posts/*/comments").permitAll()

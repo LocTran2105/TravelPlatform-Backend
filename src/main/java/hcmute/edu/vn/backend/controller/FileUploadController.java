@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.service.FileUploadService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -19,7 +20,7 @@ public class FileUploadController {
             String imageUrl = fileUploadService.uploadImage(file);
             return ResponseEntity.ok(imageUrl); // Trả về link URL của ảnh
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi khi tải ảnh lên: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Lỗi khi tải ảnh lên: " + ApiErrors.safeMessage(e));
         }
     }
 }

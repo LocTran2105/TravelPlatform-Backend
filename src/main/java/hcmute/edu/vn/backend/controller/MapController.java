@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.dto.AlertRequest;
 import hcmute.edu.vn.backend.dto.CustomPlaceRequest;
 import hcmute.edu.vn.backend.service.MapService;
@@ -22,7 +23,7 @@ public class MapController {
         try {
             return ResponseEntity.ok(mapService.addCustomPlace(request, principal.getName()));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
         }
     }
 
@@ -31,7 +32,7 @@ public class MapController {
         try {
             return ResponseEntity.ok(mapService.getMyPlaces(principal.getName()));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
         }
     }
 
@@ -41,7 +42,7 @@ public class MapController {
         try {
             return ResponseEntity.ok(mapService.createAlert(request, principal.getName()));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Lỗi: " + e.getMessage());
+            return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
         }
     }
 

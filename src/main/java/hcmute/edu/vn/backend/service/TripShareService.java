@@ -31,7 +31,7 @@ public class TripShareService {
 
     private static final Set<String> ROLES = Set.of("EDITOR", "VIEWER");
     /** Chặn lạm dụng link công khai làm phình danh sách thành viên. */
-    private static final int MAX_MEMBERS_PER_TRIP = 200;
+    static final int MAX_MEMBERS_PER_TRIP = 200;
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final TripShareLinkRepository linkRepository;
@@ -221,6 +221,8 @@ public class TripShareService {
         TripMember member = loadMember(trip, memberId);
         member.setStatus("REMOVED");
         memberRepository.save(member);
+        // Lời mời còn đang chờ gửi tới người này không được dùng để quay lại chuyến đi
+        invitationService.revokePendingFor(trip, member.getUser());
         recount(trip);
         activityService.log(trip, trip.getUser(), TripActivityService.MEMBER_REMOVED, "MEMBER",
                 member.getUser().getId(), member.getUser().getFullName(), null);

@@ -64,6 +64,12 @@ public class JwtUtils {
                 .parseClaimsJws(token).getBody().getSubject();
     }
 
+    /** Thời điểm phát hành token (độ chính xác giây). */
+    public Date getIssuedAtFromToken(String token) {
+        return Jwts.parserBuilder().setSigningKey(signingKey).build()
+                .parseClaimsJws(token).getBody().getIssuedAt();
+    }
+
     // Hàm kiểm tra Token có hợp lệ không
     public boolean validateJwtToken(String authToken) {
         try {

@@ -1624,3 +1624,10 @@ CALL tp_add_column('users', 'locked_reason', 'VARCHAR(500) NULL COMMENT ''Lý do
 CALL tp_add_column('users', 'locked_at', 'DATETIME NULL AFTER locked_reason');
 CALL tp_add_column('users', 'locked_by', 'BIGINT NULL AFTER locked_at');
 CALL tp_add_fk('users', 'fk_users_locked_by', 'CONSTRAINT fk_users_locked_by FOREIGN KEY (locked_by) REFERENCES users(id) ON DELETE SET NULL');
+
+/* ============================================================================
+   V5 - Bảo mật đăng nhập: thời điểm đổi mật khẩu gần nhất
+   - password_changed_at: đặt khi đặt lại / đổi mật khẩu. Token đăng nhập phát hành
+     TRƯỚC thời điểm này bị từ chối (thiết bị khác phải đăng nhập lại).
+   ============================================================================ */
+CALL tp_add_column('users', 'password_changed_at', 'DATETIME NULL COMMENT ''Lần đổi mật khẩu gần nhất'' AFTER password_hash');

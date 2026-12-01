@@ -145,23 +145,8 @@ public class CloudinaryService {
     }
 
     private void validateFile(MultipartFile file) {
-
-        if (file == null || file.isEmpty()) {
-            throw new IllegalArgumentException(
-                    "File tải lên không hợp lệ."
-            );
-        }
-
-        String contentType = file.getContentType();
-
-        if (contentType == null
-                || (!contentType.startsWith("image/")
-                && !contentType.startsWith("video/"))) {
-
-            throw new IllegalArgumentException(
-                    "Chỉ hỗ trợ upload ảnh và video."
-            );
-        }
+        // Kiểm tra theo nội dung file thật + giới hạn dung lượng (dùng chung cho mọi nơi upload)
+        MediaFileValidator.check(file);
     }
 
     private String normalizeFolder(String folderName) {

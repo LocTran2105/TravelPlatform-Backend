@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.dto.FollowInfoResponse;
 import hcmute.edu.vn.backend.dto.FollowUserResponse;
 import hcmute.edu.vn.backend.service.FollowService;
@@ -84,16 +85,16 @@ public class FollowController {
 
     @ExceptionHandler(NoSuchElementException.class)
     public ResponseEntity<String> handleNotFound(NoSuchElementException e) {
-        return ResponseEntity.status(404).body(e.getMessage());
+        return ResponseEntity.status(404).body(ApiErrors.safeMessage(e));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<String> handleBadRequest(IllegalArgumentException e) {
-        return ResponseEntity.badRequest().body(e.getMessage());
+        return ResponseEntity.badRequest().body(ApiErrors.safeMessage(e));
     }
 
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<String> handleForbidden(IllegalStateException e) {
-        return ResponseEntity.status(403).body(e.getMessage());
+        return ResponseEntity.status(403).body(ApiErrors.safeMessage(e));
     }
 }

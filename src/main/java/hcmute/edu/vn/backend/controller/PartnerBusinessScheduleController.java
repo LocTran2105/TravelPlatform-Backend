@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.dto.BusinessHoursRequest;
 import hcmute.edu.vn.backend.dto.SpecialHoursRequest;
 import hcmute.edu.vn.backend.service.PartnerBusinessScheduleService;
@@ -20,7 +21,7 @@ public class PartnerBusinessScheduleController {
     @GetMapping("/hours")
     public ResponseEntity<?> getHours(@PathVariable Long businessId, Principal principal) {
         try { return ResponseEntity.ok(service.getHours(businessId, principal.getName())); }
-        catch (IllegalArgumentException | IllegalStateException ex) { return ResponseEntity.badRequest().body(ex.getMessage()); }
+        catch (IllegalArgumentException | IllegalStateException ex) { return ResponseEntity.badRequest().body(ApiErrors.safeMessage(ex)); }
     }
 
     @PutMapping("/hours")
@@ -28,7 +29,7 @@ public class PartnerBusinessScheduleController {
                                           @RequestBody List<@Valid BusinessHoursRequest> requests,
                                           Principal principal) {
         try { return ResponseEntity.ok(service.replaceHours(businessId, requests, principal.getName())); }
-        catch (IllegalArgumentException | IllegalStateException ex) { return ResponseEntity.badRequest().body(ex.getMessage()); }
+        catch (IllegalArgumentException | IllegalStateException ex) { return ResponseEntity.badRequest().body(ApiErrors.safeMessage(ex)); }
     }
 
     @GetMapping("/special-hours")
@@ -37,7 +38,7 @@ public class PartnerBusinessScheduleController {
                                              @RequestParam LocalDate to,
                                              Principal principal) {
         try { return ResponseEntity.ok(service.getSpecialHours(businessId, from, to, principal.getName())); }
-        catch (IllegalArgumentException | IllegalStateException ex) { return ResponseEntity.badRequest().body(ex.getMessage()); }
+        catch (IllegalArgumentException | IllegalStateException ex) { return ResponseEntity.badRequest().body(ApiErrors.safeMessage(ex)); }
     }
 
     @PostMapping("/special-hours")
@@ -45,7 +46,7 @@ public class PartnerBusinessScheduleController {
                                               @Valid @RequestBody SpecialHoursRequest request,
                                               Principal principal) {
         try { return ResponseEntity.ok(service.saveSpecialHour(businessId, request, principal.getName())); }
-        catch (IllegalArgumentException | IllegalStateException ex) { return ResponseEntity.badRequest().body(ex.getMessage()); }
+        catch (IllegalArgumentException | IllegalStateException ex) { return ResponseEntity.badRequest().body(ApiErrors.safeMessage(ex)); }
     }
 
     @DeleteMapping("/special-hours/{specialHourId}")
@@ -53,6 +54,6 @@ public class PartnerBusinessScheduleController {
                                                 @PathVariable Long specialHourId,
                                                 Principal principal) {
         try { service.deleteSpecialHour(businessId, specialHourId, principal.getName()); return ResponseEntity.ok("Đã xóa giờ hoạt động đặc biệt."); }
-        catch (IllegalArgumentException | IllegalStateException ex) { return ResponseEntity.badRequest().body(ex.getMessage()); }
+        catch (IllegalArgumentException | IllegalStateException ex) { return ResponseEntity.badRequest().body(ApiErrors.safeMessage(ex)); }
     }
 }

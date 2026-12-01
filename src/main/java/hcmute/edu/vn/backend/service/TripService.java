@@ -49,6 +49,9 @@ public class TripService {
     private static final Set<String> VISIBILITIES =
             Set.of("PUBLIC", "FOLLOWERS", "FRIENDS", "PRIVATE");
 
+    /** Độ dài tối đa của 1 chuyến đi (khớp giới hạn chọn ngày ở frontend). */
+    public static final int MAX_TRIP_DAYS = 60;
+
     // 1. Logic tạo chuyến đi mới (Tích hợp tự động tạo Ngày + Thêm Bạn đồng hành)
     @Transactional
     public Trip createTrip(TripRequest request, String userEmail) throws Exception {
@@ -58,6 +61,9 @@ public class TripService {
         if (request.getStartDate() != null && request.getEndDate() != null) {
             if (request.getEndDate().isBefore(request.getStartDate())) {
                 throw new Exception("Ngày kết thúc không được nhỏ hơn ngày bắt đầu!");
+            }
+            if (ChronoUnit.DAYS.between(request.getStartDate(), request.getEndDate()) + 1 > MAX_TRIP_DAYS) {
+                throw new Exception("Chuyến đi dài tối đa " + MAX_TRIP_DAYS + " ngày.");
             }
         }
 
@@ -104,7 +110,6 @@ public class TripService {
         // --- BƯỚC B: TỰ ĐỘNG SINH CÁC NGÀY (TRIP_DAYS) ---
         if (request.getStartDate() != null && request.getEndDate() != null) {
             long totalDays = ChronoUnit.DAYS.between(request.getStartDate(), request.getEndDate()) + 1;
-            totalDays = Math.min(totalDays, 60);
 
             for (int i = 0; i < totalDays; i++) {
                 TripDay day = new TripDay();
@@ -142,11 +147,13 @@ public class TripService {
     // 3. Lấy chi tiết toàn bộ chuyến đi (Cho phép Chủ sở hữu, Bạn đồng hành hoặc chuyến đi Public/Friends xem)
     public Trip getTripDetails(Long tripId, String userEmail) throws Exception {
         Trip trip = tripRepository.findById(tripId)
-                .orElseThrow(() -> new Exception("Không tìm thấy chuyến đi!"));
+                .orElseThrow(() -> new TripAccessException(org.springframework.http.HttpStatus.NOT_FOUND,
+                        "Không tìm thấy chuyến đi!"));
 
         User viewer = userRepository.findByEmail(userEmail).orElse(null);
         if (!canView(trip, viewer, relationOf(viewer, trip.getUser()))) {
-            throw new Exception("Bạn không có quyền xem chuyến đi này!");
+            throw new TripAccessException(org.springframework.http.HttpStatus.FORBIDDEN,
+                    "Bạn không có quyền xem chuyến đi này!");
         }
         return trip;
     }

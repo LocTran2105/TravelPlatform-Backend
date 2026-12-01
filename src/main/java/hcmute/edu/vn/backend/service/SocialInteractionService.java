@@ -36,13 +36,16 @@ public class SocialInteractionService {
     @Autowired
     private hcmute.edu.vn.backend.repository.TripCommentRepository tripCommentRepository;
 
+    @Autowired
+    @org.springframework.context.annotation.Lazy
+    private TripService tripService;
+
     // 1. Logic Thả tim / Hủy thả tim (Toggle Like)
     public String toggleLike(InteractionRequest request, String userEmail) throws Exception {
-        // 1. KIỂM TRA ĐỐI TƯỢNG CÓ TỒN TẠI KHÔNG TRƯỚC KHI LÀM BƯỚC TIẾP THEO
-        validateTargetExists(request.getTargetType(), request.getTargetId());
-
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new Exception("Người dùng không tồn tại!"));
+        // Đối tượng phải tồn tại VÀ người dùng được phép xem (không thích được chuyến đi riêng tư của người khác)
+        validateTargetVisible(request.getTargetType(), request.getTargetId(), user);
 
         Optional<UserLike> existingLike = userLikeRepository
                 .findByUserIdAndTargetTypeAndTargetId(user.getId(), request.getTargetType(), request.getTargetId());
@@ -88,9 +91,9 @@ public class SocialInteractionService {
 
     // 3. Logic Ghi nhận lượt chia sẻ
     public String recordShare(InteractionRequest request, String userEmail) throws Exception {
-        validateTargetExists(request.getTargetType(), request.getTargetId());
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new Exception("Người dùng không tồn tại!"));
+        validateTargetVisible(request.getTargetType(), request.getTargetId(), user);
 
         Share share = new Share();
         share.setUser(user);
@@ -101,26 +104,26 @@ public class SocialInteractionService {
         shareRepository.save(share);
         return "Ghi nhận lượt chia sẻ thành công!";
     }
-    // Hàm này sẽ ném ra lỗi nếu ID ảo
-    private void validateTargetExists(String targetType, Long targetId) throws Exception {
+    /** Đối tượng phải tồn tại và người dùng xem được (cùng một thông báo cho cả hai trường hợp để không dò được id). */
+    private void validateTargetVisible(String targetType, Long targetId, User user) throws Exception {
+        if (targetType == null || targetId == null) {
+            throw new Exception("Thiếu đối tượng tương tác!");
+        }
         switch (targetType.toUpperCase()) {
-            case "TRIP":
-                if (!tripRepository.existsById(targetId)) {
+            case "TRIP": {
+                var trip = tripRepository.findById(targetId).orElse(null);
+                if (trip == null || !tripService.canView(trip, user)) {
                     throw new Exception("Chuyến đi không tồn tại!");
                 }
                 break;
-            case "TRIP_COMMENT":
-                if (!tripCommentRepository.existsById(targetId)) {
+            }
+            case "TRIP_COMMENT": {
+                var comment = tripCommentRepository.findById(targetId).orElse(null);
+                if (comment == null || comment.getTrip() == null || !tripService.canView(comment.getTrip(), user)) {
                     throw new Exception("Bình luận không tồn tại!");
                 }
                 break;
-            // TODO: Sau này làm thêm module Khách sạn, Bản đồ thì mở comment dưới đây
-            // case "HOTEL":
-            //     if (!hotelRepository.existsById(targetId)) throw new Exception("Khách sạn không tồn tại!");
-            //     break;
-            // case "CUSTOM_PLACE":
-            //     if (!customPlaceRepository.existsById(targetId)) throw new Exception("Địa điểm không tồn tại!");
-            //     break;
+            }
             default:
                 throw new Exception("Loại đối tượng (targetType) không được hỗ trợ!");
         }

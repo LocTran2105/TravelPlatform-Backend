@@ -39,6 +39,11 @@ public class User {
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 
+    /** Lần đặt lại / đổi mật khẩu gần nhất: token phát hành trước mốc này bị từ chối. */
+    @JsonIgnore
+    @Column(name = "password_changed_at")
+    private LocalDateTime passwordChangedAt;
+
     @Column(name = "full_name", nullable = false, length = 150)
     private String fullName;
 

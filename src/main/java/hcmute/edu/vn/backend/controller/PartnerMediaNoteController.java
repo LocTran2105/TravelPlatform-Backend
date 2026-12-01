@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.dto.BusinessMediaRequest;
 import hcmute.edu.vn.backend.dto.BusinessNoteRequest;
 import hcmute.edu.vn.backend.service.PartnerMediaNoteService;
@@ -34,7 +35,7 @@ public class PartnerMediaNoteController {
                     service.listMedia(businessId, principal.getName())
             );
         } catch (IllegalArgumentException | IllegalStateException exception) {
-            return ResponseEntity.badRequest().body(exception.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(exception));
         }
     }
 
@@ -49,7 +50,7 @@ public class PartnerMediaNoteController {
                     service.addMedia(businessId, request, principal.getName())
             );
         } catch (IllegalArgumentException | IllegalStateException exception) {
-            return ResponseEntity.badRequest().body(exception.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(exception));
         }
     }
 
@@ -63,7 +64,7 @@ public class PartnerMediaNoteController {
             service.deleteMedia(businessId, mediaId, principal.getName());
             return ResponseEntity.ok("Đã xóa media.");
         } catch (IllegalArgumentException | IllegalStateException exception) {
-            return ResponseEntity.badRequest().body(exception.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(exception));
         }
     }
 
@@ -77,7 +78,7 @@ public class PartnerMediaNoteController {
                     service.listNotes(businessId, principal.getName())
             );
         } catch (IllegalArgumentException | IllegalStateException exception) {
-            return ResponseEntity.badRequest().body(exception.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(exception));
         }
     }
 
@@ -97,7 +98,7 @@ public class PartnerMediaNoteController {
                     )
             );
         } catch (IllegalArgumentException | IllegalStateException exception) {
-            return ResponseEntity.badRequest().body(exception.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(exception));
         }
     }
 
@@ -118,7 +119,7 @@ public class PartnerMediaNoteController {
                     )
             );
         } catch (IllegalArgumentException | IllegalStateException exception) {
-            return ResponseEntity.badRequest().body(exception.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(exception));
         }
     }
 
@@ -132,7 +133,7 @@ public class PartnerMediaNoteController {
             service.deleteNote(businessId, noteId, principal.getName());
             return ResponseEntity.ok("Đã ẩn ghi chú.");
         } catch (IllegalArgumentException | IllegalStateException exception) {
-            return ResponseEntity.badRequest().body(exception.getMessage());
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(exception));
         }
     }
 }

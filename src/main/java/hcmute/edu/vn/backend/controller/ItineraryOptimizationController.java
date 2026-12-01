@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.dto.ItineraryOptimizationDtos.ApplyRequest;
 import hcmute.edu.vn.backend.dto.ItineraryOptimizationDtos.OptimizeRequest;
 import hcmute.edu.vn.backend.service.TripAccessException;
@@ -35,11 +36,11 @@ public class ItineraryOptimizationController {
 
     @ExceptionHandler(TripAccessException.class)
     public ResponseEntity<String> handleAccess(TripAccessException ex) {
-        return ResponseEntity.status(ex.getStatus()).body(ex.getMessage());
+        return ResponseEntity.status(ex.getStatus()).body(ApiErrors.safeMessage(ex));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<String> handleBadRequest(IllegalArgumentException ex) {
-        return ResponseEntity.badRequest().body(ex.getMessage());
+        return ResponseEntity.badRequest().body(ApiErrors.safeMessage(ex));
     }
 }
