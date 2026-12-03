@@ -46,7 +46,7 @@ public class TripDestinationController {
         try {
             accessService.requireEditByDestination(destinationId, principal.getName()); // người chỉ xem không được sửa
             tripDestinationService.updateDestinationProperty(destinationId, request.field, request.value, principal.getName());
-            return ResponseEntity.ok("Cập nhật thành công!");
+            return ResponseEntity.ok("Cập nhật thành công");
         } catch (TripAccessException e) {
             return ResponseEntity.status(e.getStatus()).body(ApiErrors.safeMessage(e));
         } catch (Exception e) {
@@ -58,7 +58,7 @@ public class TripDestinationController {
     public ResponseEntity<?> reorderItinerary(@RequestBody ItineraryOrderRequest request, Principal principal) {
         try {
             tripDestinationService.reorderItinerary(request, principal.getName()); // kiểm quyền chỉnh sửa bên trong
-            return ResponseEntity.ok("Đã lưu thứ tự lịch trình!");
+            return ResponseEntity.ok("Đã lưu thứ tự lịch trình");
         } catch (TripAccessException e) {
             return ResponseEntity.status(e.getStatus()).body(ApiErrors.safeMessage(e));
         } catch (Exception e) {
@@ -72,7 +72,7 @@ public class TripDestinationController {
         try {
             accessService.requireEditByDestination(destinationId, principal.getName()); // người chỉ xem không được xóa
             tripDestinationService.deleteDestination(destinationId, principal.getName());
-            return ResponseEntity.ok("Đã xóa địa điểm khỏi lịch trình!");
+            return ResponseEntity.ok("Đã xóa địa điểm khỏi lịch trình");
         } catch (TripAccessException e) {
             return ResponseEntity.status(e.getStatus()).body(ApiErrors.safeMessage(e));
         } catch (Exception e) {

@@ -437,7 +437,7 @@ public class TripInvitationService {
     // ==================================================================
 
     private Trip loadTrip(Long tripId) {
-        return tripRepository.findById(tripId).orElseThrow(() -> notFound("Không tìm thấy chuyến đi!"));
+        return tripRepository.findById(tripId).orElseThrow(() -> notFound("Không tìm thấy chuyến đi"));
     }
 
     private User requireOwner(Trip trip, String email) {

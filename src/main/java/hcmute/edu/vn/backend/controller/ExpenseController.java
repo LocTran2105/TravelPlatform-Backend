@@ -42,6 +42,22 @@ public class ExpenseController {
         }
     }
 
+    // API: Sửa một khoản chi tiêu (người trả tiền hoặc chủ chuyến đi)
+    @PutMapping("/{expenseId}")
+    public ResponseEntity<?> updateExpense(
+            @PathVariable Long tripId,
+            @PathVariable Long expenseId,
+            @RequestBody ExpenseRequest request,
+            Principal principal) {
+        try {
+            return ResponseEntity.ok(expenseService.updateExpense(tripId, expenseId, request, principal.getName()));
+        } catch (TripAccessException e) {
+            return ResponseEntity.status(e.getStatus()).body(ApiErrors.safeMessage(e));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
+        }
+    }
+
     // API: Xoá một khoản chi tiêu
     @DeleteMapping("/{expenseId}")
     public ResponseEntity<?> deleteExpense(
@@ -50,7 +66,7 @@ public class ExpenseController {
             Principal principal) {
         try {
             expenseService.deleteExpense(tripId, expenseId, principal.getName());
-            return ResponseEntity.ok("Đã xóa khoản chi!");
+            return ResponseEntity.ok("Đã xóa khoản chi");
         } catch (TripAccessException e) {
             return ResponseEntity.status(e.getStatus()).body(ApiErrors.safeMessage(e));
         } catch (Exception e) {

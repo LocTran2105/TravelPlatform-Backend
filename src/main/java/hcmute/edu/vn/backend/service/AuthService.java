@@ -54,7 +54,7 @@ public class AuthService {
     private String frontendUrl;
 
     /** Một câu chung cho mọi lần đăng nhập sai: không cho người lạ dò email nào đã đăng ký. */
-    public static final String BAD_CREDENTIALS = "Email hoặc mật khẩu không chính xác!";
+    public static final String BAD_CREDENTIALS = "Email hoặc mật khẩu không chính xác";
 
     @Autowired
     private JavaMailSender mailSender;
@@ -73,19 +73,19 @@ public class AuthService {
     public CodeSentResponse registerUser(SignupRequest signUpRequest) throws Exception {
         String email = signUpRequest.getEmail() == null ? "" : signUpRequest.getEmail().trim();
         if (email.isEmpty()) {
-            throw new Exception("Vui lòng nhập email!");
+            throw new Exception("Vui lòng nhập email");
         }
         PasswordPolicy.requireValid(signUpRequest.getPassword());
 
         User existing = userRepository.findByEmail(email).orElse(null);
         if (existing != null && existing.isEmailVerified()) {
-            throw new Exception("Email đã được sử dụng!");
+            throw new Exception("Email đã được sử dụng");
         }
         String phone = signUpRequest.getPhoneNumber();
         if (phone != null && userRepository.findByPhoneNumber(phone)
                 .filter(owner -> existing == null || !owner.getId().equals(existing.getId()))
                 .isPresent()) {
-            throw new Exception("Số điện thoại đã được sử dụng!");
+            throw new Exception("Số điện thoại đã được sử dụng");
         }
 
         User user = existing != null ? existing : new User();
@@ -176,7 +176,7 @@ public class AuthService {
 
         GoogleIdToken idToken = verifier.verify(token);
         if (idToken == null) {
-            throw new Exception("Token Google không hợp lệ!");
+            throw new Exception("Token Google không hợp lệ");
         }
 
         GoogleIdToken.Payload payload = idToken.getPayload();
@@ -252,14 +252,14 @@ public class AuthService {
         Optional<User> userOpt = userRepository.findByResetPasswordToken(token);
 
         if (userOpt.isEmpty()) {
-            throw new Exception("Token không hợp lệ hoặc không tồn tại!");
+            throw new Exception("Token không hợp lệ hoặc không tồn tại");
         }
 
         PasswordPolicy.requireValid(newPassword);
 
         User user = userOpt.get();
         if (user.getTokenExpiryDate() == null || user.getTokenExpiryDate().isBefore(LocalDateTime.now())) {
-            throw new Exception("Token đã hết hạn. Vui lòng yêu cầu lại!");
+            throw new Exception("Token đã hết hạn. Vui lòng yêu cầu lại");
         }
 
         // Cập nhật mật khẩu mới và xóa token
@@ -279,10 +279,10 @@ public class AuthService {
     private User findByEmailOrThrow(String email) throws Exception {
         String normalized = email == null ? "" : email.trim();
         if (normalized.isEmpty()) {
-            throw new Exception("Vui lòng nhập email!");
+            throw new Exception("Vui lòng nhập email");
         }
         return userRepository.findByEmail(normalized)
-                .orElseThrow(() -> new Exception("Không tìm thấy tài khoản với email này!"));
+                .orElseThrow(() -> new Exception("Không tìm thấy tài khoản với email này"));
     }
 
     /** Chỉ tài khoản ACTIVE mới được đăng nhập (khớp với AuthTokenFilter). */
@@ -294,13 +294,13 @@ public class AuthService {
         if ("LOCKED".equalsIgnoreCase(status)) {
             String reason = user.getLockedReason();
             throw new Exception(reason == null || reason.isBlank()
-                    ? "Tài khoản của bạn đã bị khóa!"
+                    ? "Tài khoản của bạn đã bị khóa"
                     : "Tài khoản của bạn đã bị khóa. Lý do: " + reason);
         }
         if ("DISABLED".equalsIgnoreCase(status)) {
-            throw new Exception("Tài khoản của bạn đã ngừng hoạt động!");
+            throw new Exception("Tài khoản của bạn đã ngừng hoạt động");
         }
-        throw new Exception("Tài khoản hiện không hoạt động!");
+        throw new Exception("Tài khoản hiện không hoạt động");
     }
 
     /**
@@ -311,18 +311,18 @@ public class AuthService {
         for (int attempt = 0; attempt < SAVE_ATTEMPTS; attempt++) {
             String username = UsernameGenerator.unique(user.getEmail(), userRepository::existsByUsername);
             if (username == null) {
-                throw new Exception("Không thể tạo tên người dùng, vui lòng thử lại!");
+                throw new Exception("Không thể tạo tên người dùng, vui lòng thử lại");
             }
             user.setUsername(username);
             try {
                 return userRepository.save(user);
             } catch (DataIntegrityViolationException e) {
                 if (userRepository.existsByEmail(user.getEmail())) {
-                    throw new Exception("Email đã được sử dụng!");
+                    throw new Exception("Email đã được sử dụng");
                 }
                 // còn lại: trùng username do đăng ký đồng thời -> vòng sau chọn lại
             }
         }
-        throw new Exception("Không thể tạo tên người dùng, vui lòng thử lại!");
+        throw new Exception("Không thể tạo tên người dùng, vui lòng thử lại");
     }
 }

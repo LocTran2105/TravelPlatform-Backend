@@ -24,10 +24,10 @@ public class TripCommentService {
 
     public TripComment addComment(Long tripId, CommentRequest request, String userEmail) throws Exception {
         Trip trip = tripRepository.findById(tripId)
-                .orElseThrow(() -> new Exception("Không tìm thấy chuyến đi!"));
+                .orElseThrow(() -> new Exception("Không tìm thấy chuyến đi"));
 
         User user = userRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new Exception("Không tìm thấy người dùng!"));
+                .orElseThrow(() -> new Exception("Không tìm thấy người dùng"));
 
         TripComment comment = new TripComment();
         comment.setTrip(trip);
@@ -37,7 +37,7 @@ public class TripCommentService {
         // Nếu request có parentId, tức là user đang Reply (Trả lời) một bình luận khác
         if (request.getParentId() != null) {
             TripComment parent = tripCommentRepository.findById(request.getParentId())
-                    .orElseThrow(() -> new Exception("Bình luận gốc không tồn tại!"));
+                    .orElseThrow(() -> new Exception("Bình luận gốc không tồn tại"));
             comment.setParentComment(parent);
         }
 

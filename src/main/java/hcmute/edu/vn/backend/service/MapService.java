@@ -26,7 +26,7 @@ public class MapService {
     // --- XỬ LÝ ĐỊA ĐIỂM TÙY CHỈNH ---
     public CustomPlace addCustomPlace(CustomPlaceRequest request, String userEmail) throws Exception {
         User user = userRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new Exception("Người dùng không tồn tại!"));
+                .orElseThrow(() -> new Exception("Người dùng không tồn tại"));
 
         CustomPlace place = new CustomPlace();
         place.setUser(user);
@@ -41,14 +41,14 @@ public class MapService {
 
     public List<CustomPlace> getMyPlaces(String userEmail) throws Exception {
         User user = userRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new Exception("Người dùng không tồn tại!"));
+                .orElseThrow(() -> new Exception("Người dùng không tồn tại"));
         return customPlaceRepository.findByUserId(user.getId());
     }
 
     // --- XỬ LÝ CẢNH BÁO (ALERTS) ---
     public Alert createAlert(AlertRequest request, String userEmail) throws Exception {
         User user = userRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new Exception("Người dùng không tồn tại!"));
+                .orElseThrow(() -> new Exception("Người dùng không tồn tại"));
 
         Alert alert = new Alert();
         alert.setUser(user);

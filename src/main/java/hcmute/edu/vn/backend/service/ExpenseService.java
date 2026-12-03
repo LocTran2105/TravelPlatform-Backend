@@ -45,11 +45,11 @@ public class ExpenseService {
     // Chỉ chủ chuyến đi hoặc thành viên mới được xem/sửa chi phí
     private Trip loadTripForMember(Long tripId, String email) throws Exception {
         Trip trip = tripRepository.findById(tripId)
-                .orElseThrow(() -> new Exception("Không tìm thấy chuyến đi!"));
+                .orElseThrow(() -> new Exception("Không tìm thấy chuyến đi"));
         boolean isOwner = trip.getUser().getEmail().equalsIgnoreCase(email);
         boolean isMember = tripMemberRepository.existsByTripIdAndUserEmail(tripId, email);
         if (!isOwner && !isMember) {
-            throw new Exception("Bạn không có quyền truy cập chi phí của chuyến đi này!");
+            throw new Exception("Bạn không có quyền truy cập chi phí của chuyến đi này");
         }
         return trip;
     }
@@ -92,36 +92,49 @@ public class ExpenseService {
     public ExpenseResponse addExpense(Long tripId, ExpenseRequest request, String email) throws Exception {
         Trip trip = accessService.requireEdit(tripId, email); // người chỉ xem không được thêm chi phí
         User currentUser = userRepository.findByEmail(email)
-                .orElseThrow(() -> new Exception("Không tìm thấy người dùng!"));
+                .orElseThrow(() -> new Exception("Không tìm thấy người dùng"));
+        Expense expense = new Expense();
+        expense.setTrip(trip);
+        BigDecimal amount = applyRequest(expense, request, trip, currentUser);
+
+        Expense saved = expenseRepository.save(expense);
+        activityService.log(trip, currentUser, TripActivityService.EXPENSE_ADDED, "EXPENSE", saved.getId(),
+                saved.getTitle(), amount.toPlainString());
+        return toResponse(saved);
+    }
+
+    /** Kiểm tra dữ liệu và ghi vào khoản chi (dùng chung cho thêm mới và sửa). Trả về số tiền đã chuẩn hóa. */
+    private BigDecimal applyRequest(Expense expense, ExpenseRequest request, Trip trip, User currentUser) throws Exception {
+        Long tripId = trip.getId();
         Map<Long, User> members = getMembers(trip);
 
         // Số tiền: VNĐ nguyên đồng, lớn hơn 0
-        if (request.getAmount() == null) throw new Exception("Vui lòng nhập số tiền!");
+        if (request.getAmount() == null) throw new Exception("Vui lòng nhập số tiền");
         BigDecimal amount = request.getAmount().setScale(0, RoundingMode.HALF_UP);
-        if (amount.signum() <= 0) throw new Exception("Số tiền phải lớn hơn 0!");
-        if (amount.compareTo(MAX_MONEY) > 0) throw new Exception("Số tiền quá lớn!");
+        if (amount.signum() <= 0) throw new Exception("Số tiền phải lớn hơn 0");
+        if (amount.compareTo(MAX_MONEY) > 0) throw new Exception("Số tiền quá lớn");
 
         // Người trả tiền: mặc định là người đang đăng nhập, nếu chọn người khác thì phải là thành viên
         User payer = currentUser;
         if (request.getPayerId() != null) {
             payer = members.get(request.getPayerId());
-            if (payer == null) throw new Exception("Người trả tiền phải là thành viên của chuyến đi!");
+            if (payer == null) throw new Exception("Người trả tiền phải là thành viên của chuyến đi");
         }
 
         // Địa điểm trong lịch trình (nếu có) phải thuộc chuyến đi này
         TripDestination destination = null;
         if (request.getTripDestinationId() != null) {
             destination = tripDestinationRepository.findById(request.getTripDestinationId())
-                    .orElseThrow(() -> new Exception("Không tìm thấy địa điểm trong lịch trình!"));
+                    .orElseThrow(() -> new Exception("Không tìm thấy địa điểm trong lịch trình"));
             if (!destination.getTripDay().getTrip().getId().equals(tripId)) {
-                throw new Exception("Địa điểm không thuộc chuyến đi này!");
+                throw new Exception("Địa điểm không thuộc chuyến đi này");
             }
         }
 
         // Danh mục
         String category = (request.getCategory() == null || request.getCategory().isBlank())
                 ? "OTHER" : request.getCategory().trim().toUpperCase();
-        if (!CATEGORIES.contains(category)) throw new Exception("Danh mục chi phí không hợp lệ!");
+        if (!CATEGORIES.contains(category)) throw new Exception("Danh mục chi phí không hợp lệ");
 
         // Tên hiển thị
         String title = (request.getTitle() != null && !request.getTitle().isBlank())
@@ -138,13 +151,11 @@ public class ExpenseService {
         } else {
             for (Long id : splitIds) {
                 User u = members.get(id);
-                if (u == null) throw new Exception("Người được chia tiền phải là thành viên của chuyến đi!");
+                if (u == null) throw new Exception("Người được chia tiền phải là thành viên của chuyến đi");
                 debtors.add(u);
             }
         }
 
-        Expense expense = new Expense();
-        expense.setTrip(trip);
         expense.setTripDestination(destination);
         expense.setPayer(payer);
         expense.setTitle(title);
@@ -154,6 +165,7 @@ public class ExpenseService {
         expense.setAmount(amount);
         expense.setExpenseDate(request.getExpenseDate() != null ? request.getExpenseDate() : LocalDate.now());
 
+        expense.getSplits().clear(); // sửa khoản chi: thay toàn bộ phần chia cũ
         // Chia đều theo đồng; phần dư (mỗi người 1đ) dồn cho những người đứng đầu danh sách
         // => tổng các phần chia luôn đúng bằng số tiền của khoản chi
         BigDecimal count = BigDecimal.valueOf(debtors.size());
@@ -167,10 +179,7 @@ public class ExpenseService {
             expense.getSplits().add(split);
         }
 
-        Expense saved = expenseRepository.save(expense);
-        activityService.log(trip, currentUser, TripActivityService.EXPENSE_ADDED, "EXPENSE", saved.getId(),
-                saved.getTitle(), amount.toPlainString());
-        return toResponse(saved);
+        return amount;
     }
 
     // ==========================================
@@ -180,7 +189,7 @@ public class ExpenseService {
     public ExpenseOverviewResponse getOverview(Long tripId, String email) throws Exception {
         Trip trip = loadTripForMember(tripId, email);
         User current = userRepository.findByEmail(email)
-                .orElseThrow(() -> new Exception("Không tìm thấy người dùng!"));
+                .orElseThrow(() -> new Exception("Không tìm thấy người dùng"));
 
         List<Expense> expenses = new ArrayList<>(expenseRepository.findAllWithDetailsByTripId(tripId));
         Comparator<Expense> byDate = Comparator.comparing(this::effectiveDate);
@@ -196,20 +205,49 @@ public class ExpenseService {
     }
 
     // ==========================================
+    // 2b. SỬA KHOẢN CHI (người trả tiền hoặc chủ chuyến đi)
+    // ==========================================
+    @Transactional(rollbackFor = Exception.class)
+    public ExpenseResponse updateExpense(Long tripId, Long expenseId, ExpenseRequest request, String email) throws Exception {
+        Trip trip = accessService.requireEdit(tripId, email);
+        User currentUser = userRepository.findByEmail(email)
+                .orElseThrow(() -> new Exception("Không tìm thấy người dùng"));
+        Expense expense = expenseRepository.findById(expenseId)
+                .orElseThrow(() -> new Exception("Không tìm thấy khoản chi"));
+        if (!expense.getTrip().getId().equals(tripId)) {
+            throw new Exception("Khoản chi không thuộc chuyến đi này");
+        }
+        boolean isOwner = trip.getUser().getEmail().equalsIgnoreCase(email);
+        boolean isPayer = expense.getPayer().getEmail().equalsIgnoreCase(email);
+        if (!isOwner && !isPayer) {
+            throw new Exception("Chỉ người trả tiền hoặc chủ chuyến đi mới được sửa khoản chi này");
+        }
+        // Xóa phần chia cũ và ghi xuống DB TRƯỚC: Hibernate chèn trước khi xóa trong cùng một lần flush,
+        // nên chia lại cho cùng người sẽ vướng khóa duy nhất (expense_id, user_id).
+        expense.getSplits().clear();
+        expenseRepository.saveAndFlush(expense);
+        BigDecimal amount = applyRequest(expense, request, trip, currentUser);
+        Expense saved = expenseRepository.save(expense);
+        activityService.log(trip, currentUser, TripActivityService.EXPENSE_UPDATED, "EXPENSE", saved.getId(),
+                saved.getTitle(), amount.toPlainString());
+        return toResponse(saved);
+    }
+
+    // ==========================================
     // 3. XOÁ KHOẢN CHI (người trả tiền hoặc chủ chuyến đi)
     // ==========================================
     @Transactional(rollbackFor = Exception.class)
     public void deleteExpense(Long tripId, Long expenseId, String email) throws Exception {
         Trip trip = accessService.requireEdit(tripId, email); // người chỉ xem không được xóa chi phí
         Expense expense = expenseRepository.findById(expenseId)
-                .orElseThrow(() -> new Exception("Không tìm thấy khoản chi!"));
+                .orElseThrow(() -> new Exception("Không tìm thấy khoản chi"));
         if (!expense.getTrip().getId().equals(tripId)) {
-            throw new Exception("Khoản chi không thuộc chuyến đi này!");
+            throw new Exception("Khoản chi không thuộc chuyến đi này");
         }
         boolean isOwner = trip.getUser().getEmail().equalsIgnoreCase(email);
         boolean isPayer = expense.getPayer().getEmail().equalsIgnoreCase(email);
         if (!isOwner && !isPayer) {
-            throw new Exception("Chỉ người trả tiền hoặc chủ chuyến đi mới được xóa khoản chi này!");
+            throw new Exception("Chỉ người trả tiền hoặc chủ chuyến đi mới được xóa khoản chi này");
         }
         activityService.log(trip, email, TripActivityService.EXPENSE_DELETED, "EXPENSE", expense.getId(),
                 expense.getTitle(), expense.getAmount().toPlainString());

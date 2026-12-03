@@ -21,4 +21,8 @@ public interface TripReviewRepository extends JpaRepository<TripReview, Long> {
 
     @Query("SELECT r FROM TripReview r JOIN FETCH r.user WHERE r.trip.id = :tripId ORDER BY r.createdAt DESC")
     Page<TripReview> findByTripIdWithUser(@Param("tripId") Long tripId, Pageable pageable);
+
+    /** [số đánh giá, điểm trung bình] của một chuyến đi. */
+    @Query("SELECT COUNT(r), AVG(r.rating) FROM TripReview r WHERE r.trip.id = :tripId")
+    List<Object[]> statsByTripId(@Param("tripId") Long tripId);
 }

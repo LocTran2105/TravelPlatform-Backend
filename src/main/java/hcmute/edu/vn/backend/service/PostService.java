@@ -303,6 +303,14 @@ public class PostService {
     //  - Chỉ tác giả được cập nhật bản chụp từ chuyến gốc hoặc gỡ lịch trình khỏi bài.
     // =====================================================================
 
+    /** Một bài viết theo id (trang /posts/:id), áp dụng quyền xem. Không xem được thì báo như không tồn tại. */
+    @Transactional(readOnly = true)
+    public PostResponse getPost(Long postId, String viewerEmail) {
+        User viewer = findUserOrNull(viewerEmail);
+        Post post = postAccessService.requireViewablePost(postId, viewer);
+        return toPostResponses(List.of(post), viewer).get(0);
+    }
+
     /** Lịch trình đầy đủ (chỉ đọc) của bài viết. viewerEmail = null nghĩa là khách. */
     @Transactional(readOnly = true)
     public ItineraryPreview getPostItinerary(Long postId, String viewerEmail) {

@@ -64,8 +64,8 @@ public class AdminService {
         alertRepository.save(alert);
 
         return isApproved
-                ? "Đã duyệt cảnh báo thành công!"
-                : "Đã từ chối cảnh báo!";
+                ? "Đã duyệt cảnh báo thành công"
+                : "Đã từ chối cảnh báo";
     }
 
     /**

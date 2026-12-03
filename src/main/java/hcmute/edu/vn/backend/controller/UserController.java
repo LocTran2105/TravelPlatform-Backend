@@ -35,13 +35,35 @@ public class UserController {
         }
     }
 
+    // 1b. Đổi ảnh đại diện (ảnh JPG/PNG/WEBP/GIF/HEIC, tối đa 5MB)
+    @PostMapping(value = "/avatar", consumes = "multipart/form-data")
+    public ResponseEntity<?> uploadAvatar(@RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
+        try {
+            String url = userService.updateAvatar(getCurrentUserEmail(), file);
+            return ResponseEntity.ok(java.util.Map.of("avatar", url));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(e));
+        }
+    }
+
+    // 1c. Gỡ ảnh đại diện (quay về chữ cái đầu tên)
+    @DeleteMapping("/avatar")
+    public ResponseEntity<?> removeAvatar() {
+        try {
+            userService.updateAvatar(getCurrentUserEmail(), null);
+            return ResponseEntity.noContent().build();
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(e));
+        }
+    }
+
     // 2. Cập nhật thông tin cá nhân
     @PutMapping("/profile")
     public ResponseEntity<?> updateProfile(@RequestBody UpdateProfileRequest request) {
         try {
             String email = getCurrentUserEmail();
             userService.updateProfile(email, request);
-            return ResponseEntity.ok("Cập nhật thông tin thành công!");
+            return ResponseEntity.ok("Cập nhật thông tin thành công");
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiErrors.safeMessage(e));
         }
@@ -75,7 +97,7 @@ public class UserController {
     public ResponseEntity<?> confirmPasswordChange(@RequestBody CodeRequest request) {
         try {
             String token = userService.confirmPasswordChange(getCurrentUserEmail(), request.code());
-            return ResponseEntity.ok(java.util.Map.of("message", "Đổi mật khẩu thành công!", "token", token));
+            return ResponseEntity.ok(java.util.Map.of("message", "Đổi mật khẩu thành công", "token", token));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiErrors.safeMessage(e));
         }

@@ -56,6 +56,10 @@ public class TripActivityService {
     public static final String EXPENSE_ADDED = "EXPENSE_ADDED";
     public static final String EXPENSE_DELETED = "EXPENSE_DELETED";
     public static final String BUDGET_CHANGED = "BUDGET_CHANGED";
+    public static final String TRIP_INFO_CHANGED = "TRIP_INFO_CHANGED";
+    public static final String TRIP_NOTES_CHANGED = "TRIP_NOTES_CHANGED";
+    public static final String EXPENSE_UPDATED = "EXPENSE_UPDATED";
+    public static final String MEMBER_LEFT = "MEMBER_LEFT";
     public static final String MEMBER_INVITED = "MEMBER_INVITED";
     public static final String MEMBER_JOINED = "MEMBER_JOINED";
     public static final String MEMBER_ROLE_CHANGED = "MEMBER_ROLE_CHANGED";
@@ -162,10 +166,10 @@ public class TripActivityService {
     @Transactional(readOnly = true)
     public ActivityPage list(Long tripId, String email, Long before, Integer size) {
         Trip trip = tripRepository.findById(tripId)
-                .orElseThrow(() -> new TripAccessException(HttpStatus.NOT_FOUND, "Không tìm thấy chuyến đi!"));
+                .orElseThrow(() -> new TripAccessException(HttpStatus.NOT_FOUND, "Không tìm thấy chuyến đi"));
         String role = accessService.roleOf(trip, email);
         if (role == null) {
-            throw new TripAccessException(HttpStatus.FORBIDDEN, "Bạn không phải thành viên của chuyến đi này!");
+            throw new TripAccessException(HttpStatus.FORBIDDEN, "Bạn không phải thành viên của chuyến đi này");
         }
         if ("VIEWER".equals(role)) {
             throw new TripAccessException(HttpStatus.FORBIDDEN,

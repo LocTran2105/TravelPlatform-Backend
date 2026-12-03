@@ -52,7 +52,7 @@ public class Expense {
     @Column(name = "expense_date")
     private LocalDate expenseDate;
 
-    @OneToMany(mappedBy = "expense", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "expense", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ExpenseSplit> splits = new ArrayList<>();
 
     @Column(name = "created_at", insertable = false, updatable = false)

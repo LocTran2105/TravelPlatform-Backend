@@ -397,7 +397,7 @@ public class MailService {
         String footer;
         if (m.approved()) {
             accent = "#059669";
-            heading = "Chúc mừng, bạn đã trở thành kiểm duyệt viên!";
+            heading = "Chúc mừng, bạn đã trở thành kiểm duyệt viên";
             intro = "Chào <strong style=\"color:#0f172a;\">" + name + "</strong>, đơn ứng tuyển kiểm duyệt viên của bạn"
                     + round + " đã được duyệt. Tài khoản của bạn đã được cấp quyền kiểm duyệt.";
             if (!note.isEmpty()) noteBlock = infoBox("Ghi chú từ quản trị viên", note, "#f0fdf4", "#bbf7d0");

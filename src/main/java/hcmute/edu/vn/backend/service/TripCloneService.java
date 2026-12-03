@@ -33,7 +33,7 @@ import java.util.Objects;
  * KHÔNG kiểm tra quyền ở đây: nơi gọi phải kiểm tra trước.
  *
  * Được chép : các ngày, các điểm đến (loại / giờ / ghi chú / chi phí dự kiến), ngân sách,
- *             sở thích chuyến đi, ảnh bìa.
+ *             sở thích chuyến đi, ảnh bìa, nơi ở (khi chép từ chuyến đi; ngày nhận/trả phòng dời theo ngày mới).
  * Không chép: các khoản chi thực tế (tiền người khác đã tiêu), thành viên, lời mời, bình luận,
  *             đánh giá, lịch sử, link chia sẻ, hội thoại AI, trạng thái "đã ghé thăm".
  */
@@ -49,17 +49,20 @@ public class TripCloneService {
     private final PlaceRepository placeRepository;
     private final TripActivityService activityService;
     private final NotificationEvents notificationEvents;
+    private final hcmute.edu.vn.backend.repository.TripStayRepository stayRepository;
 
     public TripCloneService(TripRepository tripRepository,
                             TripPreferenceRepository preferenceRepository,
                             PlaceRepository placeRepository,
                             TripActivityService activityService,
-                            NotificationEvents notificationEvents) {
+                            NotificationEvents notificationEvents,
+                            hcmute.edu.vn.backend.repository.TripStayRepository stayRepository) {
         this.tripRepository = tripRepository;
         this.preferenceRepository = preferenceRepository;
         this.placeRepository = placeRepository;
         this.activityService = activityService;
         this.notificationEvents = notificationEvents;
+        this.stayRepository = stayRepository;
     }
 
     // =====================================================================
@@ -84,6 +87,8 @@ public class TripCloneService {
         Trip copy = newTripShell(newOwner, resolveTitle(title, source.getTitle()), source.getDestination(),
                 source.getTotalBudget(), source.getCoverImageUrl());
         copy.setClonedFromTripId(source.getId());
+        copy.setNotes(source.getNotes());
+        copy.setNoteSections(source.getNoteSections());
 
         int lastDayNumber = sourceDays.isEmpty() ? 1 : sourceDays.get(sourceDays.size() - 1).getDayNumber();
         applyDates(copy, startDate, source.getStartDate(), source.getEndDate(), lastDayNumber);
@@ -116,6 +121,7 @@ public class TripCloneService {
         TripPreference sp = source.getPreference();
         Trip saved = save(copy, sp == null ? null : new TripSnapshot.Preference(
                 sp.getPreferenceTags(), sp.getPreferredAccommodation(), sp.getPreferredTransport(), sp.getIntensity()));
+        copyStays(source, saved, startDate);
 
         User sourceOwner = source.getUser();
         activityService.log(saved, newOwner, TripActivityService.TRIP_COPIED, "TRIP", source.getId(),
@@ -267,6 +273,26 @@ public class TripCloneService {
     }
 
     /** Lưu chuyến đi (cascade ngày + điểm đến + thành viên) rồi lưu sở thích. */
+    /** Chép nơi ở; chọn ngày bắt đầu mới thì dời ngày nhận/trả phòng cùng số ngày. */
+    private void copyStays(Trip source, Trip saved, LocalDate newStart) {
+        long shift = newStart != null && source.getStartDate() != null
+                ? java.time.temporal.ChronoUnit.DAYS.between(source.getStartDate(), newStart) : 0;
+        for (hcmute.edu.vn.backend.entity.TripStay src : stayRepository.findByTripIdOrderByCheckInDateAscIdAsc(source.getId())) {
+            hcmute.edu.vn.backend.entity.TripStay stay = new hcmute.edu.vn.backend.entity.TripStay();
+            stay.setTripId(saved.getId());
+            stay.setPlaceId(src.getPlaceId());
+            stay.setName(src.getName());
+            stay.setAddress(src.getAddress());
+            stay.setLatitude(src.getLatitude());
+            stay.setLongitude(src.getLongitude());
+            stay.setCheckInDate(src.getCheckInDate() == null ? null : src.getCheckInDate().plusDays(shift));
+            stay.setCheckOutDate(src.getCheckOutDate() == null ? null : src.getCheckOutDate().plusDays(shift));
+            stay.setNote(src.getNote());
+            stay.setCreatedBy(saved.getUser() != null ? saved.getUser().getId() : null);
+            stayRepository.save(stay);
+        }
+    }
+
     private Trip save(Trip copy, TripSnapshot.Preference preference) {
         if (copy.getTripDays().isEmpty()) {
             copy.getTripDays().add(newDay(copy, 1,

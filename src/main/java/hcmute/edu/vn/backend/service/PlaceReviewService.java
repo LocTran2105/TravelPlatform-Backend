@@ -40,16 +40,16 @@ public class PlaceReviewService {
     public PlaceReview addOrUpdateReview(String locationName, Integer rating, String content, String email,
                                          List<MultipartFile> files) throws Exception {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new Exception("Không tìm thấy người dùng!"));
+                .orElseThrow(() -> new Exception("Không tìm thấy người dùng"));
 
         if (locationName == null || locationName.isBlank() || locationName.length() > 255) {
-            throw new Exception("Thiếu tên địa điểm hoặc tên quá dài!");
+            throw new Exception("Thiếu tên địa điểm hoặc tên quá dài");
         }
         if (rating == null || rating < 1 || rating > 5) {
-            throw new Exception("Số sao phải từ 1 đến 5!");
+            throw new Exception("Số sao phải từ 1 đến 5");
         }
         if (content != null && content.length() > MAX_CONTENT) {
-            throw new Exception("Nội dung đánh giá dài tối đa " + MAX_CONTENT + " ký tự!");
+            throw new Exception("Nội dung đánh giá dài tối đa " + MAX_CONTENT + " ký tự");
         }
 
         // 0. Đánh giá đã bị kiểm duyệt viên ẩn thì không sửa / đăng lại (kiểm tra TRƯỚC khi upload file)
@@ -135,7 +135,7 @@ public class PlaceReviewService {
     @Transactional
     public String toggleLike(Long reviewId, String email) throws Exception {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new Exception("Không tìm thấy người dùng!"));
+                .orElseThrow(() -> new Exception("Không tìm thấy người dùng"));
 
         Optional<UserLike> existingLike = likeRepository.findByUserIdAndTargetTypeAndTargetId(user.getId(), "REVIEW", reviewId);
 
@@ -148,7 +148,7 @@ public class PlaceReviewService {
                     .map(r -> "PUBLISHED".equals(r.getStatus()))
                     .orElse(false);
             if (!visible) {
-                throw new Exception("Không tìm thấy đánh giá!");
+                throw new Exception("Không tìm thấy đánh giá");
             }
             UserLike newLike = new UserLike();
             newLike.setUser(user);
@@ -163,7 +163,7 @@ public class PlaceReviewService {
 
     private void validateFiles(List<MultipartFile> files) throws Exception {
         if (files.size() > MAX_FILES) {
-            throw new Exception("Mỗi đánh giá chỉ được đính kèm tối đa " + MAX_FILES + " tệp!");
+            throw new Exception("Mỗi đánh giá chỉ được đính kèm tối đa " + MAX_FILES + " tệp");
         }
         for (MultipartFile f : files) {
             try {

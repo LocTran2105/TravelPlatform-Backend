@@ -30,6 +30,8 @@ public class TripSocialController {
         try {
             // FIX 1: Đổi addReview thành addOrUpdateReview
             return ResponseEntity.ok(tripReviewService.addOrUpdateReview(tripId, request, principal.getName()));
+        } catch (hcmute.edu.vn.backend.service.TripAccessException e) {
+            return ResponseEntity.status(e.getStatus()).body(e.getMessage());
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
         }
@@ -40,10 +42,13 @@ public class TripSocialController {
             @PathVariable Long tripId,
             // FIX 2: Thêm tham số phân trang (page, size) mặc định
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "5") int size) {
+            @RequestParam(defaultValue = "5") int size,
+            Principal principal) {
         try {
-            // Cập nhật truyền page và size vào service
-            return ResponseEntity.ok(tripReviewService.getReviewsByTrip(tripId, page, size));
+            String viewer = principal != null ? principal.getName() : null;
+            return ResponseEntity.ok(tripReviewService.getReviewsByTrip(tripId, viewer, page, size));
+        } catch (hcmute.edu.vn.backend.service.TripAccessException e) {
+            return ResponseEntity.status(e.getStatus()).body(e.getMessage());
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
         }

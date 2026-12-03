@@ -39,6 +39,9 @@ public class PostAccessService {
         if (!"APPROVED".equals(post.getModerationStatus())) {
             return false;
         }
+        if (author == null || !"ACTIVE".equalsIgnoreCase(author.getStatus())) {
+            return false;
+        }
 
         String visibility = post.getVisibility();
         if ("PUBLIC".equals(visibility)) {

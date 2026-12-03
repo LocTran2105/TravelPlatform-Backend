@@ -74,6 +74,9 @@ public class CommentService {
         if (!comment.getUser().getId().equals(user.getId())) {
             throw new AccessDeniedException("Bạn chỉ có quyền sửa bình luận của chính mình.");
         }
+        if (STATUS_DELETED.equals(comment.getStatus())) {
+            throw new NoSuchElementException("Không tìm thấy bình luận.");
+        }
         if ("HIDDEN".equals(comment.getStatus())) {
             throw new IllegalStateException("Bình luận đã bị kiểm duyệt viên ẩn nên không thể chỉnh sửa.");
         }
@@ -109,7 +112,9 @@ public class CommentService {
             throw new AccessDeniedException("Bạn không có quyền xóa bình luận này.");
         }
 
-        postCommentRepository.delete(comment);
+        // Xóa mềm: bình luận biến mất khỏi bài nhưng vẫn còn để kiểm duyệt viên xem nếu đã bị báo cáo
+        comment.setStatus(STATUS_DELETED);
+        postCommentRepository.save(comment);
     }
 
     // =====================================================================
@@ -157,8 +162,11 @@ public class CommentService {
     // =====================================================================
 
     private boolean isVisible(PostComment comment) {
-        return !"HIDDEN".equals(comment.getStatus());
+        return !"HIDDEN".equals(comment.getStatus()) && !STATUS_DELETED.equals(comment.getStatus());
     }
+
+    /** Bình luận đã bị tác giả / chủ bài xóa (xóa mềm). */
+    static final String STATUS_DELETED = "DELETED";
 
     private User findUserOrNull(String email) {
         if (email == null || email.isBlank()) return null;
@@ -204,7 +212,7 @@ public class CommentService {
         if (!parent.getPost().getId().equals(post.getId())) {
             throw new IllegalArgumentException("Bình luận được trả lời không thuộc bài viết này.");
         }
-        if ("HIDDEN".equals(parent.getStatus())) {
+        if ("HIDDEN".equals(parent.getStatus()) || STATUS_DELETED.equals(parent.getStatus())) {
             throw new IllegalArgumentException("Bình luận được trả lời không còn hiển thị.");
         }
 

@@ -13,7 +13,7 @@ public final class PasswordPolicy {
     /** Ném Exception với thông báo tiếng Việt nếu mật khẩu không hợp lệ. */
     public static void requireValid(String password) throws Exception {
         if (password == null || password.isBlank()) {
-            throw new Exception("Vui lòng nhập mật khẩu!");
+            throw new Exception("Vui lòng nhập mật khẩu");
         }
         if (password.length() < MIN_LENGTH) {
             throw new Exception("Mật khẩu cần ít nhất " + MIN_LENGTH + " ký tự.");

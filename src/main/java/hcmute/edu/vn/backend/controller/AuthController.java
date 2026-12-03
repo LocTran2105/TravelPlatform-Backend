@@ -153,7 +153,7 @@ public class AuthController {
         try {
             String newPassword = request.get("newPassword");
             authService.resetPassword(token, newPassword);
-            return ResponseEntity.ok("Đặt lại mật khẩu thành công!");
+            return ResponseEntity.ok("Đặt lại mật khẩu thành công");
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiErrors.safeMessage(e));
         }

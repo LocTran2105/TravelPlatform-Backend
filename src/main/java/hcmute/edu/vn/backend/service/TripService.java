@@ -1,5 +1,12 @@
 package hcmute.edu.vn.backend.service;
 
+import hcmute.edu.vn.backend.entity.TripDay;
+import java.util.Objects;
+import java.util.Map;
+import java.util.LinkedHashMap;
+import java.util.Comparator;
+import hcmute.edu.vn.backend.dto.TripNotesRequest;
+import hcmute.edu.vn.backend.dto.TripInfoRequest;
 import hcmute.edu.vn.backend.dto.TripRequest;
 import hcmute.edu.vn.backend.dto.TripSummaryResponse;
 import hcmute.edu.vn.backend.entity.*;
@@ -56,11 +63,11 @@ public class TripService {
     @Transactional
     public Trip createTrip(TripRequest request, String userEmail) throws Exception {
         User owner = userRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new Exception("Không tìm thấy người dùng hiện tại!"));
+                .orElseThrow(() -> new Exception("Không tìm thấy người dùng hiện tại"));
 
         if (request.getStartDate() != null && request.getEndDate() != null) {
             if (request.getEndDate().isBefore(request.getStartDate())) {
-                throw new Exception("Ngày kết thúc không được nhỏ hơn ngày bắt đầu!");
+                throw new Exception("Ngày kết thúc không được nhỏ hơn ngày bắt đầu");
             }
             if (ChronoUnit.DAYS.between(request.getStartDate(), request.getEndDate()) + 1 > MAX_TRIP_DAYS) {
                 throw new Exception("Chuyến đi dài tối đa " + MAX_TRIP_DAYS + " ngày.");
@@ -139,7 +146,7 @@ public class TripService {
     // 2. Logic lấy danh sách chuyến đi của "Tôi"
     public List<Trip> getMyTrips(String userEmail) throws Exception {
         User user = userRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new Exception("Không tìm thấy người dùng hiện tại!"));
+                .orElseThrow(() -> new Exception("Không tìm thấy người dùng hiện tại"));
 
         return tripRepository.findAllTripsOfUser(user.getId());
     }
@@ -148,12 +155,12 @@ public class TripService {
     public Trip getTripDetails(Long tripId, String userEmail) throws Exception {
         Trip trip = tripRepository.findById(tripId)
                 .orElseThrow(() -> new TripAccessException(org.springframework.http.HttpStatus.NOT_FOUND,
-                        "Không tìm thấy chuyến đi!"));
+                        "Không tìm thấy chuyến đi"));
 
         User viewer = userRepository.findByEmail(userEmail).orElse(null);
         if (!canView(trip, viewer, relationOf(viewer, trip.getUser()))) {
             throw new TripAccessException(org.springframework.http.HttpStatus.FORBIDDEN,
-                    "Bạn không có quyền xem chuyến đi này!");
+                    "Bạn không có quyền xem chuyến đi này");
         }
         return trip;
     }
@@ -162,7 +169,7 @@ public class TripService {
     //     mà người xem được phép thấy. viewerEmail = null nghĩa là khách.
     public List<TripSummaryResponse> getUserTrips(String targetUsername, String viewerEmail) throws Exception {
         User target = userRepository.findByUsername(targetUsername)
-                .orElseThrow(() -> new Exception("Không tìm thấy người dùng!"));
+                .orElseThrow(() -> new Exception("Không tìm thấy người dùng"));
 
         User viewer = (viewerEmail != null)
                 ? userRepository.findByEmail(viewerEmail).orElse(null)
@@ -183,10 +190,10 @@ public class TripService {
         String normalized = parseVisibility(visibility);
 
         Trip trip = tripRepository.findById(tripId)
-                .orElseThrow(() -> new Exception("Không tìm thấy chuyến đi!"));
+                .orElseThrow(() -> new Exception("Không tìm thấy chuyến đi"));
 
         if (!trip.getUser().getEmail().equalsIgnoreCase(userEmail)) {
-            throw new Exception("Chỉ chủ chuyến đi mới có quyền đổi quyền hiển thị!");
+            throw new Exception("Chỉ chủ chuyến đi mới có quyền đổi quyền hiển thị");
         }
 
         applyVisibility(trip, normalized);
@@ -200,14 +207,14 @@ public class TripService {
     @Transactional
     public BigDecimal updateBudget(Long tripId, BigDecimal totalBudget, String userEmail) throws Exception {
         if (totalBudget == null || totalBudget.signum() < 0) {
-            throw new Exception("Ngân sách phải lớn hơn hoặc bằng 0!");
+            throw new Exception("Ngân sách phải lớn hơn hoặc bằng 0");
         }
         if (totalBudget.compareTo(MAX_MONEY) > 0) {
-            throw new Exception("Ngân sách quá lớn!");
+            throw new Exception("Ngân sách quá lớn");
         }
 
         Trip trip = tripRepository.findById(tripId)
-                .orElseThrow(() -> new Exception("Không tìm thấy chuyến đi!"));
+                .orElseThrow(() -> new Exception("Không tìm thấy chuyến đi"));
 
         // Chủ chuyến đi hoặc tripmate được chỉnh sửa (người chỉ xem bị từ chối)
         accessService.requireEdit(trip, userEmail);
@@ -222,18 +229,126 @@ public class TripService {
         return trip.getTotalBudget();
     }
 
+    // 3c. Sửa tên / điểm đến / ngày đi. Đổi ngày: các ngày giữ nguyên nội dung và được đánh lại ngày;
+    //     chuyến dài ra thì thêm ngày trống ở cuối; ngắn lại chỉ khi các ngày bị bỏ không còn địa điểm.
+    @Transactional
+    public Trip updateTripInfo(Long tripId, TripInfoRequest request, String userEmail) throws Exception {
+        if (request == null) throw new Exception("Thiếu thông tin cần sửa");
+        Trip trip = accessService.requireEdit(tripId, userEmail);
+        List<String> changes = new ArrayList<>();
+
+        if (request.title() != null) {
+            String title = request.title().trim();
+            if (title.isEmpty()) throw new Exception("Tên chuyến đi không được để trống");
+            if (title.length() > 255) throw new Exception("Tên chuyến đi dài tối đa 255 ký tự");
+            if (!title.equals(trip.getTitle())) { trip.setTitle(title); changes.add("tên"); }
+        }
+        if (request.destination() != null) {
+            String destination = request.destination().trim();
+            if (destination.length() > 255) throw new Exception("Điểm đến dài tối đa 255 ký tự");
+            String value = destination.isEmpty() ? null : destination;
+            if (!Objects.equals(value, trip.getDestination())) { trip.setDestination(value); changes.add("điểm đến"); }
+        }
+
+        LocalDate start = request.startDate(), end = request.endDate();
+        if (start != null || end != null) {
+            if (start == null || end == null) throw new Exception("Vui lòng chọn cả ngày bắt đầu và ngày kết thúc");
+            if (end.isBefore(start)) throw new Exception("Ngày kết thúc không được nhỏ hơn ngày bắt đầu");
+            int length = (int) ChronoUnit.DAYS.between(start, end) + 1;
+            if (length > MAX_TRIP_DAYS) throw new Exception("Chuyến đi dài tối đa " + MAX_TRIP_DAYS + " ngày.");
+            if (!start.equals(trip.getStartDate()) || !end.equals(trip.getEndDate())) {
+                resizeDays(trip, start, length);
+                trip.setStartDate(start);
+                trip.setEndDate(end);
+                changes.add("ngày đi");
+            }
+        }
+
+        Trip saved = tripRepository.save(trip);
+        if (!changes.isEmpty()) {
+            activityService.log(saved, userEmail, TripActivityService.TRIP_INFO_CHANGED, "TRIP", saved.getId(),
+                    saved.getTitle(), String.join(", ", changes));
+        }
+        return saved;
+    }
+
+    /** Đặt lại số ngày của chuyến đi theo độ dài mới (giữ nội dung các ngày còn lại). */
+    private void resizeDays(Trip trip, LocalDate start, int length) throws Exception {
+        if (trip.getTripDays() == null) trip.setTripDays(new ArrayList<>());
+        List<TripDay> days = new ArrayList<>(trip.getTripDays());
+        days.sort(Comparator.comparing(TripDay::getDayNumber, Comparator.nullsLast(Integer::compare)));
+
+        List<TripDay> dropped = days.size() > length ? new ArrayList<>(days.subList(length, days.size())) : List.of();
+        List<String> busy = dropped.stream()
+                .filter(d -> d.getDestinations() != null && !d.getDestinations().isEmpty())
+                .map(d -> String.valueOf(d.getDayNumber())).toList();
+        if (!busy.isEmpty()) {
+            throw new Exception("Ngày " + String.join(", ", busy)
+                    + " vẫn còn địa điểm. Hãy chuyển hoặc xóa các địa điểm đó trước khi rút ngắn chuyến đi.");
+        }
+        trip.getTripDays().removeAll(dropped);
+
+        for (int i = 0; i < length; i++) {
+            TripDay day;
+            if (i < days.size()) {
+                day = days.get(i);
+            } else {
+                day = new TripDay();
+                day.setTrip(trip);
+                trip.getTripDays().add(day);
+            }
+            day.setDayNumber(i + 1);
+            day.setDayDate(start.plusDays(i));
+        }
+    }
+
+    // 3d. Lưu ghi chú + các mục tùy chỉnh (ai sửa được chuyến đi thì sửa được ghi chú)
+    @Transactional
+    public Trip updateNotes(Long tripId, TripNotesRequest request, String userEmail) throws Exception {
+        Trip trip = accessService.requireEdit(tripId, userEmail);
+        String notes = request == null ? null : request.notes();
+        if (notes != null && notes.length() > 20000) throw new Exception("Ghi chú dài tối đa 20.000 ký tự");
+        List<TripNotesRequest.Section> sections =
+                request == null || request.sections() == null ? List.of() : request.sections();
+        if (sections.size() > 30) throw new Exception("Tối đa 30 mục tùy chỉnh");
+        List<Map<String, String>> clean = new ArrayList<>();
+        for (TripNotesRequest.Section s : sections) {
+            String title = s == null || s.title() == null ? "" : s.title().trim();
+            String content = s == null || s.content() == null ? "" : s.content();
+            if (title.length() > 200) throw new Exception("Tiêu đề mục dài tối đa 200 ký tự");
+            if (content.length() > 10000) throw new Exception("Nội dung mỗi mục dài tối đa 10.000 ký tự");
+            Map<String, String> row = new LinkedHashMap<>();
+            row.put("title", title);
+            row.put("content", content);
+            clean.add(row);
+        }
+        String json = clean.isEmpty() ? null : NOTES_JSON.writeValueAsString(clean);
+        String cleanNotes = notes == null || notes.isBlank() ? null : notes;
+        boolean changed = !Objects.equals(cleanNotes, trip.getNotes()) || !Objects.equals(json, trip.getNoteSections());
+        trip.setNotes(cleanNotes);
+        trip.setNoteSections(json);
+        Trip saved = tripRepository.save(trip);
+        if (changed) {
+            activityService.logCoalesced(saved, userEmail, TripActivityService.TRIP_NOTES_CHANGED, "TRIP",
+                    saved.getId(), null, null);
+        }
+        return saved;
+    }
+
+    private static final tools.jackson.databind.ObjectMapper NOTES_JSON = new tools.jackson.databind.ObjectMapper();
+
     // 4. Nhân bản lịch trình: ai XEM được chuyến đi (theo quyền hiển thị) thì được sao chép.
     //    Chuyến đi Riêng tư chỉ chủ và bạn đồng hành sao chép được.
     @Transactional
     public Trip cloneTrip(Long originalTripId, String currentUserEmail) throws Exception {
         User currentUser = userRepository.findByEmail(currentUserEmail)
-                .orElseThrow(() -> new Exception("Không tìm thấy người dùng hiện tại!"));
+                .orElseThrow(() -> new Exception("Không tìm thấy người dùng hiện tại"));
 
         Trip originalTrip = tripRepository.findById(originalTripId)
-                .orElseThrow(() -> new Exception("Không tìm thấy chuyến đi gốc để sao chép!"));
+                .orElseThrow(() -> new Exception("Không tìm thấy chuyến đi gốc để sao chép"));
 
         if (!canView(originalTrip, currentUser)) {
-            throw new Exception("Bạn không có quyền sao chép chuyến đi này!");
+            throw new Exception("Bạn không có quyền sao chép chuyến đi này");
         }
 
         Trip saved = tripCloneService.copy(originalTrip, currentUser, null, null);
@@ -244,10 +359,10 @@ public class TripService {
     @Transactional
     public void deleteTrip(Long tripId, String userEmail) throws Exception {
         Trip trip = tripRepository.findById(tripId)
-                .orElseThrow(() -> new Exception("Không tìm thấy chuyến đi!"));
+                .orElseThrow(() -> new Exception("Không tìm thấy chuyến đi"));
 
         if (!trip.getUser().getEmail().equalsIgnoreCase(userEmail)) {
-            throw new Exception("Chỉ chủ chuyến đi mới có quyền xóa chuyến đi này!");
+            throw new Exception("Chỉ chủ chuyến đi mới có quyền xóa chuyến đi này");
         }
 
         tripRepository.delete(trip);
@@ -265,7 +380,7 @@ public class TripService {
     private String parseVisibility(String visibility) throws Exception {
         String value = visibility == null ? "" : visibility.trim().toUpperCase();
         if (!VISIBILITIES.contains(value)) {
-            throw new Exception("Quyền hiển thị không hợp lệ!");
+            throw new Exception("Quyền hiển thị không hợp lệ");
         }
         return value;
     }

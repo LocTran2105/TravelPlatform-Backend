@@ -228,6 +228,25 @@ public class TripShareService {
                 member.getUser().getId(), member.getUser().getFullName(), null);
     }
 
+    /** Thành viên tự rời chuyến đi (chủ chuyến đi không rời được, chỉ xóa chuyến đi). */
+    @Transactional
+    public void leave(Long tripId, String email) {
+        Trip trip = loadTrip(tripId);
+        if (trip.getUser().getEmail().equalsIgnoreCase(email)) {
+            throw new InvitationException(HttpStatus.BAD_REQUEST,
+                    "Chủ chuyến đi không thể rời chuyến đi. Bạn có thể xóa chuyến đi nếu không dùng nữa.");
+        }
+        User user = requireUser(email);
+        TripMember member = memberRepository.findByTripIdAndUserId(tripId, user.getId())
+                .filter(m -> "ACCEPTED".equals(m.getStatus()))
+                .orElseThrow(() -> notFound("Bạn không còn là thành viên của chuyến đi này."));
+        member.setStatus("LEFT");
+        memberRepository.save(member);
+        recount(trip);
+        activityService.log(trip, user, TripActivityService.MEMBER_LEFT, "MEMBER",
+                user.getId(), user.getFullName(), null);
+    }
+
     private TripMember loadMember(Trip trip, Long memberId) {
         TripMember member = memberRepository.findById(memberId)
                 .orElseThrow(() -> notFound("Không tìm thấy thành viên."));
@@ -253,7 +272,7 @@ public class TripShareService {
     }
 
     private Trip loadTrip(Long tripId) {
-        return tripRepository.findById(tripId).orElseThrow(() -> notFound("Không tìm thấy chuyến đi!"));
+        return tripRepository.findById(tripId).orElseThrow(() -> notFound("Không tìm thấy chuyến đi"));
     }
 
     private void requireOwner(Trip trip, String email) {

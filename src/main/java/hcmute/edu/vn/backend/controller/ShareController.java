@@ -111,6 +111,17 @@ public class ShareController {
         }
     }
 
+    @PostMapping("/trips/{tripId}/leave")
+    public ResponseEntity<?> leave(@PathVariable Long tripId, Principal principal) {
+        if (principal == null) return unauthorized();
+        try {
+            shareService.leave(tripId, principal.getName());
+            return ResponseEntity.noContent().build();
+        } catch (Exception e) {
+            return fail(e);
+        }
+    }
+
     // ---------- Xử lý lỗi ----------
 
     private static <T> T retryOnce(Supplier<T> action) {

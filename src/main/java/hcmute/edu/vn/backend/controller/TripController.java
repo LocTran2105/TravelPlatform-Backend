@@ -75,6 +75,36 @@ public class TripController {
         }
     }
 
+    // API 3b2: Sửa tên / điểm đến / ngày đi
+    @PutMapping("/{tripId}")
+    public ResponseEntity<?> updateTripInfo(@PathVariable Long tripId,
+                                            @RequestBody hcmute.edu.vn.backend.dto.TripInfoRequest request,
+                                            Principal principal) {
+        try {
+            Trip trip = tripService.updateTripInfo(tripId, request, principal.getName());
+            return ResponseEntity.ok(Map.of("id", trip.getId(), "title", trip.getTitle()));
+        } catch (TripAccessException e) {
+            return ResponseEntity.status(e.getStatus()).body(ApiErrors.safeMessage(e));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(e));
+        }
+    }
+
+    // API 3b3: Lưu ghi chú + các mục tùy chỉnh
+    @PutMapping("/{tripId}/notes")
+    public ResponseEntity<?> updateNotes(@PathVariable Long tripId,
+                                         @RequestBody hcmute.edu.vn.backend.dto.TripNotesRequest request,
+                                         Principal principal) {
+        try {
+            tripService.updateNotes(tripId, request, principal.getName());
+            return ResponseEntity.ok(Map.of("saved", true));
+        } catch (TripAccessException e) {
+            return ResponseEntity.status(e.getStatus()).body(ApiErrors.safeMessage(e));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(ApiErrors.safeMessage(e));
+        }
+    }
+
     // API 3c: Danh sách chuyến đi của một người (trang cá nhân) - có áp dụng quyền hiển thị
     @GetMapping("/user/{username}")
     public ResponseEntity<?> getUserTrips(@PathVariable String username, Principal principal) {

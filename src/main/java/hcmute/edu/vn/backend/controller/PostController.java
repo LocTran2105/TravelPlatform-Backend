@@ -154,6 +154,16 @@ public class PostController {
      *  Trả { items, hasMore, nextCursor }.
      *  Không có tham số nào: giữ hành vi cũ, trả mảng toàn bộ (TripDetail.jsx đang gọi kiểu này).
      */
+    /** Một bài viết (trang chia sẻ /posts/:id). 404 nếu không tồn tại hoặc không có quyền xem. */
+    @GetMapping("/{id:\\d+}")
+    public ResponseEntity<?> getPost(@PathVariable Long id, Principal principal) {
+        try {
+            return ResponseEntity.ok(postService.getPost(id, principal != null ? principal.getName() : null));
+        } catch (java.util.NoSuchElementException e) {
+            return ResponseEntity.status(org.springframework.http.HttpStatus.NOT_FOUND).body(e.getMessage());
+        }
+    }
+
     /** Bài đăng gắn một địa điểm (tối đa 30 bài, theo quyền xem). GET /api/posts/near?lat=&lng=&name=&limit= */
     @GetMapping("/near")
     public ResponseEntity<?> getPostsNearPlace(

@@ -26,7 +26,7 @@ public class TripDayService {
     @Transactional(rollbackFor = Exception.class)
     public TripDay addDayToTrip(Long tripId, Integer dayNumber, LocalDate dayDate, String userEmail) throws Exception {
         Trip trip = tripRepository.findById(tripId)
-                .orElseThrow(() -> new Exception("Không tìm thấy chuyến đi!"));
+                .orElseThrow(() -> new Exception("Không tìm thấy chuyến đi"));
 
         // Chủ chuyến đi hoặc tripmate được chỉnh sửa (người chỉ xem bị từ chối)
         accessService.requireEdit(trip, userEmail);

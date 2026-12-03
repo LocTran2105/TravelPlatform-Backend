@@ -43,7 +43,7 @@ public class SocialInteractionService {
     // 1. Logic Thả tim / Hủy thả tim (Toggle Like)
     public String toggleLike(InteractionRequest request, String userEmail) throws Exception {
         User user = userRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new Exception("Người dùng không tồn tại!"));
+                .orElseThrow(() -> new Exception("Người dùng không tồn tại"));
         // Đối tượng phải tồn tại VÀ người dùng được phép xem (không thích được chuyến đi riêng tư của người khác)
         validateTargetVisible(request.getTargetType(), request.getTargetId(), user);
 
@@ -52,27 +52,27 @@ public class SocialInteractionService {
 
         if (existingLike.isPresent()) {
             userLikeRepository.delete(existingLike.get());
-            return "Đã bỏ thích (Unlike) thành công!";
+            return "Đã bỏ thích (Unlike) thành công";
         } else {
             UserLike newLike = new UserLike();
             newLike.setUser(user);
             newLike.setTargetType(request.getTargetType());
             newLike.setTargetId(request.getTargetId());
             userLikeRepository.save(newLike);
-            return "Đã thích (Like) thành công!";
+            return "Đã thích (Like) thành công";
         }
     }
 
     // 2. Logic Theo dõi / Hủy theo dõi người dùng
     public String toggleFollow(Long followedId, String followerEmail) throws Exception {
         User follower = userRepository.findByEmail(followerEmail)
-                .orElseThrow(() -> new Exception("Người dùng không tồn tại!"));
+                .orElseThrow(() -> new Exception("Người dùng không tồn tại"));
 
         User followed = userRepository.findById(followedId)
-                .orElseThrow(() -> new Exception("Người dùng bạn muốn theo dõi không tồn tại!"));
+                .orElseThrow(() -> new Exception("Người dùng bạn muốn theo dõi không tồn tại"));
 
         if (follower.getId().equals(followed.getId())) {
-            throw new Exception("Bạn không thể tự theo dõi chính mình!");
+            throw new Exception("Bạn không thể tự theo dõi chính mình");
         }
 
         Optional<Follow> existingFollow = followRepository.findByFollowerIdAndFollowedId(follower.getId(), followed.getId());
@@ -92,7 +92,7 @@ public class SocialInteractionService {
     // 3. Logic Ghi nhận lượt chia sẻ
     public String recordShare(InteractionRequest request, String userEmail) throws Exception {
         User user = userRepository.findByEmail(userEmail)
-                .orElseThrow(() -> new Exception("Người dùng không tồn tại!"));
+                .orElseThrow(() -> new Exception("Người dùng không tồn tại"));
         validateTargetVisible(request.getTargetType(), request.getTargetId(), user);
 
         Share share = new Share();
@@ -102,30 +102,30 @@ public class SocialInteractionService {
         share.setPlatform(request.getPlatform());
 
         shareRepository.save(share);
-        return "Ghi nhận lượt chia sẻ thành công!";
+        return "Ghi nhận lượt chia sẻ thành công";
     }
     /** Đối tượng phải tồn tại và người dùng xem được (cùng một thông báo cho cả hai trường hợp để không dò được id). */
     private void validateTargetVisible(String targetType, Long targetId, User user) throws Exception {
         if (targetType == null || targetId == null) {
-            throw new Exception("Thiếu đối tượng tương tác!");
+            throw new Exception("Thiếu đối tượng tương tác");
         }
         switch (targetType.toUpperCase()) {
             case "TRIP": {
                 var trip = tripRepository.findById(targetId).orElse(null);
                 if (trip == null || !tripService.canView(trip, user)) {
-                    throw new Exception("Chuyến đi không tồn tại!");
+                    throw new Exception("Chuyến đi không tồn tại");
                 }
                 break;
             }
             case "TRIP_COMMENT": {
                 var comment = tripCommentRepository.findById(targetId).orElse(null);
                 if (comment == null || comment.getTrip() == null || !tripService.canView(comment.getTrip(), user)) {
-                    throw new Exception("Bình luận không tồn tại!");
+                    throw new Exception("Bình luận không tồn tại");
                 }
                 break;
             }
             default:
-                throw new Exception("Loại đối tượng (targetType) không được hỗ trợ!");
+                throw new Exception("Loại đối tượng (targetType) không được hỗ trợ");
         }
     }
 

@@ -75,6 +75,14 @@ public class Trip {
     private Integer totalReviews = 0;
 
     // Ảnh bìa riêng của chuyến đi (URL Cloudinary: từ thư viện hoặc người dùng tự tải lên). NULL = chưa chọn.
+    /** Ghi chú chung của chuyến đi (phần "Ghi chú" ở trang chuyến đi). */
+    @Column(name = "notes", columnDefinition = "TEXT")
+    private String notes;
+
+    /** Các mục tùy chỉnh dạng JSON [{title, content}] (frontend tự đọc). */
+    @Column(name = "note_sections", columnDefinition = "TEXT")
+    private String noteSections;
+
     @Column(name = "cover_image_url", length = 500)
     private String coverImageUrl;
 

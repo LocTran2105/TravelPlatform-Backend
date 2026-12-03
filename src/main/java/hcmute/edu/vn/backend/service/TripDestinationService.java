@@ -46,11 +46,11 @@ public class TripDestinationService {
     @Transactional(rollbackFor = Exception.class)
     public TripDestination addDestinationToDay(Long dayId, DestinationRequest request, String userEmail) throws Exception {
         if (request == null) {
-            throw new Exception("Dữ liệu địa điểm không hợp lệ!");
+            throw new Exception("Dữ liệu địa điểm không hợp lệ");
         }
 
         TripDay tripDay = tripDayRepository.findById(dayId)
-                .orElseThrow(() -> new Exception("Không tìm thấy ngày của chuyến đi!"));
+                .orElseThrow(() -> new Exception("Không tìm thấy ngày của chuyến đi"));
 
         // Chủ chuyến đi hoặc tripmate được chỉnh sửa (người chỉ xem bị từ chối)
         accessService.requireEdit(tripDay.getTrip(), userEmail);
@@ -60,27 +60,27 @@ public class TripDestinationService {
         if (request.getPlaceId() != null) {
             place = placeRepository.findById(request.getPlaceId())
                     .orElseThrow(() ->
-                            new Exception("Không tìm thấy địa điểm đề xuất!")
+                            new Exception("Không tìm thấy địa điểm đề xuất")
                     );
 
             if (place.getName() == null || place.getName().isBlank()) {
-                throw new Exception("Địa điểm không có tên hợp lệ!");
+                throw new Exception("Địa điểm không có tên hợp lệ");
             }
             // Place PARTNER chỉ được thêm khi Business đang công khai (đã duyệt, xuất bản, mở cửa).
             // Chặn việc gửi placeId của địa điểm đối tác bị ẩn/từ chối/đóng cửa.
             if ("PARTNER".equalsIgnoreCase(place.getProvider())
                     && placeRepository.countPublicPartnerPlace(place.getId()) == 0) {
-                throw new Exception("Địa điểm đối tác này hiện không còn công khai nên không thể thêm vào lịch trình!");
+                throw new Exception("Địa điểm đối tác này hiện không còn công khai nên không thể thêm vào lịch trình");
             }
         } else if (request.getPlaceName() == null
                 || request.getPlaceName().isBlank()) {
-            throw new Exception("Tên địa điểm không được để trống!");
+            throw new Exception("Tên địa điểm không được để trống");
         }
 
         if ((request.getLatitude() == null)
                 != (request.getLongitude() == null)) {
             throw new Exception(
-                    "Latitude và longitude phải được nhập cùng nhau!"
+                    "Latitude và longitude phải được nhập cùng nhau"
             );
         }
 
@@ -89,18 +89,18 @@ public class TripDestinationService {
             double lon = request.getLongitude();
 
             if (lat < -90 || lat > 90 || lon < -180 || lon > 180) {
-                throw new Exception("Tọa độ địa điểm không hợp lệ!");
+                throw new Exception("Tọa độ địa điểm không hợp lệ");
             }
         }
 
         if (request.getOrderIndex() != null && request.getOrderIndex() < 0) {
-            throw new Exception("Thứ tự địa điểm không hợp lệ!");
+            throw new Exception("Thứ tự địa điểm không hợp lệ");
         }
 
         if (request.getStartTime() != null
                 && request.getEndTime() != null
                 && !request.getEndTime().isAfter(request.getStartTime())) {
-            throw new Exception("Giờ kết thúc phải sau giờ bắt đầu!");
+            throw new Exception("Giờ kết thúc phải sau giờ bắt đầu");
         }
 
         TripDestination dest = new TripDestination();
@@ -166,7 +166,7 @@ public class TripDestinationService {
 
         if (cost != null
                 && (cost.signum() < 0 || cost.compareTo(MAX_MONEY) > 0)) {
-            throw new Exception("Chi phí ước tính không hợp lệ!");
+            throw new Exception("Chi phí ước tính không hợp lệ");
         }
 
         int nextOrder = tripDestinationRepository
@@ -198,7 +198,7 @@ public class TripDestinationService {
     @Transactional(rollbackFor = Exception.class)
     public void updateDestinationProperty(Long destinationId, String field, Object value, String userEmail) throws Exception {
         TripDestination dest = tripDestinationRepository.findById(destinationId)
-                .orElseThrow(() -> new Exception("Không tìm thấy địa điểm trong lịch trình!"));
+                .orElseThrow(() -> new Exception("Không tìm thấy địa điểm trong lịch trình"));
 
         Trip trip = dest.getTripDay().getTrip();
         // Chủ chuyến đi hoặc tripmate được chỉnh sửa (người chỉ xem bị từ chối)
@@ -255,7 +255,7 @@ public class TripDestinationService {
             case "startTime": {
                 LocalTime newStart = parseTime(value);
                 if (newStart != null && dest.getEndTime() != null && !dest.getEndTime().isAfter(newStart)) {
-                    throw new Exception("Giờ kết thúc phải sau giờ bắt đầu!");
+                    throw new Exception("Giờ kết thúc phải sau giờ bắt đầu");
                 }
                 changed = !Objects.equals(dest.getStartTime(), newStart);
                 dest.setStartTime(newStart);
@@ -266,7 +266,7 @@ public class TripDestinationService {
             case "endTime": {
                 LocalTime newEnd = parseTime(value);
                 if (newEnd != null && dest.getStartTime() != null && !newEnd.isAfter(dest.getStartTime())) {
-                    throw new Exception("Giờ kết thúc phải sau giờ bắt đầu!");
+                    throw new Exception("Giờ kết thúc phải sau giờ bắt đầu");
                 }
                 changed = !Objects.equals(dest.getEndTime(), newEnd);
                 dest.setEndTime(newEnd);
@@ -277,13 +277,13 @@ public class TripDestinationService {
             case "itemType": {
                 String type = value == null || value.toString().isBlank()
                         ? "ATTRACTION" : value.toString().trim().toUpperCase(Locale.ROOT);
-                if (!type.matches("[A-Z_]{1,30}")) throw new Exception("Loại địa điểm không hợp lệ!");
+                if (!type.matches("[A-Z_]{1,30}")) throw new Exception("Loại địa điểm không hợp lệ");
                 dest.setItemType(type);
                 break;
             }
             // ------------------------------------------------
             default:
-                throw new Exception("Trường cần cập nhật không hợp lệ!");
+                throw new Exception("Trường cần cập nhật không hợp lệ");
         }
 
         tripDestinationRepository.save(dest);
@@ -305,7 +305,7 @@ public class TripDestinationService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteDestination(Long destinationId, String userEmail) throws Exception {
         TripDestination dest = tripDestinationRepository.findById(destinationId)
-                .orElseThrow(() -> new Exception("Không tìm thấy địa điểm trong lịch trình!"));
+                .orElseThrow(() -> new Exception("Không tìm thấy địa điểm trong lịch trình"));
 
         TripDay tripDay = dest.getTripDay();
         Trip trip = tripDay.getTrip();
@@ -339,10 +339,10 @@ public class TripDestinationService {
         try {
             amount = new BigDecimal(value.toString().trim());
         } catch (NumberFormatException e) {
-            throw new Exception("Số tiền không hợp lệ!");
+            throw new Exception("Số tiền không hợp lệ");
         }
-        if (amount.signum() < 0) throw new Exception("Số tiền không được âm!");
-        if (amount.compareTo(MAX_MONEY) > 0) throw new Exception("Số tiền quá lớn!");
+        if (amount.signum() < 0) throw new Exception("Số tiền không được âm");
+        if (amount.compareTo(MAX_MONEY) > 0) throw new Exception("Số tiền quá lớn");
         return amount;
     }
 
@@ -352,7 +352,7 @@ public class TripDestinationService {
         try {
             return LocalTime.parse(value.toString().trim());
         } catch (DateTimeParseException e) {
-            throw new Exception("Định dạng giờ không hợp lệ (Cần HH:mm)!");
+            throw new Exception("Định dạng giờ không hợp lệ (Cần HH:mm)");
         }
     }
 
@@ -365,24 +365,24 @@ public class TripDestinationService {
     @Transactional(rollbackFor = Exception.class)
     public void reorderItinerary(ItineraryOrderRequest request, String userEmail) throws Exception {
         if (request == null || request.days() == null || request.days().isEmpty()) {
-            throw new Exception("Thiếu thứ tự lịch trình cần lưu!");
+            throw new Exception("Thiếu thứ tự lịch trình cần lưu");
         }
         if (request.days().size() > TripService.MAX_TRIP_DAYS) {
-            throw new Exception("Quá nhiều ngày trong một lần sắp xếp!");
+            throw new Exception("Quá nhiều ngày trong một lần sắp xếp");
         }
 
         // 1. Nạp các ngày và kiểm tra cùng chuyến đi + quyền chỉnh sửa.
         Map<Long, TripDay> days = new HashMap<>();
         Trip trip = null;
         for (ItineraryOrderRequest.DayOrder order : request.days()) {
-            if (order == null || order.dayId() == null) throw new Exception("Thiếu ID ngày!");
+            if (order == null || order.dayId() == null) throw new Exception("Thiếu ID ngày");
             TripDay day = tripDayRepository.findById(order.dayId())
-                    .orElseThrow(() -> new Exception("Không tìm thấy ngày trong lịch trình!"));
+                    .orElseThrow(() -> new Exception("Không tìm thấy ngày trong lịch trình"));
             if (trip == null) {
                 trip = day.getTrip();
                 accessService.requireEdit(trip, userEmail);
             } else if (!Objects.equals(trip.getId(), day.getTrip().getId())) {
-                throw new Exception("Các ngày không thuộc cùng một chuyến đi!");
+                throw new Exception("Các ngày không thuộc cùng một chuyến đi");
             }
             days.put(day.getId(), day);
         }
@@ -397,13 +397,13 @@ public class TripDestinationService {
             int index = 0;
             for (Long destinationId : ids) {
                 if (destinationId == null || !seen.add(destinationId)) {
-                    throw new Exception("Danh sách địa điểm bị trùng hoặc không hợp lệ!");
+                    throw new Exception("Danh sách địa điểm bị trùng hoặc không hợp lệ");
                 }
                 TripDestination dest = tripDestinationRepository.findById(destinationId)
-                        .orElseThrow(() -> new Exception("Không tìm thấy địa điểm trong lịch trình!"));
+                        .orElseThrow(() -> new Exception("Không tìm thấy địa điểm trong lịch trình"));
                 TripDay currentDay = dest.getTripDay();
                 if (!Objects.equals(currentDay.getTrip().getId(), trip.getId())) {
-                    throw new Exception("Địa điểm không thuộc chuyến đi này!");
+                    throw new Exception("Địa điểm không thuộc chuyến đi này");
                 }
                 if (!Objects.equals(currentDay.getId(), targetDay.getId())) {
                     if (currentDay.getDestinations() != null) currentDay.getDestinations().remove(dest);
@@ -454,18 +454,18 @@ public class TripDestinationService {
         if (raw == null || raw.isBlank()) return null;
         String value = raw.trim();
         java.util.regex.Matcher m = TIME_RANGE_INPUT.matcher(value);
-        if (!m.matches()) throw new Exception("Giờ không hợp lệ (dạng 08:00 hoặc 08:00 - 10:00)!");
+        if (!m.matches()) throw new Exception("Giờ không hợp lệ (dạng 08:00 hoặc 08:00 - 10:00)");
         int start = clockMinutes(m.group(1), m.group(2));
         if (m.group(3) != null) {
             int end = clockMinutes(m.group(3), m.group(4));
-            if (end <= start) throw new Exception("Giờ kết thúc phải sau giờ bắt đầu!");
+            if (end <= start) throw new Exception("Giờ kết thúc phải sau giờ bắt đầu");
         }
         return value;
     }
 
     private static int clockMinutes(String h, String m) throws Exception {
         int hour = Integer.parseInt(h), minute = Integer.parseInt(m);
-        if (hour > 23 || minute > 59) throw new Exception("Giờ không hợp lệ!");
+        if (hour > 23 || minute > 59) throw new Exception("Giờ không hợp lệ");
         return hour * 60 + minute;
     }
 }

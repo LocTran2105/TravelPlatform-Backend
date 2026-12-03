@@ -61,7 +61,7 @@ public class TripCoverService {
         validateImage(file);
         String url = cloudinaryService.uploadFile(file, "trip_covers");
         if (url == null || url.isBlank()) {
-            throw new TripAccessException(HttpStatus.BAD_GATEWAY, "Không tải được ảnh lên. Vui lòng thử lại!");
+            throw new TripAccessException(HttpStatus.BAD_GATEWAY, "Không tải được ảnh lên. Vui lòng thử lại");
         }
         trip.setCoverImageUrl(url);
         tripRepository.save(trip);

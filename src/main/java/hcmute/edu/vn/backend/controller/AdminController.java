@@ -5,7 +5,6 @@ import hcmute.edu.vn.backend.service.AdminService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import java.security.Principal;
 
 @RestController
 @RequestMapping("/api/admin")
@@ -24,35 +23,5 @@ public class AdminController {
         }
     }
 
-    // API: Lấy danh sách báo cáo vi phạm
-    @GetMapping("/reports")
-    public ResponseEntity<?> getPendingReports(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        return ResponseEntity.ok(adminService.getPendingReports(page, size));
-    }
-
-    @PutMapping("/reports/{reportId}/resolve")
-    public ResponseEntity<?> resolveReport(
-            @PathVariable Long reportId,
-            @RequestParam String action,
-            Principal principal
-    ) {
-        try {
-
-            return ResponseEntity.ok(
-                    adminService.resolveReport(
-                            reportId,
-                            action,
-                            principal.getName()
-                    )
-            );
-
-        } catch (IllegalArgumentException
-                 | IllegalStateException exception) {
-
-            return ResponseEntity.badRequest()
-                    .body("Lỗi: " + ApiErrors.safeMessage(exception));
-        }
-    }
+    // Báo cáo vi phạm: xử lý qua /api/moderation (ModerationController); bỏ API cũ đọc bảng reports.
 }

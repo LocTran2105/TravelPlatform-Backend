@@ -49,7 +49,7 @@ public interface PostStatsRepository extends Repository<Post, Long> {
               AND c.status = 'PUBLISHED'
               AND (c.parentId IS NULL OR NOT EXISTS (
                     SELECT 1 FROM PostComment p
-                    WHERE p.id = c.parentId AND p.status = 'HIDDEN'))
+                    WHERE p.id = c.parentId AND p.status IN ('HIDDEN', 'DELETED')))
             GROUP BY c.post.id
             """)
     List<Object[]> countCommentsByPostIds(@Param("postIds") Collection<Long> postIds);

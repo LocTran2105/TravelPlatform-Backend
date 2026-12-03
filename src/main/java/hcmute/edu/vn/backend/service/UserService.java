@@ -36,6 +36,9 @@ public class UserService {
     @Autowired
     private hcmute.edu.vn.backend.security.JwtUtils jwtUtils;
 
+    @Autowired
+    private CloudinaryService cloudinaryService;
+
     // 1. Lấy thông tin User
     public UserProfileDTO getUserProfile(String email) throws Exception {
         User user = userRepository.findByEmail(email)
@@ -59,17 +62,17 @@ public class UserService {
                 .orElseThrow(() -> new Exception("Không tìm thấy người dùng"));
 
         String fullName = request.getFullName() == null ? "" : request.getFullName().trim();
-        if (fullName.isEmpty()) throw new Exception("Họ và tên không được để trống!");
-        if (fullName.length() > 150) throw new Exception("Họ và tên quá dài!");
+        if (fullName.isEmpty()) throw new Exception("Họ và tên không được để trống");
+        if (fullName.length() > 150) throw new Exception("Họ và tên quá dài");
 
         // Rỗng -> null (cột phone_number là UNIQUE, không cho nhiều giá trị '')
         String phone = request.getPhoneNumber() == null ? null : request.getPhoneNumber().trim();
         if (phone != null && phone.isEmpty()) phone = null;
         if (phone != null) {
-            if (phone.length() > 20) throw new Exception("Số điện thoại không hợp lệ!");
+            if (phone.length() > 20) throw new Exception("Số điện thoại không hợp lệ");
             Optional<User> holder = userRepository.findByPhoneNumber(phone);
             if (holder.isPresent() && !holder.get().getId().equals(user.getId())) {
-                throw new Exception("Số điện thoại đã được sử dụng!");
+                throw new Exception("Số điện thoại đã được sử dụng");
             }
         }
 
@@ -80,7 +83,7 @@ public class UserService {
             }
             Optional<User> holder = userRepository.findByUsername(newUsername);
             if (holder.isPresent() && !holder.get().getId().equals(user.getId())) {
-                throw new Exception("Username này đã có người sử dụng!");
+                throw new Exception("Username này đã có người sử dụng");
             }
             user.setUsername(newUsername);
         }
@@ -88,6 +91,26 @@ public class UserService {
         user.setFullName(fullName);
         user.setPhoneNumber(phone);
         userRepository.save(user);
+    }
+
+    private static final long MAX_AVATAR_BYTES = 5L * 1024 * 1024;
+
+    /** Đổi ảnh đại diện (file = null để gỡ ảnh). Trả về URL ảnh mới (hoặc null). */
+    @Transactional
+    public String updateAvatar(String email, org.springframework.web.multipart.MultipartFile file) throws Exception {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new Exception("Không tìm thấy người dùng"));
+        String url = null;
+        if (file != null) {
+            MediaFileValidator.requireImage(file);
+            if (file.getSize() > MAX_AVATAR_BYTES) {
+                throw new Exception("Ảnh đại diện tối đa 5MB.");
+            }
+            url = cloudinaryService.uploadFile(file, "avatars");
+        }
+        user.setAvatar(url);
+        userRepository.save(user);
+        return url;
     }
 
     // 3. Đổi mật khẩu (2 bước: kiểm tra mật khẩu cũ + gửi mã về email -> nhập đúng mã mới đổi)
@@ -98,11 +121,11 @@ public class UserService {
                 .orElseThrow(() -> new Exception("Không tìm thấy người dùng"));
 
         if (oldPassword == null || !passwordEncoder.matches(oldPassword, user.getPasswordHash())) {
-            throw new Exception("Mật khẩu hiện tại không chính xác!");
+            throw new Exception("Mật khẩu hiện tại không chính xác");
         }
         PasswordPolicy.requireValid(newPassword);
         if (passwordEncoder.matches(newPassword, user.getPasswordHash())) {
-            throw new Exception("Mật khẩu mới phải khác mật khẩu hiện tại!");
+            throw new Exception("Mật khẩu mới phải khác mật khẩu hiện tại");
         }
 
         return verificationCodeService.sendCode(user, EmailVerificationCode.CHANGE_PASSWORD,

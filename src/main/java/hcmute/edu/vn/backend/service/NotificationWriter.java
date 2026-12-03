@@ -391,12 +391,12 @@ public class NotificationWriter {
             if (postId == null) {
                 return null;
             }
-            return postRepository.findById(postId)
-                    .filter(post -> post.getUser() != null)
-                    .map(post -> profileLink(post.getUser().getUsername(), postId))
-                    .orElse(null);
+            return "/posts/" + postId;
         }
-        return profileLink(author.getUsername(), "POST".equals(targetType) ? postId : null);
+        if ("POST".equals(targetType) && postId != null) {
+            return "/posts/" + postId;
+        }
+        return profileLink(author.getUsername(), null);
     }
 
     static String profileLink(String username, Long postId) {
@@ -407,7 +407,7 @@ public class NotificationWriter {
     }
 
     private String postLink(Post post) {
-        return profileLink(post.getUser().getUsername(), post.getId());
+        return "/posts/" + post.getId();
     }
 
     static String truncate(String text) {
