@@ -148,8 +148,8 @@ public class MailService {
     }
 
     /**
-     * Gửi mã xác nhận NGAY (đồng bộ) và ném lỗi nếu gửi thất bại, để người dùng biết mà gửi lại
-     * thay vì chờ một email không bao giờ tới.
+     * Gửi mã xác nhận trên luồng đang gọi và ném lỗi nếu thất bại. VerificationCodeService gọi hàm này
+     * từ luồng riêng và ghi lại kết quả để báo cho người dùng.
      */
     public void sendVerificationCode(VerificationCodeMail mail) throws MessagingException, UnsupportedEncodingException {
         MimeMessage message = mailSender.createMimeMessage();

@@ -19,6 +19,7 @@ import hcmute.edu.vn.backend.security.AuthRateLimiter.Rule;
 import hcmute.edu.vn.backend.security.JwtUtils;
 import hcmute.edu.vn.backend.service.AuthService;
 import hcmute.edu.vn.backend.service.EmailNotVerifiedException;
+import hcmute.edu.vn.backend.service.VerificationCodeService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import jakarta.servlet.http.HttpServletRequest;
@@ -48,6 +49,9 @@ public class AuthController {
     private JwtUtils jwtUtils;
     @Autowired
     private AuthService authService; // Chỉ tiêm Service vào Controller
+
+    @Autowired
+    private VerificationCodeService verificationCodeService;
 
     @Autowired
     private AuthRateLimiter rateLimiter;
@@ -91,6 +95,12 @@ public class AuthController {
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiErrors.safeMessage(e));
         }
+    }
+
+    /** Email chứa mã (đăng ký / đổi mật khẩu) đã gửi đi chưa; id ngẫu nhiên lấy từ deliveryId lúc yêu cầu mã. */
+    @GetMapping("/code-delivery/{id}")
+    public ResponseEntity<?> codeDelivery(@PathVariable String id) {
+        return ResponseEntity.ok(verificationCodeService.deliveryStatus(id));
     }
 
     @PostMapping("/login")
