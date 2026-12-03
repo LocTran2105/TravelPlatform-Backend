@@ -2,6 +2,7 @@ package hcmute.edu.vn.backend.controller;
 
 import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.dto.BudgetRequest;
+import hcmute.edu.vn.backend.dto.MyTripResponse;
 import hcmute.edu.vn.backend.dto.TripRequest;
 import hcmute.edu.vn.backend.dto.TripSummaryResponse;
 import hcmute.edu.vn.backend.dto.TripVisibilityRequest;
@@ -41,8 +42,8 @@ public class TripController {
     @GetMapping("/my-trips")
     public ResponseEntity<?> getMyTrips(Principal principal) {
         try {
-            List<Trip> trips = tripService.getMyTrips(principal.getName());
-            coverImageService.applySuggestions(trips);
+            List<MyTripResponse> trips = tripService.getMyTrips(principal.getName());
+            coverImageService.applySuggestionsToSummaries(trips);
             return ResponseEntity.ok(trips);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));

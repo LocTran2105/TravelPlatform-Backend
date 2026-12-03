@@ -23,6 +23,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -68,28 +70,18 @@ public class AdminPartnerBusinessService {
     private final PlaceLinkRepository placeLinkRepository;
 
     /**
-     * Admin xem danh sách yêu cầu duyệt Business.
+     * Admin xem danh sách yêu cầu duyệt Business, theo trang.
+     * Chờ duyệt: gửi trước xếp trước. Trạng thái khác / tất cả (ALL): mới nhất xếp trước.
      */
     @Transactional(readOnly = true)
-    public List<PartnerSubmissionAdminResponse> getSubmissions(
-            String status
-    ) {
-        // Khi Admin chọn "Tất cả", không gắn bộ lọc trạng thái.
-        if (status == null || status.isBlank()) {
-            return submissionRepository
-                    .findAll(Sort.by(Sort.Direction.ASC, "submittedAt"))
-                    .stream()
-                    .map(PartnerSubmissionAdminResponse::from)
-                    .toList();
-        }
-
-        String normalizedStatus = normalizeSubmissionStatus(status);
-
+    public Page<PartnerSubmissionAdminResponse> getSubmissions(String status, int page, int size) {
+        boolean all = status == null || status.isBlank() || "ALL".equalsIgnoreCase(status.trim());
+        String filter = all ? null : normalizeSubmissionStatus(status);
+        Sort.Direction direction = "PENDING".equals(filter) ? Sort.Direction.ASC : Sort.Direction.DESC;
         return submissionRepository
-                .findByStatusOrderBySubmittedAtAsc(normalizedStatus)
-                .stream()
-                .map(PartnerSubmissionAdminResponse::from)
-                .toList();
+                .findForAdmin(filter, PageRequest.of(Math.max(0, page), Math.max(1, Math.min(size, 100)),
+                        Sort.by(direction, "submittedAt", "id")))
+                .map(PartnerSubmissionAdminResponse::from);
     }
 
     /**

@@ -18,13 +18,17 @@ public class CommentController {
 
     private final CommentService commentService;
 
-    // 1. Lấy danh sách bình luận (2 cấp). Khách chưa đăng nhập vẫn xem được
+    // 1. Lấy một trang bình luận (2 cấp, mới nhất trước tiên; before = lấy phần cũ hơn). Khách chưa đăng nhập vẫn xem được
     //    bình luận của bài PUBLIC; bài không xem được trả 404.
     @GetMapping("/{postId}/comments")
-    public ResponseEntity<?> getComments(@PathVariable Long postId, Principal principal) {
+    public ResponseEntity<?> getComments(
+            @PathVariable Long postId,
+            @RequestParam(value = "before", required = false) Long before,
+            @RequestParam(value = "limit", required = false) Integer limit,
+            Principal principal) {
         try {
             String email = principal != null ? principal.getName() : null;
-            return ResponseEntity.ok(commentService.getCommentsByPost(postId, email));
+            return ResponseEntity.ok(commentService.getCommentsPage(postId, email, before, limit));
         } catch (Exception e) {
             return error(e, "Lỗi tải bình luận: ");
         }

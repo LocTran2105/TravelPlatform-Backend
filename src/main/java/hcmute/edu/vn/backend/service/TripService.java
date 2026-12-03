@@ -5,6 +5,7 @@ import java.util.Objects;
 import java.util.Map;
 import java.util.LinkedHashMap;
 import java.util.Comparator;
+import hcmute.edu.vn.backend.dto.MyTripResponse;
 import hcmute.edu.vn.backend.dto.TripNotesRequest;
 import hcmute.edu.vn.backend.dto.TripInfoRequest;
 import hcmute.edu.vn.backend.dto.TripRequest;
@@ -144,11 +145,21 @@ public class TripService {
     }
 
     // 2. Logic lấy danh sách chuyến đi của "Tôi"
-    public List<Trip> getMyTrips(String userEmail) throws Exception {
+    public List<MyTripResponse> getMyTrips(String userEmail) throws Exception {
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new Exception("Không tìm thấy người dùng hiện tại"));
 
-        return tripRepository.findAllTripsOfUser(user.getId());
+        List<MyTripResponse> trips = tripRepository.findMyTrips(user.getId());
+        Map<Long, Integer> places = placeCounts(trips.stream().map(MyTripResponse::getId).toList());
+        Map<Long, String> roles = new HashMap<>();
+        for (Object[] row : tripMemberRepository.findRolesOfUser(user.getId())) {
+            roles.put((Long) row[0], (String) row[1]);
+        }
+        for (MyTripResponse trip : trips) {
+            trip.setPlaceCount(places.getOrDefault(trip.getId(), 0));
+            trip.setMyRole(user.getId().equals(trip.getUser().id()) ? "OWNER" : roles.getOrDefault(trip.getId(), "MEMBER"));
+        }
+        return trips;
     }
 
     // 3. Lấy chi tiết toàn bộ chuyến đi (Cho phép Chủ sở hữu, Bạn đồng hành hoặc chuyến đi Public/Friends xem)
@@ -178,10 +189,13 @@ public class TripService {
         // Tính quan hệ một lần cho cả danh sách thay vì mỗi chuyến đi
         ViewerRelation relation = relationOf(viewer, target);
 
-        return tripRepository.findByUser_IdOrderByIdDesc(target.getId()).stream()
+        List<TripSummaryResponse> trips = tripRepository.findByUser_IdOrderByIdDesc(target.getId()).stream()
                 .filter(trip -> canView(trip, viewer, relation))
                 .map(this::toSummary)
                 .toList();
+        Map<Long, Integer> places = placeCounts(trips.stream().map(TripSummaryResponse::getId).toList());
+        trips.forEach(trip -> trip.setPlaceCount(places.getOrDefault(trip.getId(), 0)));
+        return trips;
     }
 
     // 3c. Đổi quyền hiển thị (chỉ chủ chuyến đi)
@@ -441,17 +455,16 @@ public class TripService {
         dto.setVisibility(trip.getVisibility());
         dto.setMemberCount(trip.getMemberCount());
         dto.setCoverImageUrl(trip.getCoverImageUrl());
-        dto.setPlaceCount(countPlaces(trip));
         return dto;
     }
 
-    /** Tổng số địa điểm của chuyến đi (cùng cách đếm với trang chủ: cộng điểm đến của mọi ngày). */
-    private static int countPlaces(Trip trip) {
-        if (trip.getTripDays() == null) return 0;
-        int total = 0;
-        for (TripDay day : trip.getTripDays()) {
-            if (day != null && day.getDestinations() != null) total += day.getDestinations().size();
+    /** Số địa điểm của từng chuyến đi, đếm bằng một câu SQL (không tải lịch trình). */
+    private Map<Long, Integer> placeCounts(List<Long> tripIds) {
+        Map<Long, Integer> counts = new HashMap<>();
+        if (tripIds.isEmpty()) return counts;
+        for (Object[] row : tripDestinationRepository.countByTripIds(tripIds)) {
+            counts.put((Long) row[0], ((Number) row[1]).intValue());
         }
-        return total;
+        return counts;
     }
 }

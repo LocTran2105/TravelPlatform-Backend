@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.service;
 
+import hcmute.edu.vn.backend.dto.CommentPageResponse;
 import hcmute.edu.vn.backend.dto.CommentRequest;
 import hcmute.edu.vn.backend.dto.CommentResponse;
 import hcmute.edu.vn.backend.entity.Post;
@@ -14,11 +15,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Set;
 
 /**
  * Bình luận 2 cấp (như Facebook / Instagram): bình luận gốc + các trả lời.
@@ -29,6 +33,10 @@ import java.util.NoSuchElementException;
 public class CommentService {
 
     static final int MAX_CONTENT_LENGTH = 1000;
+
+    /** Số bình luận gốc mỗi trang. */
+    static final int DEFAULT_PAGE_SIZE = 10;
+    static final int MAX_PAGE_SIZE = 100;
 
     private final PostCommentRepository postCommentRepository;
     private final UserRepository userRepository;
@@ -121,48 +129,70 @@ public class CommentService {
     // ĐỌC
     // =====================================================================
 
+    /**
+     * Một trang bình luận gốc kèm mọi trả lời của chúng, cũ trước mới sau. Trang đầu là các bình luận MỚI NHẤT;
+     * before = nextBefore của trang trước để lấy phần cũ hơn.
+     */
     @Transactional(readOnly = true)
-    public List<CommentResponse> getCommentsByPost(Long postId, String currentUserEmail) {
+    public CommentPageResponse getCommentsPage(Long postId, String currentUserEmail, Long before, Integer limit) {
         User viewer = findUserOrNull(currentUserEmail);
         Post post = postAccessService.requireViewablePost(postId, viewer);
         Long postOwnerId = post.getUser().getId();
+        int pageSize = Math.max(1, Math.min(limit == null ? DEFAULT_PAGE_SIZE : limit, MAX_PAGE_SIZE));
 
-        List<PostComment> all = postCommentRepository.findAllByPostIdWithUser(postId);
+        Map<Long, Long> parents = new LinkedHashMap<>(); // id -> parentId (null = gốc), cũ trước
+        Set<Long> visible = new HashSet<>();
+        for (Object[] row : postCommentRepository.findTreeByPostId(postId)) {
+            parents.put((Long) row[0], (Long) row[1]);
+            if (isVisible((String) row[2])) visible.add((Long) row[0]);
+        }
 
+        // Gốc bị ẩn / xóa thì cả nhánh trả lời cũng không hiện. Dữ liệu cũ lồng 3 cấp được gom về gốc.
+        Map<Long, List<Long>> repliesByRoot = new LinkedHashMap<>();
+        for (Long id : parents.keySet()) {
+            if (resolveRootId(id, parents) == id && visible.contains(id)) repliesByRoot.put(id, new ArrayList<>());
+        }
+        long total = repliesByRoot.size();
+        for (Long id : parents.keySet()) {
+            long rootId = resolveRootId(id, parents);
+            if (rootId == id || !visible.contains(id)) continue;
+            List<Long> replies = repliesByRoot.get(rootId);
+            if (replies != null) {
+                replies.add(id);
+                total++;
+            }
+        }
+
+        List<Long> roots = repliesByRoot.keySet().stream().filter(id -> before == null || id < before).toList();
+        int from = Math.max(0, roots.size() - pageSize);
+        List<Long> page = roots.subList(from, roots.size());
+        if (page.isEmpty()) return new CommentPageResponse(List.of(), false, null, total);
+
+        Set<Long> ids = new HashSet<>(page);
+        page.forEach(rootId -> ids.addAll(repliesByRoot.get(rootId)));
         Map<Long, PostComment> byId = new HashMap<>();
-        for (PostComment c : all) {
-            byId.put(c.getId(), c);
+        for (PostComment comment : postCommentRepository.findAllWithUserByIdIn(ids)) {
+            byId.put(comment.getId(), comment);
         }
 
-        // Lượt 1: bình luận gốc (giữ thứ tự cũ -> mới). Gốc bị ẩn thì cả nhánh trả lời cũng không hiện
-        // (byId vẫn chứa bình luận bị ẩn để tìm đúng gốc).
-        Map<Long, CommentResponse> roots = new LinkedHashMap<>();
-        for (PostComment c : all) {
-            if (resolveRootId(c, byId) == c.getId() && isVisible(c)) {
-                roots.put(c.getId(), toResponse(c, viewer, postOwnerId, null));
+        List<CommentResponse> items = new ArrayList<>();
+        for (Long rootId : page) {
+            CommentResponse root = toResponse(byId.get(rootId), viewer, postOwnerId, null);
+            for (Long replyId : repliesByRoot.get(rootId)) {
+                root.getReplies().add(toResponse(byId.get(replyId), viewer, postOwnerId, rootId));
             }
+            items.add(root);
         }
-
-        // Lượt 2: trả lời -> gom vào bình luận gốc (kể cả dữ liệu cũ lỡ
-        // trả lời lồng 3 cấp: trước đây bị mất khỏi giao diện, giờ gom về gốc).
-        for (PostComment c : all) {
-            long rootId = resolveRootId(c, byId);
-            if (rootId == c.getId() || !isVisible(c)) continue;
-            CommentResponse root = roots.get(rootId);
-            if (root != null) {
-                root.getReplies().add(toResponse(c, viewer, postOwnerId, rootId));
-            }
-        }
-
-        return List.copyOf(roots.values());
+        boolean hasMore = from > 0;
+        return new CommentPageResponse(items, hasMore, hasMore ? page.get(0) : null, total);
     }
 
     // =====================================================================
     // HELPER
     // =====================================================================
 
-    private boolean isVisible(PostComment comment) {
-        return !"HIDDEN".equals(comment.getStatus()) && !STATUS_DELETED.equals(comment.getStatus());
+    private static boolean isVisible(String status) {
+        return !"HIDDEN".equals(status) && !STATUS_DELETED.equals(status);
     }
 
     /** Bình luận đã bị tác giả / chủ bài xóa (xóa mềm). */
@@ -228,17 +258,15 @@ public class CommentService {
         return root.getId();
     }
 
-    /** Đi ngược lên cha để tìm bình luận gốc (có chặn vòng lặp). */
-    private long resolveRootId(PostComment comment, Map<Long, PostComment> byId) {
-        PostComment current = comment;
+    /** Đi ngược lên cha để tìm bình luận gốc (có chặn vòng lặp). parents: id -> parentId của cả bài. */
+    static long resolveRootId(long id, Map<Long, Long> parents) {
+        long current = id;
         for (int depth = 0; depth < 50; depth++) {
-            Long parentId = current.getParentId();
-            if (parentId == null) return current.getId();
-            PostComment parent = byId.get(parentId);
-            if (parent == null) return current.getId(); // cha không còn -> coi như gốc
-            current = parent;
+            Long parentId = parents.get(current);
+            if (parentId == null || !parents.containsKey(parentId)) return current; // cha không còn -> coi như gốc
+            current = parentId;
         }
-        return current.getId();
+        return current;
     }
 
     private CommentResponse toResponse(PostComment comment, User viewer, Long postOwnerId, Long displayParentId) {

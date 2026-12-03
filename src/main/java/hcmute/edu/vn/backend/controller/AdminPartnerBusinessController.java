@@ -27,9 +27,11 @@ public class AdminPartnerBusinessController {
     private final AdminPartnerBusinessService businessService;
 
     @GetMapping("/partner-submissions")
-    public ResponseEntity<?> getSubmissions(@RequestParam(defaultValue = "PENDING") String status) {
+    public ResponseEntity<?> getSubmissions(@RequestParam(defaultValue = "PENDING") String status,
+                                            @RequestParam(defaultValue = "0") int page,
+                                            @RequestParam(defaultValue = "20") int size) {
         try {
-            return ResponseEntity.ok(businessService.getSubmissions(status));
+            return ResponseEntity.ok(businessService.getSubmissions(status, page, size));
         } catch (IllegalArgumentException ex) {
             return ResponseEntity.badRequest().body(ApiErrors.safeMessage(ex));
         }

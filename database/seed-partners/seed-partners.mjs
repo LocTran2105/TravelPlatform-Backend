@@ -414,7 +414,7 @@ async function getOsmCandidates(submissionId, key) {
 }
 
 async function ensurePlaceApproval(r, adminToken, state) {
-  const pending = asList(await api('pending submissions', 'GET', '/api/admin/partner-submissions?status=PENDING', { token: adminToken }));
+  const pending = asList(await api('pending submissions', 'GET', '/api/admin/partner-submissions?status=PENDING&size=100', { token: adminToken }));
   const sub = pending.find((s) => s.businessId === state.businessId);
   if (!sub) {
     log(r.key, 'không có submission PENDING (đã duyệt trước đó?)');
@@ -554,7 +554,7 @@ async function addImagesFor(r, adminToken, state) {
   }
   if (STOP_BEFORE_PLACE) return `${newFiles.length} ảnh mới, chờ admin duyệt tay`;
 
-  const pending = asList(await api('pending submissions', 'GET', '/api/admin/partner-submissions?status=PENDING', { token: adminToken }))
+  const pending = asList(await api('pending submissions', 'GET', '/api/admin/partner-submissions?status=PENDING&size=100', { token: adminToken }))
     .find((s) => s.businessId === state.businessId);
   if (!pending) return `${newFiles.length} ảnh mới (không thấy submission PENDING)`;
   const body = approvalBodyFromState(state, biz);

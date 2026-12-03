@@ -52,7 +52,7 @@ public class CoverImageService {
 
     /** Điền suggestedCoverUrl cho danh sách tóm tắt (trang cá nhân). Truy vấn thư viện tối đa 1 lần. */
     @Transactional(readOnly = true)
-    public void applySuggestionsToSummaries(Collection<TripSummaryResponse> summaries) {
+    public void applySuggestionsToSummaries(Collection<? extends TripSummaryResponse> summaries) {
         if (summaries == null || summaries.isEmpty()) return;
         List<CoverImage> library = null;
         for (TripSummaryResponse s : summaries) {

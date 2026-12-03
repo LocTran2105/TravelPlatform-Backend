@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.repository;
 
+import hcmute.edu.vn.backend.dto.MyTripResponse;
 import hcmute.edu.vn.backend.entity.Trip;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -18,13 +19,19 @@ public interface TripRepository extends JpaRepository<Trip, Long> {
     // Dành cho Mạng xã hội: Lấy các chuyến đi được bật Public VÀ đã được Admin duyệt (APPROVED)
     List<Trip> findByIsPublicTrueAndPublicStatus(String publicStatus);
 
+    /** Thẻ các chuyến mình làm chủ hoặc đã tham gia, mới nhất trước. Một câu SQL, không tải lịch trình. */
     @Query("""
-        SELECT DISTINCT t FROM Trip t
-        LEFT JOIN t.members m
-        WHERE t.user.id = :userId
-           OR (m.user.id = :userId AND m.status = 'ACCEPTED')
+        SELECT new hcmute.edu.vn.backend.dto.MyTripResponse(
+            t.id, t.title, t.destination, t.startDate, t.endDate, t.visibility, t.memberCount, t.coverImageUrl,
+            u.id, u.fullName, u.username, u.avatar)
+        FROM Trip t
+        JOIN t.user u
+        WHERE u.id = :userId
+           OR EXISTS (SELECT 1 FROM TripMember m
+                      WHERE m.trip.id = t.id AND m.user.id = :userId AND m.status = 'ACCEPTED')
+        ORDER BY t.id DESC
         """)
-    List<Trip> findAllTripsOfUser(@Param("userId") Long userId);
+    List<MyTripResponse> findMyTrips(@Param("userId") Long userId);
 
     List<Trip> findByUser_IdOrderByIdDesc(Long userId);
 

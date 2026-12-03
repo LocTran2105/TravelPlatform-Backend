@@ -2,6 +2,8 @@ package hcmute.edu.vn.backend.repository;
 
 import hcmute.edu.vn.backend.entity.TripMember;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -22,6 +24,10 @@ public interface TripMemberRepository extends JpaRepository<TripMember, Long> {
     long countByTripIdAndStatusAndRoleNot(Long tripId, String status, String role);
 
     long countByTripIdAndStatus(Long tripId, String status);
+
+    /** [tripId, role] của một người trong mọi chuyến đã tham gia. */
+    @Query("SELECT m.trip.id, m.role FROM TripMember m WHERE m.user.id = :userId AND m.status = 'ACCEPTED'")
+    List<Object[]> findRolesOfUser(@Param("userId") Long userId);
 
     // Hai hàm cũ giữ nguyên tên để ExpenseService, TripService... không phải sửa,
     // nhưng nay chỉ tính thành viên đã chấp nhận (ACCEPTED).

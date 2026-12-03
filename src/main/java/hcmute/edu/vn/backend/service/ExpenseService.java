@@ -103,6 +103,15 @@ public class ExpenseService {
         return toResponse(saved);
     }
 
+    /** Ngày chi muộn nhất là hôm nay hoặc ngày kết thúc chuyến đi (đặt cọc trước chuyến thì vẫn ghi được, tối đa 2 năm). */
+    static void checkExpenseDate(LocalDate date, LocalDate tripEnd, LocalDate today) {
+        if (date == null) return;
+        LocalDate latest = today.plusDays(1); // máy chủ và người dùng có thể lệch múi giờ
+        if (tripEnd != null && tripEnd.isAfter(latest)) latest = tripEnd;
+        if (date.isAfter(latest)) throw new IllegalArgumentException("Ngày chi không được sau ngày kết thúc chuyến đi");
+        if (date.isBefore(today.minusYears(2))) throw new IllegalArgumentException("Ngày chi quá xa trong quá khứ");
+    }
+
     /** Kiểm tra dữ liệu và ghi vào khoản chi (dùng chung cho thêm mới và sửa). Trả về số tiền đã chuẩn hóa. */
     private BigDecimal applyRequest(Expense expense, ExpenseRequest request, Trip trip, User currentUser) throws Exception {
         Long tripId = trip.getId();
@@ -155,6 +164,8 @@ public class ExpenseService {
                 debtors.add(u);
             }
         }
+
+        checkExpenseDate(request.getExpenseDate(), trip.getEndDate(), LocalDate.now());
 
         expense.setTripDestination(destination);
         expense.setPayer(payer);

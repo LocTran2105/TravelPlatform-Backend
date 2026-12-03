@@ -1,6 +1,7 @@
 package hcmute.edu.vn.backend.repository;
 
 import hcmute.edu.vn.backend.entity.PlaceReview;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -12,14 +13,23 @@ import java.util.Optional;
 
 public interface PlaceReviewRepository extends JpaRepository<PlaceReview, Long> {
     // Chỉ trả đánh giá đang hiển thị: đánh giá bị kiểm duyệt viên ẩn (HIDDEN) không lọt ra danh sách.
-    // Giữ nguyên tên hàm để mọi nơi đang gọi hàm này tự được lọc.
-    @Query("""
+    @Query(value = """
             SELECT r
             FROM PlaceReview r
+            JOIN FETCH r.user
             WHERE r.locationName = :locationName AND r.status = 'PUBLISHED'
             ORDER BY r.createdAt DESC, r.id DESC
             """)
-    List<PlaceReview> findByLocationNameOrderByCreatedAtDesc(@Param("locationName") String locationName);
+    List<PlaceReview> findPublishedPage(@Param("locationName") String locationName, Pageable pageable);
+
+    /** [số sao, số đánh giá] của một địa điểm (chỉ đánh giá đang hiển thị). */
+    @Query("""
+            SELECT r.rating, COUNT(r)
+            FROM PlaceReview r
+            WHERE r.locationName = :locationName AND r.status = 'PUBLISHED' AND r.rating IS NOT NULL
+            GROUP BY r.rating
+            """)
+    List<Object[]> countByRating(@Param("locationName") String locationName);
 
     // 1 User chỉ được đánh giá 1 lần tại 1 địa điểm. KHÔNG lọc status: cần thấy cả đánh giá đã bị ẩn để chặn đăng lại.
     Optional<PlaceReview> findByLocationNameAndUserId(String locationName, Long userId);

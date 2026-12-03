@@ -2,6 +2,9 @@ package hcmute.edu.vn.backend.repository;
 
 import hcmute.edu.vn.backend.entity.PartnerSubmission;
 import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -16,7 +19,10 @@ public interface PartnerSubmissionRepository extends JpaRepository<PartnerSubmis
 
     List<PartnerSubmission> findByBusiness_IdOrderBySubmittedAtDesc(Long businessId);
 
-    List<PartnerSubmission> findByStatusOrderBySubmittedAtAsc(String status);
+    /** Danh sách cho Admin, nạp sẵn doanh nghiệp + người gửi + người duyệt. status = null: mọi trạng thái. */
+    @EntityGraph(attributePaths = {"business", "submittedBy", "reviewedBy"})
+    @Query("SELECT s FROM PartnerSubmission s WHERE (:status IS NULL OR s.status = :status)")
+    Page<PartnerSubmission> findForAdmin(@Param("status") String status, Pageable pageable);
 
     boolean existsByBusiness_IdAndStatus(Long businessId, String status);
 

@@ -32,9 +32,12 @@ public class PlaceReviewController {
     }
 
     @GetMapping
-    public ResponseEntity<?> getReviews(@RequestParam String locationName, Principal principal) {
+    public ResponseEntity<?> getReviews(@RequestParam String locationName,
+                                        @RequestParam(defaultValue = "0") int page,
+                                        @RequestParam(defaultValue = "10") int size,
+                                        Principal principal) {
         String email = principal != null ? principal.getName() : null;
-        return ResponseEntity.ok(placeReviewService.getReviews(locationName, email));
+        return ResponseEntity.ok(placeReviewService.getReviews(locationName, email, page, size));
     }
 
     @PostMapping("/{reviewId}/like")

@@ -2,6 +2,7 @@ package hcmute.edu.vn.backend.service;
 
 import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
+import hcmute.edu.vn.backend.dto.PlaceReviewPageResponse;
 import hcmute.edu.vn.backend.dto.PlaceReviewResponse;
 import hcmute.edu.vn.backend.dto.ReviewMediaDto;
 import hcmute.edu.vn.backend.entity.PlaceReview;
@@ -13,15 +14,19 @@ import hcmute.edu.vn.backend.repository.PlaceReviewRepository;
 import hcmute.edu.vn.backend.repository.UserLikeRepository;
 import hcmute.edu.vn.backend.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
 
 @Service
 public class PlaceReviewService {
@@ -29,6 +34,7 @@ public class PlaceReviewService {
     // Giới hạn đính kèm cho mỗi đánh giá (đổi ở đây nếu cần; frontend cũng có hằng số tương ứng)
     private static final int MAX_FILES = 5;
     private static final int MAX_CONTENT = 2000;
+    private static final int MAX_PAGE_SIZE = 30;
 
     @Autowired private PlaceReviewRepository placeReviewRepository;
     @Autowired private PlaceReviewMediaRepository placeReviewMediaRepository;
@@ -98,12 +104,30 @@ public class PlaceReviewService {
         return saved;
     }
 
-    public List<PlaceReviewResponse> getReviews(String locationName, String email) {
+    /** Một trang đánh giá (mới nhất trước) kèm thống kê sao của toàn bộ đánh giá đang hiển thị. */
+    @Transactional(readOnly = true)
+    public PlaceReviewPageResponse getReviews(String locationName, String email, int page, int size) {
         User currentUser = email != null ? userRepository.findByEmail(email).orElse(null) : null;
-        List<PlaceReview> reviews = placeReviewRepository.findByLocationNameOrderByCreatedAtDesc(locationName);
+        int pageNumber = Math.max(0, page);
+        int pageSize = Math.max(1, Math.min(size, MAX_PAGE_SIZE));
+        List<PlaceReview> reviews = placeReviewRepository.findPublishedPage(locationName, PageRequest.of(pageNumber, pageSize));
 
-        // Gom media của tất cả đánh giá bằng 1 query
+        Map<Integer, Long> distribution = new TreeMap<>();
+        for (int star = 1; star <= 5; star++) distribution.put(star, 0L);
+        long total = 0;
+        long sum = 0;
+        for (Object[] row : placeReviewRepository.countByRating(locationName)) {
+            int star = ((Number) row[0]).intValue();
+            long count = ((Number) row[1]).longValue();
+            distribution.merge(star, count, Long::sum);
+            total += count;
+            sum += star * count;
+        }
+
+        // Media, lượt thích của cả trang: mỗi thứ một câu SQL
         Map<Long, List<ReviewMediaDto>> mediaByReview = new HashMap<>();
+        Map<Long, Long> likes = new HashMap<>();
+        Set<Long> liked = new HashSet<>();
         if (!reviews.isEmpty()) {
             List<Long> ids = reviews.stream().map(PlaceReview::getId).toList();
             for (PlaceReviewMedia m : placeReviewMediaRepository.findByReviewIdInOrderByIdAsc(ids)) {
@@ -111,9 +135,15 @@ public class PlaceReviewService {
                         .computeIfAbsent(m.getReview().getId(), k -> new ArrayList<>())
                         .add(new ReviewMediaDto(m.getUrl(), m.getType()));
             }
+            for (Object[] row : likeRepository.countByTargets("REVIEW", ids)) {
+                likes.put((Long) row[0], (Long) row[1]);
+            }
+            if (currentUser != null) {
+                liked.addAll(likeRepository.findLikedTargetIds(currentUser.getId(), "REVIEW", ids));
+            }
         }
 
-        return reviews.stream().map(r -> {
+        List<PlaceReviewResponse> items = reviews.stream().map(r -> {
             PlaceReviewResponse dto = new PlaceReviewResponse();
             dto.setId(r.getId());
             dto.setAuthorName(r.getUser().getFullName());
@@ -122,14 +152,14 @@ public class PlaceReviewService {
             dto.setRating(r.getRating());
             dto.setCreatedAt(r.getCreatedAt());
             dto.setMedia(mediaByReview.getOrDefault(r.getId(), List.of()));
-
-            dto.setLikesCount(likeRepository.countByTargetTypeAndTargetId("REVIEW", r.getId()));
-
-            if (currentUser != null) {
-                dto.setLikedByMe(likeRepository.findByUserIdAndTargetTypeAndTargetId(currentUser.getId(), "REVIEW", r.getId()).isPresent());
-            }
+            dto.setLikesCount(likes.getOrDefault(r.getId(), 0L));
+            dto.setLikedByMe(liked.contains(r.getId()));
             return dto;
         }).toList();
+
+        double average = total == 0 ? 0 : Math.round(sum * 10.0 / total) / 10.0;
+        boolean hasMore = (long) (pageNumber + 1) * pageSize < total;
+        return new PlaceReviewPageResponse(items, hasMore, total, average, distribution);
     }
 
     @Transactional
