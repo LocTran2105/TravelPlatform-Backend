@@ -144,7 +144,7 @@ public class AdminPartnerBusinessService {
                 .filter(place -> place.getPartnerBusinessId() == null
                         || place.getPartnerBusinessId().equals(business.getId()))
                 .map(place -> new AdminOsmPlaceCandidateResponse(
-                        place.getId(), place.getProviderPlaceId(), place.getName(),
+                        place.getId(), place.getProvider(), place.getProviderPlaceId(), place.getName(),
                         place.getAddress(), place.getPlaceType(), place.getLatitude(),
                         place.getLongitude(), distanceMeters(
                         business.getLatitude(), business.getLongitude(),

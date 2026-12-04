@@ -22,7 +22,7 @@ public interface PlaceLinkRepository extends JpaRepository<Place, Long> {
 
     @Query("""
             SELECT p FROM Place p
-            WHERE p.provider = 'OSM'
+            WHERE p.provider IN ('OSM', 'OVERTURE')
               AND p.latitude IS NOT NULL
               AND p.longitude IS NOT NULL
               AND p.latitude BETWEEN :minLatitude AND :maxLatitude

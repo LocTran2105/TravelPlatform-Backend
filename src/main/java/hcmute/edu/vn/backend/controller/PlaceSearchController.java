@@ -3,6 +3,7 @@ package hcmute.edu.vn.backend.controller;
 import hcmute.edu.vn.backend.dto.PlaceSearchResult;
 import hcmute.edu.vn.backend.entity.Place;
 import hcmute.edu.vn.backend.repository.PlaceRepository;
+import hcmute.edu.vn.backend.service.OsmPlaceDiscoveryService;
 import hcmute.edu.vn.backend.service.PlaceNameMatcher;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -85,11 +87,17 @@ public class PlaceSearchController {
                         .map(Number::longValue)
                         .collect(Collectors.toSet());
 
-        // Đã xác minh lên trước (sort ổn định giữ thứ tự liên quan của SQL), rồi gộp trùng: bản đã xác minh được giữ.
+        // Thứ tự: cùng điểm đến của chuyến -> đã xác minh -> điểm tham quan chọn tay (database/seed-overture);
+        // sort ổn định nên phần còn lại giữ thứ tự liên quan của SQL. Gộp trùng sau đó giữ bản đứng trước.
+        String wantedDestination = PlaceNameMatcher.normalize(destination);
         List<PlaceSearchResult> candidates = places.stream()
+                .sorted(Comparator
+                        .comparing((Place place) -> !sameDestination(place, wantedDestination))
+                        .thenComparing(place -> !(place.getPartnerBusinessId() != null
+                                && publicBusinessIds.contains(place.getPartnerBusinessId())))
+                        .thenComparing(place -> !OsmPlaceDiscoveryService.isCurated(place)))
                 .map(place -> toResult(place, place.getPartnerBusinessId() != null
                         && publicBusinessIds.contains(place.getPartnerBusinessId())))
-                .sorted((a, b) -> Boolean.compare(b.verified(), a.verified()))
                 .toList();
         List<PlaceSearchResult> results = new ArrayList<>();
         for (PlaceSearchResult result : candidates) {
@@ -99,12 +107,21 @@ public class PlaceSearchController {
         return ResponseEntity.ok(results);
     }
 
+    private static boolean sameDestination(Place place, String wantedDestination) {
+        if (wantedDestination.isEmpty()) return false;
+        String placeDestination = PlaceNameMatcher.normalize(place.getDestination());
+        return !placeDestination.isEmpty()
+                && (placeDestination.contains(wantedDestination) || wantedDestination.contains(placeDestination));
+    }
+
     /**
-     * Hai kết quả là một địa điểm khi tên gần giống và cách nhau dưới 100 m
+     * Hai kết quả là một địa điểm khi cùng loại, tên gần giống và cách nhau dưới 100 m
      * (vd. OSM có cả "Cafe Tùng" và "Tùng Coffee" cho cùng một quán). Kết quả đã xác minh đứng trước nên được giữ.
+     * Phải cùng loại: "Cà phê Chùa Cầu" cạnh Chùa Cầu là quán cà phê, không phải bản trùng của điểm tham quan.
      */
     private static boolean isSamePlace(PlaceSearchResult a, PlaceSearchResult b) {
         if (a.latitude() == null || a.longitude() == null || b.latitude() == null || b.longitude() == null) return false;
+        if (a.placeType() != null && b.placeType() != null && !a.placeType().equalsIgnoreCase(b.placeType())) return false;
         if (!PlaceNameMatcher.similar(a.name(), b.name())) return false;
         return PlaceNameMatcher.distanceMeters(
                 a.latitude().doubleValue(), a.longitude().doubleValue(),

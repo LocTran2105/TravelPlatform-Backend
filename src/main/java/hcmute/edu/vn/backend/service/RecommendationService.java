@@ -136,6 +136,22 @@ public class RecommendationService {
         return ranked;
     }
 
+    /** Địa điểm có tên chứa cụm từ (vd. món ăn) quanh điểm đến của chuyến, đã chấm điểm như gợi ý thường. */
+    @Transactional
+    public List<PlaceDiscoveryDTO> discoverByNamePhrase(Long tripId, String category, String phrase, int requestedLimit) {
+        Trip trip = tripId == null ? null : tripRepository.findById(tripId).orElse(null);
+        if (trip == null || !hasText(trip.getDestination())) return Collections.emptyList();
+        String destination = trip.getDestination().trim();
+        String normalizedCategory = osmPlaceDiscoveryService.normalizeCategory(category);
+        double[] center = osmPlaceDiscoveryService.resolveDestinationCoordinates(destination).orElse(null);
+        List<String> preferenceTags = loadPreferenceTags(tripId);
+        return osmPlaceDiscoveryService.findPlacesByNamePhrase(destination, normalizedCategory, phrase,
+                        NAMED_SEARCH_RADIUS_METERS, Math.max(1, Math.min(requestedLimit, MAX_RESULTS))).stream()
+                .map(place -> scorePlace(place, trip, preferenceTags, center, normalizedCategory))
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+    }
+
     /**
      * Verifies explicitly named candidates against OSM.
      * Use this only when the user names a particular hotel/restaurant/place.
@@ -385,6 +401,8 @@ public class RecommendationService {
                 // Ghi đúng nguồn: Place PARTNER là dữ liệu nội bộ, không phải dữ liệu OpenStreetMap.
                 .attribution(partnerPlace
                         ? "Dữ liệu đối tác · Travel Platform đã xác minh"
+                        : "OVERTURE".equalsIgnoreCase(place.getProvider())
+                        ? "© Overture Maps Foundation · CDLA-Permissive-2.0"
                         : "© OpenStreetMap contributors")
                 .build();
     }

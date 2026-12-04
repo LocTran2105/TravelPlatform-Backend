@@ -36,7 +36,7 @@ public interface PlaceRepository extends JpaRepository<Place, Long> {
 
     /**
      * Lấy POI công khai theo điểm đến và loại địa điểm.
-     * OSM được lấy trực tiếp.
+     * Dữ liệu bản đồ (OSM, Overture) được lấy trực tiếp.
      * PARTNER chỉ được lấy khi Business đã được duyệt, công khai và đang mở.
      */
     @Query(value = """
@@ -47,7 +47,7 @@ public interface PlaceRepository extends JpaRepository<Place, Long> {
             WHERE UPPER(TRIM(p.destination)) = UPPER(TRIM(:destination))
               AND UPPER(TRIM(p.place_type)) = UPPER(TRIM(:placeType))
               AND (
-                    UPPER(TRIM(p.provider)) = 'OSM'
+                    UPPER(TRIM(p.provider)) IN ('OSM', 'OVERTURE')
                     OR (
                         UPPER(TRIM(p.provider)) = 'PARTNER'
                         AND b.id IS NOT NULL
@@ -102,7 +102,7 @@ public interface PlaceRepository extends JpaRepository<Place, Long> {
                 ON b.id = p.partner_business_id
             WHERE UPPER(TRIM(p.destination)) = UPPER(TRIM(:destination))
               AND (
-                    UPPER(TRIM(p.provider)) = 'OSM'
+                    UPPER(TRIM(p.provider)) IN ('OSM', 'OVERTURE')
                     OR (
                         UPPER(TRIM(p.provider)) = 'PARTNER'
                         AND b.id IS NOT NULL
@@ -126,7 +126,7 @@ public interface PlaceRepository extends JpaRepository<Place, Long> {
     /**
      * Tìm Place công khai theo tên/địa chỉ cho ô tìm kiếm của Trip.
      * Collation utf8mb4 (_ci) của MySQL không phân biệt hoa thường và dấu: "lung chung" khớp "Lưng Chừng".
-     * PARTNER chỉ trả khi Business đã duyệt, công khai, đang mở; ưu tiên PARTNER, rồi cùng điểm đến của Trip.
+     * PARTNER chỉ trả khi Business đã duyệt, công khai, đang mở; ưu tiên cùng điểm đến của Trip, rồi PARTNER.
      */
     @Query(value = """
             SELECT p.*
@@ -142,7 +142,7 @@ public interface PlaceRepository extends JpaRepository<Place, Long> {
                     OR p.address LIKE :firstSegment
               )
               AND (
-                    UPPER(TRIM(p.provider)) = 'OSM'
+                    UPPER(TRIM(p.provider)) IN ('OSM', 'OVERTURE')
                     OR (
                         UPPER(TRIM(p.provider)) = 'PARTNER'
                         AND b.id IS NOT NULL
@@ -153,13 +153,14 @@ public interface PlaceRepository extends JpaRepository<Place, Long> {
                     )
               )
             ORDER BY
-                -- Đã xác minh (PARTNER hoặc OSM đã liên kết với Business công khai) lên đầu
+                -- Cùng điểm đến với chuyến đi lên đầu (đang đi Sa Pa thì khách sạn Đà Lạt đứng sau),
+                -- trong đó đã xác minh (PARTNER hoặc điểm bản đồ đã liên kết Business công khai) đứng trước
+                CASE WHEN :destination <> '' AND p.destination LIKE CONCAT('%', :destination, '%') THEN 0 ELSE 1 END,
                 CASE WHEN b.id IS NOT NULL
                           AND b.verification_status IN ('APPROVED', 'VERIFIED')
                           AND b.publication_status = 'PUBLISHED'
                           AND b.operating_status = 'OPEN'
                           AND b.deleted_at IS NULL THEN 0 ELSE 1 END,
-                CASE WHEN :destination <> '' AND p.destination LIKE CONCAT('%', :destination, '%') THEN 0 ELSE 1 END,
                 CASE WHEN p.name LIKE :pattern THEN 0 ELSE 1 END,
                 p.id DESC
             LIMIT :limit
@@ -192,13 +193,13 @@ public interface PlaceRepository extends JpaRepository<Place, Long> {
     );
 
     /**
-     * POI OSM đã lưu trong một khung tọa độ, đúng loại. Dùng khi Admin duyệt Business mà Overpass lỗi:
-     * vẫn liên kết được với POI đã có trong DB thay vì phải tạo Place PARTNER trùng với OSM.
+     * Dữ liệu bản đồ (OSM, Overture) đã lưu trong một khung tọa độ, đúng loại. Dùng làm ứng viên khi Admin
+     * duyệt Business: liên kết với điểm đã có trong DB thay vì tạo Place PARTNER trùng.
      */
     @Query(value = """
             SELECT p.*
             FROM places p
-            WHERE UPPER(TRIM(p.provider)) = 'OSM'
+            WHERE UPPER(TRIM(p.provider)) IN ('OSM', 'OVERTURE')
               AND UPPER(TRIM(p.place_type)) = UPPER(TRIM(:placeType))
               AND p.latitude BETWEEN :minLat AND :maxLat
               AND p.longitude BETWEEN :minLng AND :maxLng
@@ -210,6 +211,53 @@ public interface PlaceRepository extends JpaRepository<Place, Long> {
             @Param("maxLat") double maxLat,
             @Param("minLng") double minLng,
             @Param("maxLng") double maxLng
+    );
+
+    /**
+     * Dữ liệu bản đồ (OSM, Overture) trong khung tọa độ, đúng loại, gần tâm trước.
+     * lngScale = cos(vĩ độ tâm) để khoảng cách theo kinh độ và vĩ độ tính cùng đơn vị.
+     */
+    @Query(value = """
+            SELECT p.*
+            FROM places p
+            WHERE UPPER(TRIM(p.provider)) IN ('OSM', 'OVERTURE')
+              AND UPPER(TRIM(p.place_type)) = UPPER(TRIM(:placeType))
+              AND p.latitude BETWEEN :minLat AND :maxLat
+              AND p.longitude BETWEEN :minLng AND :maxLng
+            ORDER BY POW(p.latitude - :centerLat, 2) + POW((p.longitude - :centerLng) * :lngScale, 2)
+            LIMIT :limit
+            """, nativeQuery = true)
+    List<Place> findMapDataPlacesNear(
+            @Param("placeType") String placeType,
+            @Param("minLat") double minLat,
+            @Param("maxLat") double maxLat,
+            @Param("minLng") double minLng,
+            @Param("maxLng") double maxLng,
+            @Param("centerLat") double centerLat,
+            @Param("centerLng") double centerLng,
+            @Param("lngScale") double lngScale,
+            @Param("limit") int limit
+    );
+
+    /** Như findMapDataPlacesNear nhưng chỉ những dòng có tên chứa :pattern (collation không phân biệt dấu). */
+    @Query(value = """
+            SELECT p.*
+            FROM places p
+            WHERE UPPER(TRIM(p.provider)) IN ('OSM', 'OVERTURE')
+              AND UPPER(TRIM(p.place_type)) = UPPER(TRIM(:placeType))
+              AND p.latitude BETWEEN :minLat AND :maxLat
+              AND p.longitude BETWEEN :minLng AND :maxLng
+              AND p.name LIKE :pattern
+            LIMIT :limit
+            """, nativeQuery = true)
+    List<Place> findMapDataPlacesNearByName(
+            @Param("placeType") String placeType,
+            @Param("minLat") double minLat,
+            @Param("maxLat") double maxLat,
+            @Param("minLng") double minLng,
+            @Param("maxLng") double maxLng,
+            @Param("pattern") String pattern,
+            @Param("limit") int limit
     );
 
     /** Trong các Business được hỏi, những Business đang công khai (đã duyệt, đã xuất bản, đang mở, chưa xóa). */

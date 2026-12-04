@@ -38,8 +38,8 @@ public class PartnerPlaceLinkService {
         Place selected = placeRepository.findById(placeId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy OSM Place được chọn."));
 
-        if (!"OSM".equalsIgnoreCase(selected.getProvider())) {
-            throw new IllegalArgumentException("Chỉ được liên kết với Place có provider = OSM.");
+        if (!OsmPlaceDiscoveryService.isMapDataProvider(selected.getProvider())) {
+            throw new IllegalArgumentException("Chỉ được liên kết với địa điểm có sẵn trên bản đồ (OSM hoặc Overture).");
         }
         if (selected.getPartnerBusinessId() != null
                 && !selected.getPartnerBusinessId().equals(businessId)) {
@@ -135,7 +135,7 @@ public class PartnerPlaceLinkService {
 
     /** Keep at most one canonical Place associated with a Partner Business. */
     private void clearOtherMappings(Long businessId, Long keepPlaceId) {
-        for (String provider : List.of("OSM", "PARTNER")) {
+        for (String provider : List.of("OSM", "OVERTURE", "PARTNER")) {
             List<Place> current = placeRepository.findByPartnerBusinessIdAndProvider(businessId, provider);
             if (current == null) continue;
             for (Place existing : current) {

@@ -20,7 +20,7 @@ import java.util.Set;
 public class PlaceCoverService {
 
     private static final int MAX_PLACE_IDS = 100;
-    private static final Set<String> PARTNER_ENRICHED_PROVIDERS = Set.of("OSM", "PARTNER");
+    private static final Set<String> PARTNER_ENRICHED_PROVIDERS = Set.of("OSM", "OVERTURE", "PARTNER");
 
     private final PlaceLinkRepository placeRepository;
     private final PublicPartnerBusinessMediaRepository mediaRepository;

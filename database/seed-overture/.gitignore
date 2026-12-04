@@ -1,0 +1,3 @@
+.cache/
+# File SQL lớn (~15 MB): sinh lại bằng python build_seed.py
+out/places-*.sql

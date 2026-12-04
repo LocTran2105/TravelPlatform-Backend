@@ -2,9 +2,10 @@ package hcmute.edu.vn.backend.dto;
 
 import java.math.BigDecimal;
 
-/** OSM feature candidate returned to the Admin map for manual confirmation. */
+/** Địa điểm bản đồ (OSM hoặc Overture) đề xuất cho Admin xác nhận khi duyệt Business. */
 public record AdminOsmPlaceCandidateResponse(
         Long id,
+        String provider,
         String providerPlaceId,
         String name,
         String address,

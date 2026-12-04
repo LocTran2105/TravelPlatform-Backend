@@ -24,6 +24,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -56,6 +57,9 @@ public class OsmPlaceDiscoveryService {
     private static final int MAX_RADIUS_METERS = 15_000;
     /** Đủ ngần này POI còn mới trong DB thì không cần gọi Overpass. */
     private static final int MIN_FRESH_DB_RESULTS = 8;
+    /** Hai bản ghi cùng tên (gần giống) trong bán kính này coi là một địa điểm. */
+    private static final double SAME_PLACE_METERS = 150.0;
+    private static final int STORED_NAME_LOOKUP_LIMIT = 30;
     /** Dấu hiệu "nổi tiếng" lưu trong categories (POI có wikidata/wikipedia trên OSM). */
     public static final String NOTABLE_CATEGORY = "notable=wiki";
     private static final int MAX_RESULTS = 20;
@@ -227,7 +231,8 @@ public class OsmPlaceDiscoveryService {
 
     /**
      * Search broad POIs for travellers.
-     * Result = PARTNER công khai (đọc mới mỗi lần, không cache) + OSM (Overpass/cache) hoặc DB fallback.
+     * Result = PARTNER công khai (đọc mới mỗi lần, không cache) + dữ liệu bản đồ đã có trong DB
+     * (Overture đã nạp, điểm tham quan chọn tay, OSM đã lưu) + OSM (Overpass/cache) khi DB chưa đủ.
      * PARTNER đứng trước để không bị cắt bởi limit; RecommendationService xếp hạng lại sau đó.
      */
     public List<Place> discoverAndPersistPlaces(
@@ -244,22 +249,22 @@ public class OsmPlaceDiscoveryService {
         int safeLimit = Math.min(Math.max(limit, 1), MAX_RESULTS);
 
         double[] center = resolveDestinationCoordinates(normalizedDestination).orElse(null);
-        List<Place> osmOrFallback = discoverOsmOrFallback(
-                normalizedDestination, normalizedCategory, safeRadius, safeLimit, center);
+        List<Place> stored = findStoredMapPlaces(normalizedCategory, center, safeRadius, safeLimit);
+        // DB đã đủ (vd. đã nạp Overture cho điểm đến này) thì không chờ Overpass (10–30 s, dữ liệu VN thưa).
+        List<Place> osmOrFallback = stored.size() >= safeLimit
+                ? List.of()
+                : discoverOsmOrFallback(normalizedDestination, normalizedCategory, safeRadius, safeLimit, center);
         List<Place> partners = findEligiblePartnerPlaces(
                 normalizedDestination, normalizedCategory, center, safeRadius);
 
         LinkedHashMap<Long, Place> merged = new LinkedHashMap<>();
-        for (Place place : partners) {
-            if (place != null && place.getId() != null) merged.putIfAbsent(place.getId(), place);
-        }
-        for (Place place : osmOrFallback) {
-            if (place != null && place.getId() != null) merged.putIfAbsent(place.getId(), place);
-        }
+        partners.forEach(place -> addUnique(merged, place));
+        stored.forEach(place -> addUnique(merged, place));
+        osmOrFallback.forEach(place -> addUnique(merged, place));
         List<Place> result = merged.values().stream().limit(safeLimit).collect(Collectors.toList());
 
-        log.info("Discovery xong: destination='{}', category={}, partner={}, osmOrDb={}, returned={}, providers={}, elapsedMs={}",
-                normalizedDestination, normalizedCategory, partners.size(), osmOrFallback.size(),
+        log.info("Discovery xong: destination='{}', category={}, partner={}, storedMap={}, osmOrDb={}, returned={}, providers={}, elapsedMs={}",
+                normalizedDestination, normalizedCategory, partners.size(), stored.size(), osmOrFallback.size(),
                 result.size(), countByProvider(result), System.currentTimeMillis() - startedAt);
         return result;
     }
@@ -298,6 +303,155 @@ public class OsmPlaceDiscoveryService {
             }
         }
         return matched;
+    }
+
+    /**
+     * Dữ liệu bản đồ (Overture, OSM) đã có trong DB quanh tâm điểm đến, đúng loại, trong bán kính.
+     * Lấy dư các điểm gần tâm rồi chọn: điểm tham quan chọn tay trước, sau đó cân giữa độ tin cậy của nguồn
+     * (cơ sở có thông tin đầy đủ, nhiều nguồn xác nhận) và khoảng cách tới tâm.
+     */
+    private List<Place> findStoredMapPlaces(String category, double[] center, int radiusMeters, int limit) {
+        if (center == null) return List.of();
+        double[] box = boundingBox(center[0], center[1], radiusMeters);
+        double lngScale = Math.max(0.01, Math.cos(Math.toRadians(center[0])));
+        try {
+            return placeRepository.findMapDataPlacesNear(category, box[0], box[1], box[2], box[3],
+                            center[0], center[1], lngScale, Math.max(limit * 3, 45)).stream()
+                    .filter(p -> p.getLatitude() != null && p.getLongitude() != null)
+                    .map(p -> Map.entry(p, calculateDistanceMeters(center[0], center[1],
+                            p.getLatitude().doubleValue(), p.getLongitude().doubleValue())))
+                    .filter(e -> e.getValue() <= radiusMeters)
+                    .sorted(Comparator.comparing((Map.Entry<Place, Double> e) -> !isCurated(e.getKey()))
+                            .thenComparing(e -> -(sourceConfidence(e.getKey()) - 0.35 * e.getValue() / radiusMeters)))
+                    .limit(limit)
+                    .map(Map.Entry::getKey)
+                    .toList();
+        } catch (Exception ex) {
+            log.warn("Không đọc được dữ liệu bản đồ trong DB cho {}: {}", category, safeMessage(ex));
+            return List.of();
+        }
+    }
+
+    /** [minLat, maxLat, minLng, maxLng] bao quanh (lat, lon) bán kính radiusMeters. */
+    private static double[] boundingBox(double lat, double lon, int radiusMeters) {
+        double dLat = radiusMeters / 111_320.0;
+        double dLon = radiusMeters / (111_320.0 * Math.max(0.01, Math.cos(Math.toRadians(lat))));
+        return new double[]{lat - dLat, lat + dLat, lon - dLon, lon + dLon};
+    }
+
+    /** "confidence=0.93" trong categories (Overture); nguồn không có thì coi là trung bình. */
+    static double sourceConfidence(Place place) {
+        if (place.getCategories() != null) {
+            for (String tag : place.getCategories()) {
+                if (tag != null && tag.startsWith("confidence=")) {
+                    try {
+                        return Double.parseDouble(tag.substring("confidence=".length()));
+                    } catch (NumberFormatException ignored) {
+                        break;
+                    }
+                }
+            }
+        }
+        return 0.75;
+    }
+
+    /** Điểm tham quan chọn tay khi nạp dữ liệu (database/seed-overture). */
+    public static boolean isCurated(Place place) {
+        return place.getCategories() != null && place.getCategories().contains("curated=true");
+    }
+
+    /** Thêm vào danh sách nếu chưa có cùng id hoặc cùng địa điểm (tên gần giống, cách nhau ≤ 150 m). */
+    private static void addUnique(LinkedHashMap<Long, Place> merged, Place place) {
+        if (place == null || place.getId() == null || merged.containsKey(place.getId())) return;
+        for (Place kept : merged.values()) {
+            if (samePlace(kept, place)) return;
+        }
+        merged.put(place.getId(), place);
+    }
+
+    static boolean samePlace(Place a, Place b) {
+        if (a.getLatitude() == null || a.getLongitude() == null || b.getLatitude() == null || b.getLongitude() == null) {
+            return false;
+        }
+        if (a.getPlaceType() != null && b.getPlaceType() != null && !a.getPlaceType().equalsIgnoreCase(b.getPlaceType())) {
+            return false;
+        }
+        return PlaceNameMatcher.similar(a.getName(), b.getName())
+                && PlaceNameMatcher.distanceMeters(a.getLatitude().doubleValue(), a.getLongitude().doubleValue(),
+                b.getLatitude().doubleValue(), b.getLongitude().doubleValue()) <= SAME_PLACE_METERS;
+    }
+
+    /**
+     * Đối chiếu tên AI đề xuất với dữ liệu bản đồ đã có trong DB (không tốn lượt gọi mạng).
+     * Mỗi tên: lọc thô bằng từ dài nhất (LIKE, collation không phân biệt dấu) rồi so tên gần giống.
+     */
+    private List<Place> matchStoredMapPlaces(String category, List<String> names, double[] center, int radiusMeters) {
+        if (center == null || names.isEmpty()) return List.of();
+        double[] box = boundingBox(center[0], center[1], radiusMeters);
+        List<Place> matches = new ArrayList<>();
+        Set<Long> seen = new LinkedHashSet<>();
+        for (String name : names) {
+            String token = longestWord(name);
+            if (token.length() < 3) continue;
+            try {
+                placeRepository.findMapDataPlacesNearByName(category, box[0], box[1], box[2], box[3],
+                                "%" + token + "%", STORED_NAME_LOOKUP_LIMIT).stream()
+                        .filter(p -> p.getId() != null && !seen.contains(p.getId()))
+                        .filter(p -> PlaceNameMatcher.similar(name, p.getName()))
+                        .min(Comparator.comparingDouble(p -> p.getLatitude() == null ? Double.MAX_VALUE
+                                : calculateDistanceMeters(center[0], center[1],
+                                p.getLatitude().doubleValue(), p.getLongitude().doubleValue())))
+                        .ifPresent(p -> {
+                            seen.add(p.getId());
+                            matches.add(p);
+                        });
+            } catch (Exception ex) {
+                log.warn("Không đối chiếu được '{}' với DB: {}", name, safeMessage(ex));
+            }
+        }
+        return matches;
+    }
+
+    /**
+     * Địa điểm có tên chứa một cụm từ (vd. món ăn "bun bo" khớp "Bún bò Mệ Kéo") quanh điểm đến:
+     * đối tác công khai trước, rồi dữ liệu bản đồ trong DB theo độ tin cậy của nguồn.
+     *
+     * @param phrase cụm từ đã bỏ dấu, chữ thường
+     */
+    public List<Place> findPlacesByNamePhrase(String destination, String category, String phrase,
+                                              int radiusMeters, int limit) {
+        if (!hasText(destination) || !hasText(phrase)) return List.of();
+        String normalizedCategory = normalizeCategory(category);
+        int safeRadius = Math.min(Math.max(radiusMeters, 1_000), MAX_RADIUS_METERS);
+        double[] center = resolveDestinationCoordinates(destination.trim()).orElse(null);
+        String wanted = " " + normalizePlaceName(phrase) + " ";
+
+        LinkedHashMap<Long, Place> merged = new LinkedHashMap<>();
+        findEligiblePartnerPlaces(destination.trim(), normalizedCategory, center, safeRadius).stream()
+                .filter(p -> (" " + normalizePlaceName(p.getName()) + " ").contains(wanted))
+                .forEach(p -> addUnique(merged, p));
+        if (center != null) {
+            double[] box = boundingBox(center[0], center[1], safeRadius);
+            try {
+                placeRepository.findMapDataPlacesNearByName(normalizedCategory, box[0], box[1], box[2], box[3],
+                                "%" + phrase.trim() + "%", 200).stream()
+                        .filter(p -> (" " + normalizePlaceName(p.getName()) + " ").contains(wanted))
+                        .sorted(Comparator.comparingDouble((Place p) -> -sourceConfidence(p)))
+                        .forEach(p -> addUnique(merged, p));
+            } catch (Exception ex) {
+                log.warn("Không tìm được '{}' trong DB: {}", phrase, safeMessage(ex));
+            }
+        }
+        return merged.values().stream().limit(Math.max(1, limit)).toList();
+    }
+
+    /** Từ dài nhất của tên (giữ nguyên dấu để LIKE khớp cả bản có dấu lẫn không dấu). */
+    private static String longestWord(String name) {
+        String best = "";
+        for (String word : name.split("[\\s,.;:()\\[\\]/&+\\-]+")) {
+            if (word.length() > best.length()) best = word;
+        }
+        return best.replace("%", "").replace("_", "");
     }
 
     /** "Thành phố Đà Lạt, Lâm Đồng" -> "da lat". Bỏ dấu, đ->d, bỏ tiền tố hành chính, chỉ lấy phần trước dấu phẩy. */
@@ -508,8 +662,11 @@ public class OsmPlaceDiscoveryService {
                             + " quanh vị trí này. Bấm \"Tìm lại POI OSM\" sau ít phút, hoặc dùng \"Tạo Place PARTNER\""
                             + " nếu Admin đã xác minh được vị trí.");
         }
+        // Điểm đã có trong DB (Overture đã nạp, OSM đã lưu) luôn là ứng viên, kể cả khi Overpass không có gì
+        List<Place> saved = findSavedOsmPlacesNear(
+                category, latitude.doubleValue(), longitude.doubleValue(), safeRadius, safeLimit);
         List<Map> elements = fetch.elements();
-        if (elements.isEmpty()) return Collections.emptyList();
+        if (elements.isEmpty()) return new ArrayList<>(saved);
 
         List<Place> candidates = new ArrayList<>();
         Set<String> seen = new LinkedHashSet<>();
@@ -549,14 +706,58 @@ public class OsmPlaceDiscoveryService {
             }
         }
 
+        Set<Long> ids = candidates.stream().map(Place::getId).collect(Collectors.toSet());
+        for (Place place : saved) {
+            if (ids.add(place.getId())) candidates.add(place);
+        }
         return candidates;
     }
 
     /**
-     * Verify AI-proposed names. Photon is tried first because it resolves a name directly
-     * to an OSM feature. Overpass is used only when Photon cannot verify any candidate.
+     * Xác minh tên AI đề xuất. Dữ liệu bản đồ đã có trong DB (Overture, OSM đã lưu) trước;
+     * tên nào chưa khớp mới hỏi Photon, rồi Overpass.
      */
     public List<Place> discoverNamedPlaces(
+            String destination,
+            String category,
+            List<String> candidateNames,
+            int radiusMeters,
+            int limit) {
+
+        if (!hasText(destination) || candidateNames == null || candidateNames.isEmpty()) {
+            return Collections.emptyList();
+        }
+        String normalizedCategory = normalizeCategory(category);
+        int safeRadius = Math.min(Math.max(radiusMeters, 1_000), MAX_RADIUS_METERS);
+        int safeLimit = Math.min(Math.max(limit, 1), 10);
+        List<String> names = candidateNames.stream()
+                .filter(Objects::nonNull).map(String::trim)
+                .filter(name -> !name.isBlank() && name.length() <= 100)
+                .distinct().limit(MAX_NAMED_CANDIDATES).toList();
+
+        double[] center = resolveDestinationCoordinates(destination.trim()).orElse(null);
+        List<Place> stored = matchStoredMapPlaces(normalizedCategory, names, center, safeRadius);
+        List<String> remaining = names.stream()
+                .filter(name -> stored.stream().noneMatch(p -> PlaceNameMatcher.similar(name, p.getName())))
+                .toList();
+        if (remaining.isEmpty() || stored.size() >= safeLimit) {
+            log.info("Xác minh tên AI bằng dữ liệu trong DB: destination='{}', category={}, verified={}/{}",
+                    destination, normalizedCategory, stored.size(), names.size());
+            return stored.stream().limit(safeLimit).toList();
+        }
+
+        LinkedHashMap<Long, Place> merged = new LinkedHashMap<>();
+        stored.forEach(place -> addUnique(merged, place));
+        verifyNamesOnline(destination, category, remaining, radiusMeters, limit)
+                .forEach(place -> addUnique(merged, place));
+        return merged.values().stream().limit(safeLimit).toList();
+    }
+
+    /**
+     * Verify AI-proposed names online. Photon is tried first because it resolves a name directly
+     * to an OSM feature. Overpass is used only when Photon cannot verify any candidate.
+     */
+    private List<Place> verifyNamesOnline(
             String destination,
             String category,
             List<String> candidateNames,
@@ -1010,7 +1211,7 @@ public class OsmPlaceDiscoveryService {
         return String.join(", ", parts);
     }
 
-    /** POI OSM đã lưu, đúng loại, trong bán kính radiusMeters quanh (lat, lon); gần nhất trước. */
+    /** Dữ liệu bản đồ đã lưu (OSM, Overture), đúng loại, trong bán kính radiusMeters quanh (lat, lon); gần nhất trước. */
     private List<Place> findSavedOsmPlacesNear(
             String category, double lat, double lon, int radiusMeters, int limit) {
         double dLat = radiusMeters / 111_320.0;
@@ -1047,8 +1248,8 @@ public class OsmPlaceDiscoveryService {
             wanted.add(normalizePlaceName(name));
         }
         return candidates.stream()
-                // Only OSM rows count as OSM verification; manual/Google seed records do not.
-                .filter(place -> place != null && "OSM".equalsIgnoreCase(place.getProvider()))
+                // Chỉ dữ liệu bản đồ (OSM, Overture) mới tính là đã xác minh vị trí; bản ghi nhập tay thì không.
+                .filter(place -> place != null && isMapDataProvider(place.getProvider()))
                 .filter(place -> wanted.contains(normalizePlaceName(place.getName())))
                 .limit(limit)
                 .collect(Collectors.toList());
@@ -1348,7 +1549,7 @@ public class OsmPlaceDiscoveryService {
 
 
     /**
-     * Cho phép lấy cả địa điểm OSM và PARTNER.
+     * Cho phép lấy dữ liệu bản đồ (OSM, Overture) và PARTNER.
      * Điều kiện Business công khai của PARTNER đã được kiểm tra
      * tại câu truy vấn native trong PlaceRepository.
      */
@@ -1359,8 +1560,13 @@ public class OsmPlaceDiscoveryService {
 
         String provider = place.getProvider().trim();
 
-        return "OSM".equalsIgnoreCase(provider)
-                || "PARTNER".equalsIgnoreCase(provider);
+        return isMapDataProvider(provider) || "PARTNER".equalsIgnoreCase(provider);
+    }
+
+    /** OSM (lấy trực tiếp) và Overture (nạp sẵn từ database/seed-overture) đều là dữ liệu bản đồ công khai. */
+    public static boolean isMapDataProvider(String provider) {
+        return provider != null
+                && ("OSM".equalsIgnoreCase(provider.trim()) || "OVERTURE".equalsIgnoreCase(provider.trim()));
     }
 
 

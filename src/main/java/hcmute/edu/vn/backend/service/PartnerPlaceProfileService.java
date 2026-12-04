@@ -38,7 +38,7 @@ import java.util.Set;
 public class PartnerPlaceProfileService {
 
     private static final int MAX_PLACE_IDS = 100;
-    private static final Set<String> PARTNER_ENRICHED_PROVIDERS = Set.of("OSM", "PARTNER");
+    private static final Set<String> PARTNER_ENRICHED_PROVIDERS = Set.of("OSM", "OVERTURE", "PARTNER");
     private static final Set<String> APPROVED_STATUSES = Set.of("APPROVED", "VERIFIED");
     private static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
     private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");

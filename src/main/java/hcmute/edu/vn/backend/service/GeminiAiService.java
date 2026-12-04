@@ -335,6 +335,19 @@ public class GeminiAiService {
         } catch (Exception ex) {
             log.warn("Lấy địa điểm từ DB/OSM thất bại cho tripId={}: {}", context.getTripId(), ex.getMessage());
         }
+        // Hỏi một món cụ thể ("quán bún bò"): chỉ giữ quán có tên chứa món đó. Không có thì để trống cho AI
+        // đề xuất tên quán (được đối chiếu lại với dữ liệu bản đồ), thay vì trả quán ăn không liên quan.
+        String dish = "ACCOMMODATION".equals(primaryCategory) ? null
+                : detectDishPhrase(normalizeVietnamese(focus.intentText()));
+        if (dish != null) {
+            fromSystem.clear();
+            try {
+                fromSystem.addAll(recommendationService.discoverByNamePhrase(
+                        context.getTripId(), primaryCategory, dish, 12));
+            } catch (Exception ex) {
+                log.warn("Tìm quán theo món '{}' thất bại cho tripId={}: {}", dish, context.getTripId(), ex.getMessage());
+            }
+        }
         fromSystem.removeIf(place -> isAlreadyInTrip(place, context));
         fromSystem.forEach(this::applyTrustLevel);
         applyCommunityRatings(fromSystem);
@@ -988,8 +1001,28 @@ public class GeminiAiService {
     private static final String[] ACCOMMODATION_TERMS =
             {"khach san", "homestay", "nha nghi", "noi luu tru", "cho o", "resort", "hostel"};
     private static final String[] CAFE_TERMS = {"quan ca phe", "ca phe", "cafe", "coffee", "quan nuoc"};
+    // So khớp chuỗi con trên câu đã bỏ dấu: chỉ dùng cụm từ ("pho bo", không dùng "pho" vì trùng "phố";
+    // không dùng "an toi" vì nằm trong "can toi" = "cần tới").
     private static final String[] RESTAURANT_TERMS =
-            {"nha hang", "quan an", "mon an", "an uong", "am thuc", "quan ngon", "an gi"};
+            {"nha hang", "quan an", "mon an", "an uong", "am thuc", "quan ngon", "an gi", "dac san", "an vat",
+                    "bun bo", "bun cha", "bun rieu", "bun ca", "bun dau", "bun thit nuong", "quan bun",
+                    "pho bo", "pho ga", "quan pho", "com tam", "com ga", "com nieu", "quan com",
+                    "banh mi", "banh xeo", "banh can", "banh canh", "banh cuon", "nem nuong", "mi quang",
+                    "cao lau", "hai san", "quan oc", "quan lau", "lau ga", "lau bo", "lau de", "quan nuong",
+                    "do nuong", "quan nhau", "quan che", "buffet", "bua sang", "bua trua", "bua toi"};
+
+    /** Món ăn cụ thể: tìm quán có tên chứa món (dài trước để "bun thit nuong" không bị "bun" khác chen ngang). */
+    private static final String[] DISH_TERMS =
+            {"bun thit nuong", "bun bo", "bun cha", "bun rieu", "bun ca", "bun dau", "pho bo", "pho ga", "com tam",
+                    "com ga", "com nieu", "banh mi", "banh xeo", "banh can", "banh canh", "banh cuon", "nem nuong",
+                    "mi quang", "cao lau", "hai san", "lau ga", "lau bo", "lau de", "buffet"};
+
+    static String detectDishPhrase(String normalizedMessage) {
+        for (String dish : DISH_TERMS) {
+            if (normalizedMessage.contains(dish)) return dish;
+        }
+        return null;
+    }
 
     /** Lấy dữ liệu thật (DB/OSM) theo các nhóm địa điểm người dùng nhắc tới. */
     private void collectIntentBasedRecommendations(String userMessage, TripContextDTO context,
