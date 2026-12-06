@@ -15,6 +15,8 @@ import hcmute.edu.vn.backend.repository.PlaceRepository;
 import hcmute.edu.vn.backend.repository.PlaceReviewRepository;
 import hcmute.edu.vn.backend.repository.UserRepository;
 import hcmute.edu.vn.backend.service.itinerary.ItineraryOptimizationService;
+import hcmute.edu.vn.backend.i18n.I18n;
+import hcmute.edu.vn.backend.service.itinerary.ItineraryLocalizer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;
@@ -59,6 +61,18 @@ public class GeminiAiService {
     private static final String LABEL_MAP_DATA = "Có trên bản đồ";
     private static final String LABEL_MAP_DATA_AI = "Có trên bản đồ · AI gợi ý";
     private static final String LABEL_REFERENCE = "Tham khảo · chưa xác minh vị trí";
+
+    /** Câu hệ thống trong khung chat theo ngôn ngữ người dùng chọn (câu ghép nhiều phần nên viết sẵn hai bản). */
+    private static String say(String vi, String en) {
+        return I18n.isEnglish() ? en : vi;
+    }
+
+    /** Ngôn ngữ AI phải dùng khi trả lời; tiếng Anh thì nhắc rõ cả các trường lý do. */
+    private static String replyLanguage() {
+        return I18n.isEnglish()
+                ? "tiếng Anh (English). Mọi trường văn bản (reply, reasons, reason) phải viết bằng tiếng Anh kể cả khi người dùng hỏi bằng tiếng Việt; giữ nguyên tên riêng của địa điểm"
+                : "tiếng Việt";
+    }
 
     private static final int DEFAULT_PLACE_COUNT = 5;
     private static final int MAX_PLACE_COUNT = 8;
@@ -321,8 +335,9 @@ public class GeminiAiService {
                                              boolean aiAllowed, PlanFocus focus) {
         String destination = safeDestination(context);
         if (context.getDestination() == null || context.getDestination().isBlank()) {
-            return new ChatOutcome("Chuyến đi chưa có điểm đến nên mình chưa tìm được địa điểm. "
-                    + "Bạn hãy cập nhật điểm đến cho chuyến đi trước nhé.", List.of());
+            return new ChatOutcome(say("Chuyến đi chưa có điểm đến nên mình chưa tìm được địa điểm. "
+                    + "Bạn hãy cập nhật điểm đến cho chuyến đi trước nhé.",
+                    "Your trip has no destination yet, so I can't look for places. Please set the trip's destination first."), List.of());
         }
 
         int requested = parseRequestedCount(focus.intentText());
@@ -363,7 +378,8 @@ public class GeminiAiService {
         if (ai != null && !ai.relevant()) {
             String text = ai.reply() != null
                     ? ai.reply()
-                    : "Mình chỉ hỗ trợ các yêu cầu liên quan đến chuyến đi và địa điểm du lịch.";
+                    : say("Mình chỉ hỗ trợ các yêu cầu liên quan đến chuyến đi và địa điểm du lịch.",
+                    "I can only help with requests about your trip and travel places.");
             return new ChatOutcome(text, List.of());
         }
 
@@ -388,24 +404,28 @@ public class GeminiAiService {
         if (ai != null && ai.reply() != null) {
             text.append(ai.reply());
         } else if (!picked.isEmpty()) {
-            text.append("Mình tìm được ").append(picked.size()).append(" địa điểm tại ").append(destination)
-                    .append(" cho bạn tham khảo.");
+            text.append(say("Mình tìm được " + picked.size() + " địa điểm tại " + destination + " cho bạn tham khảo.",
+                    "I found " + picked.size() + " places in " + destination + " for you."));
         } else {
-            text.append("Mình chưa tìm được địa điểm phù hợp tại ").append(destination).append(".");
+            text.append(say("Mình chưa tìm được địa điểm phù hợp tại " + destination + ".",
+                    "I couldn't find suitable places in " + destination + " yet."));
         }
 
         if (!aiAllowed) {
-            text.append("\n\nBạn đã dùng hết lượt hỏi AI trong ít phút vừa qua (")
-                    .append(aiRateLimiter.describeLimit())
-                    .append("), nên mình chỉ hiển thị dữ liệu đã có trong hệ thống.");
+            text.append("\n\n").append(say("Bạn đã dùng hết lượt hỏi AI trong ít phút vừa qua ("
+                    + aiRateLimiter.describeLimit() + "), nên mình chỉ hiển thị dữ liệu đã có trong hệ thống.",
+                    "You've used up your AI requests for the last few minutes (" + aiRateLimiter.describeLimit()
+                            + "), so I'm only showing data already in the system."));
         } else if (ai == null && shortage > 0) {
-            text.append("\n\nTrợ lý AI đang quá tải nên mình chỉ hiển thị dữ liệu đã có trong hệ thống, ")
-                    .append("chưa bổ sung được gợi ý tham khảo.");
+            text.append("\n\n").append(say("Trợ lý AI đang quá tải nên mình chỉ hiển thị dữ liệu đã có trong hệ thống, "
+                    + "chưa bổ sung được gợi ý tham khảo.",
+                    "The AI assistant is overloaded, so I'm only showing data already in the system without extra suggestions."));
         }
         if (!picked.isEmpty()) {
             text.append("\n\n").append(buildTrustSummary(picked));
             if (context.getAnchorName() != null && (focus.anchorMentioned() || focus.dayNumber() != null)) {
-                text.append("\nĐã ưu tiên các địa điểm gần ").append(context.getAnchorName()).append(".");
+                text.append("\n").append(say("Đã ưu tiên các địa điểm gần " + context.getAnchorName() + ".",
+                        "Prioritized places near " + context.getAnchorName() + "."));
             }
             if (focus.dayNumber() != null) {
                 text.append("\nBấm “Thêm” để đưa vào Ngày ").append(focus.dayNumber()).append(" (đã chọn sẵn).");
@@ -432,7 +452,7 @@ public class GeminiAiService {
 
         StringBuilder system = new StringBuilder(buildTripSummary(context));
         system.append("\n=== NHIỆM VỤ ===\n")
-                .append("Bạn là trợ lý du lịch của TravelPlatform, trả lời bằng tiếng Việt, thân thiện, ngắn gọn.\n")
+                .append("Bạn là trợ lý du lịch của TravelPlatform, thân thiện, ngắn gọn. Trả lời bằng ").append(replyLanguage()).append(".\n")
                 .append("1. relevant = false nếu yêu cầu không liên quan du lịch/địa điểm hoặc vi phạm pháp luật; ")
                 .append("khi đó reply là lời từ chối lịch sự.\n")
                 .append("2. reply: 2–4 câu giới thiệu chung về danh sách gợi ý. KHÔNG liệt kê lại từng địa điểm, ")
@@ -607,7 +627,7 @@ public class GeminiAiService {
             if (match != null) {
                 applyTrustLevel(match);
                 match.setAiSuggested(true);
-                if (TRUST_MAP_DATA.equals(match.getTrustLevel())) match.setTrustLabel(LABEL_MAP_DATA_AI);
+                if (TRUST_MAP_DATA.equals(match.getTrustLevel())) match.setTrustLabel(I18n.tr(LABEL_MAP_DATA_AI));
                 if (candidate.reason() != null) match.setMatchReason(candidate.reason());
                 result.add(match);
             } else {
@@ -648,9 +668,9 @@ public class GeminiAiService {
                 .matchReason(reason)
                 .priceType("UNKNOWN")
                 .trustLevel(TRUST_AI_REFERENCE)
-                .trustLabel(LABEL_REFERENCE)
+                .trustLabel(I18n.tr(LABEL_REFERENCE))
                 .aiSuggested(true)
-                .attribution("Gợi ý từ AI, chưa được hệ thống xác minh")
+                .attribution(I18n.tr("Gợi ý từ AI, chưa được hệ thống xác minh"))
                 .build();
     }
 
@@ -661,14 +681,17 @@ public class GeminiAiService {
     private ChatOutcome handleGeneralChat(String userMessage, TripContextDTO context, List<Map> history,
                                           boolean aiAllowed) {
         if (!aiAllowed) {
-            return new ChatOutcome("Bạn đã dùng hết lượt hỏi AI trong ít phút vừa qua ("
+            return new ChatOutcome(say("Bạn đã dùng hết lượt hỏi AI trong ít phút vừa qua ("
                     + aiRateLimiter.describeLimit() + "). Bạn thử lại sau ít phút nhé. "
                     + "Trong lúc chờ, bạn vẫn có thể gõ \"gợi ý địa điểm ...\" để xem dữ liệu đã có trong hệ thống.",
+                    "You've used up your AI requests for the last few minutes (" + aiRateLimiter.describeLimit()
+                            + "). Please try again in a few minutes. Meanwhile you can still type \"gợi ý địa điểm ...\" "
+                            + "(suggest places) to see data already in the system."),
                     List.of());
         }
         StringBuilder system = new StringBuilder(buildTripSummary(context));
         system.append("\n=== QUY TẮC ===\n")
-                .append("Bạn là trợ lý du lịch của TravelPlatform, trả lời bằng tiếng Việt, tự nhiên, tối đa khoảng 200 từ.\n")
+                .append("Bạn là trợ lý du lịch của TravelPlatform, tự nhiên, tối đa khoảng 200 từ. Trả lời bằng ").append(replyLanguage()).append(".\n")
                 .append("- Chỉ hỗ trợ nội dung liên quan đến chuyến đi, du lịch, lịch trình, ngân sách. Yêu cầu khác: từ chối lịch sự.\n")
                 .append("- Không hỏi lại điểm đến, ngày đi, số người, ngân sách nếu đã có ở trên.\n")
                 .append("- Không bịa giá, giờ mở cửa, số sao. Không dùng markdown (không dùng **, #, gạch đầu dòng kiểu markdown).\n")
@@ -707,9 +730,12 @@ public class GeminiAiService {
         if (!result.ok()) {
             log.warn("Gemini (trò chuyện) thất bại: {}", result.errorReason());
             String text = result.rateLimited()
-                    ? "Trợ lý AI đang quá tải hoặc đã hết lượt miễn phí, bạn thử lại sau ít phút nhé. "
-                    + "Trong lúc chờ, bạn vẫn có thể gõ \"gợi ý địa điểm ...\" để xem dữ liệu đã có trong hệ thống."
-                    : "Mình chưa kết nối được trợ lý AI lúc này. Bạn thử lại sau ít phút nhé.";
+                    ? say("Trợ lý AI đang quá tải hoặc đã hết lượt miễn phí, bạn thử lại sau ít phút nhé. "
+                    + "Trong lúc chờ, bạn vẫn có thể gõ \"gợi ý địa điểm ...\" để xem dữ liệu đã có trong hệ thống.",
+                    "The AI assistant is overloaded or out of free quota; please try again in a few minutes. "
+                            + "Meanwhile you can still type \"gợi ý địa điểm ...\" (suggest places) to see data already in the system.")
+                    : say("Mình chưa kết nối được trợ lý AI lúc này. Bạn thử lại sau ít phút nhé.",
+                    "I can't reach the AI assistant right now. Please try again in a few minutes.");
             return new ChatOutcome(text, List.of());
         }
 
@@ -732,7 +758,7 @@ public class GeminiAiService {
             log.warn("Không đọc được JSON trò chuyện từ Gemini, dùng nguyên văn: {}", ex.getMessage());
             reply = result.text();
         }
-        reply = stripMarkdown(limit(reply == null ? "Mình đã nhận được câu hỏi của bạn." : reply, 3_000));
+        reply = stripMarkdown(limit(reply == null ? say("Mình đã nhận được câu hỏi của bạn.", "I've received your question.") : reply, 3_000));
 
         // Mọi địa điểm AI nhắc tới đều được đối chiếu trên bản đồ và hiện thành thẻ (Đã xác minh / Có trên bản đồ / Tham khảo).
         List<PlaceDiscoveryDTO> cards = mentioned.isEmpty()
@@ -744,7 +770,7 @@ public class GeminiAiService {
         List<PlaceDiscoveryDTO> cardList = new ArrayList<>(cards);
         cardList.forEach(place -> {
             applyTravelSignals(place, context);
-            if (place.getMatchReason() == null) place.setMatchReason("AI nhắc đến trong câu trả lời");
+            if (place.getMatchReason() == null) place.setMatchReason(I18n.tr("AI nhắc đến trong câu trả lời"));
         });
         applyCommunityRatings(cardList);
         return new ChatOutcome(reply + "\n\n" + buildTrustSummary(cardList), cardList);
@@ -767,14 +793,14 @@ public class GeminiAiService {
         if (place == null) return;
         if (place.getPlaceId() == null || place.getLatitude() == null || place.getLongitude() == null) {
             place.setTrustLevel(TRUST_AI_REFERENCE);
-            place.setTrustLabel(LABEL_REFERENCE);
+            place.setTrustLabel(I18n.tr(LABEL_REFERENCE));
         } else if ("PARTNER".equalsIgnoreCase(place.getProvider())) {
             // Truy vấn PARTNER chỉ trả Business đã duyệt + công khai + đang mở.
             place.setTrustLevel(TRUST_VERIFIED);
-            place.setTrustLabel(LABEL_VERIFIED);
+            place.setTrustLabel(I18n.tr(LABEL_VERIFIED));
         } else {
             place.setTrustLevel(TRUST_MAP_DATA);
-            place.setTrustLabel(LABEL_MAP_DATA);
+            place.setTrustLabel(I18n.tr(LABEL_MAP_DATA));
         }
     }
 
@@ -884,10 +910,11 @@ public class GeminiAiService {
         long reference = places.stream().filter(p -> TRUST_AI_REFERENCE.equals(p.getTrustLevel())).count();
 
         List<String> parts = new ArrayList<>();
-        if (verified > 0) parts.add(verified + " đối tác đã xác minh");
-        if (mapData > 0) parts.add(mapData + " có trên bản đồ");
-        if (reference > 0) parts.add(reference + " tham khảo từ AI (chưa xác minh vị trí)");
-        return "Nguồn dữ liệu: " + String.join(" · ", parts) + ".";
+        if (verified > 0) parts.add(say(verified + " đối tác đã xác minh", verified + " verified partners"));
+        if (mapData > 0) parts.add(say(mapData + " có trên bản đồ", mapData + " on the map"));
+        if (reference > 0) parts.add(say(reference + " tham khảo từ AI (chưa xác minh vị trí)",
+                reference + " AI references (location not verified)"));
+        return say("Nguồn dữ liệu: ", "Data sources: ") + String.join(" · ", parts) + ".";
     }
 
     // ======================================================================
@@ -970,7 +997,7 @@ public class GeminiAiService {
                 if (reason != null) dto.setMatchReason(reason);
                 if (item.get("ai") != null && item.get("ai").asBoolean(false)) {
                     dto.setAiSuggested(true);
-                    if (TRUST_MAP_DATA.equals(dto.getTrustLevel())) dto.setTrustLabel(LABEL_MAP_DATA_AI);
+                    if (TRUST_MAP_DATA.equals(dto.getTrustLevel())) dto.setTrustLabel(I18n.tr(LABEL_MAP_DATA_AI));
                 }
                 result.add(dto);
             } else if (item.get("reference") != null) {
@@ -1115,44 +1142,51 @@ public class GeminiAiService {
         List<Long> dayIds = focus.dayId() != null ? List.of(focus.dayId()) : List.of();
         ItineraryOptimizationDtos.OptimizationResponse result;
         try {
-            result = itineraryOptimizationService.optimize(context.getTripId(),
-                    new ItineraryOptimizationDtos.OptimizeRequest(dayIds, null, null), email);
+            result = ItineraryLocalizer.localize(itineraryOptimizationService.optimize(context.getTripId(),
+                    new ItineraryOptimizationDtos.OptimizeRequest(dayIds, null, null), email));
         } catch (Exception ex) {
             log.warn("Tối ưu lộ trình từ chat lỗi: {}", ex.getMessage());
-            return new ChatOutcome("Mình chưa tối ưu được lộ trình lúc này, bạn thử bấm nút \"Tối ưu\" ở từng ngày nhé.", List.of());
+            return new ChatOutcome(say("Mình chưa tối ưu được lộ trình lúc này, bạn thử bấm nút \"Tối ưu\" ở từng ngày nhé.",
+                    "I couldn't optimize the route right now; try the \"Optimize\" button on each day."), List.of());
         }
 
         StringBuilder text = new StringBuilder();
         List<Long> changedDays = new ArrayList<>();
         for (ItineraryOptimizationDtos.DayPlan day : result.days()) {
             if (ItineraryOptimizationService.STATUS_SKIPPED.equals(day.status())) continue;
-            text.append("• Ngày ").append(day.dayNumber()).append(": ");
+            text.append(say("• Ngày ", "• Day ")).append(day.dayNumber()).append(": ");
             if (day.changed()) {
                 changedDays.add(day.dayId());
                 text.append(day.summary());
                 List<String> names = day.stops().stream().map(ItineraryOptimizationDtos.PlannedStop::name).toList();
-                text.append("\n  Thứ tự đề xuất: ");
+                text.append(say("\n  Thứ tự đề xuất: ", "\n  Suggested order: "));
                 if (day.start() != null) text.append(day.start().name()).append(" (").append(day.departAt()).append(") → ");
                 text.append(String.join(" → ", names));
             } else {
-                text.append("thứ tự hiện tại đã hợp lý");
+                text.append(say("thứ tự hiện tại đã hợp lý", "the current order is already good"));
             }
             long issues = day.stops().stream().filter(st -> !st.warnings().isEmpty()).count();
-            if (issues > 0) text.append("\n  Lưu ý: ").append(issues).append(" điểm cần xem lại giờ mở cửa/giờ hẹn.");
+            if (issues > 0) text.append(say("\n  Lưu ý: " + issues + " điểm cần xem lại giờ mở cửa/giờ hẹn.",
+                    "\n  Note: " + issues + " stops need their opening hours/appointments checked."));
             text.append("\n");
         }
         for (ItineraryOptimizationDtos.MoveSuggestion move : result.moveSuggestions()) {
-            text.append("• Gợi ý: chuyển \"").append(move.name()).append("\" sang Ngày ").append(move.toDayNumber())
+            text.append(say("• Gợi ý: chuyển \"", "• Suggestion: move \"")).append(move.name())
+                    .append(say("\" sang Ngày ", "\" to Day ")).append(move.toDayNumber())
                     .append(". ").append(move.reason()).append("\n");
         }
         if (text.length() == 0) {
-            return new ChatOutcome("Lịch trình chưa có đủ địa điểm có vị trí trên bản đồ để tối ưu.", List.of());
+            return new ChatOutcome(say("Lịch trình chưa có đủ địa điểm có vị trí trên bản đồ để tối ưu.",
+                    "The itinerary doesn't have enough places with map locations to optimize."), List.of());
         }
         String intro = changedDays.isEmpty() && result.moveSuggestions().isEmpty()
-                ? "Mình đã kiểm tra quãng đường, giờ mở cửa và khung giờ đẹp của từng điểm:\n"
-                : "Mình đã tính lại lộ trình theo quãng đường, giờ mở cửa và khung giờ đẹp (săn mây, chụp ảnh, giờ ăn...):\n";
+                ? say("Mình đã kiểm tra quãng đường, giờ mở cửa và khung giờ đẹp của từng điểm:\n",
+                        "I checked the distances, opening hours and best times of each stop:\n")
+                : say("Mình đã tính lại lộ trình theo quãng đường, giờ mở cửa và khung giờ đẹp (săn mây, chụp ảnh, giờ ăn...):\n",
+                        "I recalculated the route by distance, opening hours and best times (cloud hunting, photos, mealtimes...):\n");
         String outro = changedDays.isEmpty() ? ""
-                : "\nBấm \"Xem & áp dụng\" để xem giờ dự kiến từng điểm và áp dụng vào lịch trình.";
+                : say("\nBấm \"Xem & áp dụng\" để xem giờ dự kiến từng điểm và áp dụng vào lịch trình.",
+                        "\nClick \"View & apply\" to see the planned time of each stop and apply it to the itinerary.");
         List<Long> openDays = dayIds.isEmpty() ? changedDays : dayIds;
         return new ChatOutcome(intro + text + outro, List.of(), openDays.isEmpty() ? null : openDays);
     }

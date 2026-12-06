@@ -2,6 +2,7 @@ package hcmute.edu.vn.backend.controller;
 
 import hcmute.edu.vn.backend.dto.ItineraryOptimizationDtos.TodayRequest;
 import hcmute.edu.vn.backend.service.itinerary.ItineraryOptimizationService;
+import hcmute.edu.vn.backend.service.itinerary.ItineraryLocalizer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -29,6 +30,6 @@ public class TodayItineraryController {
     public ResponseEntity<?> today(@PathVariable Long tripId,
                                    @RequestBody(required = false) TodayRequest request,
                                    Principal principal) {
-        return ResponseEntity.ok(optimizationService.today(tripId, request, principal.getName()));
+        return ResponseEntity.ok(ItineraryLocalizer.localize(optimizationService.today(tripId, request, principal.getName())));
     }
 }

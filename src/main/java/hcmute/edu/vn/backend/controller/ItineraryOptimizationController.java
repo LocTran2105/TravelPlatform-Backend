@@ -5,6 +5,7 @@ import hcmute.edu.vn.backend.dto.ItineraryOptimizationDtos.ApplyRequest;
 import hcmute.edu.vn.backend.dto.ItineraryOptimizationDtos.OptimizeRequest;
 import hcmute.edu.vn.backend.service.TripAccessException;
 import hcmute.edu.vn.backend.service.itinerary.ItineraryOptimizationService;
+import hcmute.edu.vn.backend.service.itinerary.ItineraryLocalizer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -26,7 +27,7 @@ public class ItineraryOptimizationController {
     public ResponseEntity<?> optimize(@PathVariable Long tripId,
                                       @RequestBody(required = false) OptimizeRequest request,
                                       Principal principal) {
-        return ResponseEntity.ok(optimizationService.optimize(tripId, request, principal.getName()));
+        return ResponseEntity.ok(ItineraryLocalizer.localize(optimizationService.optimize(tripId, request, principal.getName())));
     }
 
     @PostMapping("/apply")

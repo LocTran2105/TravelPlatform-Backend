@@ -2,6 +2,7 @@ package hcmute.edu.vn.backend.service.itinerary;
 
 import hcmute.edu.vn.backend.dto.ItineraryOptimizationDtos.*;
 import hcmute.edu.vn.backend.entity.*;
+import hcmute.edu.vn.backend.i18n.I18n;
 import hcmute.edu.vn.backend.repository.PartnerBusinessHoursRepository;
 import hcmute.edu.vn.backend.repository.PartnerBusinessSpecialHourRepository;
 import hcmute.edu.vn.backend.repository.TripDestinationRepository;
@@ -359,7 +360,7 @@ public class ItineraryOptimizationService {
         }
         if (!profile.flexible() && profile.weight() >= 2 && v.preferredMissMinutes() > 45 && stop.fixedStart() == null) {
             warnings.add("Lệch khung giờ đẹp (" + profile.preferred().stream().map(TimeWindow::label)
-                    .reduce((a, b) -> a + " hoặc " + b).orElse("") + ") khoảng " + v.preferredMissMinutes() + " phút.");
+                    .reduce((a, b) -> a + (I18n.isEnglish() ? " or " : " hoặc ") + b).orElse("") + ") khoảng " + v.preferredMissMinutes() + " phút.");
         }
         if (v.depart() > 24 * 60) warnings.add("Kết thúc sau nửa đêm.");
 
@@ -385,11 +386,12 @@ public class ItineraryOptimizationService {
         List<String> parts = new ArrayList<>();
         double savedKm = before.distanceKm() - after.distanceKm();
         int savedMinutes = before.travelMinutes() - after.travelMinutes();
-        if (savedKm >= 0.1) parts.add("bớt " + formatKm(savedKm) + " km");
-        if (savedMinutes >= 1) parts.add(savedMinutes + " phút di chuyển");
-        if (after.issues() < before.issues()) parts.add("tránh " + (before.issues() - after.issues()) + " điểm đóng cửa/không kịp giờ");
+        // Số vế thay đổi theo kết quả nên dịch từng vế ở đây (cả câu ghép không so mẫu được)
+        if (savedKm >= 0.1) parts.add(I18n.tr("bớt " + formatKm(savedKm) + " km"));
+        if (savedMinutes >= 1) parts.add(I18n.tr(savedMinutes + " phút di chuyển"));
+        if (after.issues() < before.issues()) parts.add(I18n.tr("tránh " + (before.issues() - after.issues()) + " điểm đóng cửa/không kịp giờ"));
         if (parts.isEmpty()) return "Sắp xếp lại để ghé đúng khung giờ đẹp của từng điểm.";
-        return "Đổi thứ tự giúp " + String.join(", ", parts) + ".";
+        return I18n.tr("Đổi thứ tự giúp " + String.join(", ", parts) + ".");
     }
 
     // ====================================================================== chế độ "Đang đi"
@@ -875,7 +877,8 @@ public class ItineraryOptimizationService {
     }
 
     private static String formatKm(double km) {
-        return String.format(Locale.ROOT, "%.1f", km).replace('.', ',');
+        String text = String.format(Locale.ROOT, "%.1f", km);
+        return I18n.isEnglish() ? text : text.replace('.', ',');
     }
 
     private static String blankToNull(String value) {

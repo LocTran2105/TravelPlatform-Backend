@@ -24,6 +24,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import hcmute.edu.vn.backend.i18n.I18n;
 
 /**
  * Discovers and ranks places using OpenStreetMap only.
@@ -396,11 +397,11 @@ public class RecommendationService {
                 .priceType(estimatedCost != null ? "REFERENCE" : "UNKNOWN")
                 .distanceMeters(distanceMeters)
                 .matchScore(matchScore)
-                .matchReason(String.join(" • ", reasons))
+                .matchReason(String.join(" • ", reasons.stream().map(I18n::tr).toList()))
                 .sourceUrl(null)
                 // Ghi đúng nguồn: Place PARTNER là dữ liệu nội bộ, không phải dữ liệu OpenStreetMap.
                 .attribution(partnerPlace
-                        ? "Dữ liệu đối tác · Travel Platform đã xác minh"
+                        ? I18n.tr("Dữ liệu đối tác · Travel Platform đã xác minh")
                         : "OVERTURE".equalsIgnoreCase(place.getProvider())
                         ? "© Overture Maps Foundation · CDLA-Permissive-2.0"
                         : "© OpenStreetMap contributors")

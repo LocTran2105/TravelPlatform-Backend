@@ -15,6 +15,7 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import hcmute.edu.vn.backend.i18n.I18n;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
@@ -201,7 +202,8 @@ public class AuthTokenFilter extends OncePerRequestFilter {
         response.setCharacterEncoding("UTF-8");
         response.setContentType("application/json;charset=UTF-8");
 
-        String body = "{\"message\":\"" + jsonEscape(message) + "\""
+        // Bộ lọc chạy trước controller nên tự dịch theo Accept-Language (LocalizedResponseAdvice không chạy ở đây)
+        String body = "{\"message\":\"" + jsonEscape(I18n.tr(message)) + "\""
                 + (code == null ? "" : ",\"code\":\"" + jsonEscape(code) + "\"")
                 + "}";
         response.getWriter().write(body);

@@ -52,6 +52,8 @@ public class AiRateLimiter {
     }
 
     public String describeLimit() {
-        return "tối đa " + maxPerWindow + " lượt/" + windowMinutes + " phút, " + maxPerDay + " lượt/ngày";
+        return hcmute.edu.vn.backend.i18n.I18n.isEnglish()
+                ? "at most " + maxPerWindow + " requests/" + windowMinutes + " min, " + maxPerDay + " requests/day"
+                : "tối đa " + maxPerWindow + " lượt/" + windowMinutes + " phút, " + maxPerDay + " lượt/ngày";
     }
 }
