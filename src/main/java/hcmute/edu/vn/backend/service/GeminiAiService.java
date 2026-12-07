@@ -243,16 +243,17 @@ public class GeminiAiService {
 
         // 1. Ngày đích.
         TripContextDTO.TripDaySummaryDTO targetDay = null;
-        Matcher dayMatcher = DAY_PATTERN.matcher(normalizeVietnamese(message));
-        if (dayMatcher.find()) {
-            int dayNumber = Integer.parseInt(dayMatcher.group(1));
-            targetDay = days.stream().filter(d -> Objects.equals(d.getDayNumber(), dayNumber)).findFirst().orElse(null);
+        String plain = normalizeVietnamese(message);
+        Integer requestedDay = requestedDayNumber(plain);
+        if (requestedDay != null) {
+            targetDay = days.stream().filter(d -> Objects.equals(d.getDayNumber(), requestedDay)).findFirst().orElse(null);
         } else {
             // "Ngày mai / hôm nay đi đâu" khi đang trong chuyến đi: đổi sang ngày tương ứng của lịch trình.
-            String plain = normalizeVietnamese(message);
             java.time.LocalDate wanted = containsAny(plain, "ngay mai", "sang mai", "chieu mai", "toi mai")
+                    || ChatIntentEnglish.tomorrow(plain)
                     ? java.time.LocalDate.now().plusDays(1)
-                    : containsAny(plain, "hom nay", "chieu nay", "toi nay") ? java.time.LocalDate.now() : null;
+                    : containsAny(plain, "hom nay", "chieu nay", "toi nay") || ChatIntentEnglish.today(plain)
+                    ? java.time.LocalDate.now() : null;
             if (wanted != null) {
                 targetDay = days.stream().filter(d -> wanted.equals(dayDateOf(context, d))).findFirst().orElse(null);
             }
@@ -284,8 +285,9 @@ public class GeminiAiService {
         if (anchor == null && targetDay != null && targetDay.getStay() != null) {
             anchor = targetDay.getStay();
         }
-        if (anchor == null && containsAny(normalizeVietnamese(message),
-                "gan khach san", "gan homestay", "gan cho o", "gan noi o", "gan resort", "quanh khach san", "quanh homestay")) {
+        if (anchor == null && (containsAny(plain,
+                "gan khach san", "gan homestay", "gan cho o", "gan noi o", "gan resort", "quanh khach san", "quanh homestay")
+                || ChatIntentEnglish.nearStay(plain))) {
             anchor = days.stream().map(TripContextDTO.TripDaySummaryDTO::getStay).filter(Objects::nonNull).findFirst().orElse(null);
         }
         if (anchor == null && targetDay != null) {
@@ -1046,18 +1048,38 @@ public class GeminiAiService {
 
     static String detectDishPhrase(String normalizedMessage) {
         for (String dish : DISH_TERMS) {
-            if (normalizedMessage.contains(dish)) return dish;
+            if (containsAny(normalizedMessage, dish)) return dish;
         }
-        return null;
+        return ChatIntentEnglish.dish(normalizedMessage);
+    }
+
+    // Mỗi nhóm nhận cả từ khóa tiếng Việt (đã bỏ dấu) lẫn tiếng Anh ("hotel", "where to eat", "coffee"...)
+    private static boolean wantsAccommodation(String normalized) {
+        return containsAny(normalized, ACCOMMODATION_TERMS) || ChatIntentEnglish.accommodation(normalized);
+    }
+
+    private static boolean wantsCafe(String normalized) {
+        return containsAny(normalized, CAFE_TERMS) || ChatIntentEnglish.cafe(normalized);
+    }
+
+    private static boolean wantsRestaurant(String normalized) {
+        return containsAny(normalized, RESTAURANT_TERMS) || ChatIntentEnglish.restaurant(normalized);
+    }
+
+    /** "Ngày 2", "ngày thứ 2", "day 2", "2nd day", "second day" -> 2; không nhắc ngày thì null. */
+    static Integer requestedDayNumber(String normalizedMessage) {
+        Matcher dayMatcher = DAY_PATTERN.matcher(normalizedMessage);
+        if (dayMatcher.find()) return Integer.parseInt(dayMatcher.group(1));
+        return ChatIntentEnglish.dayNumber(normalizedMessage);
     }
 
     /** Lấy dữ liệu thật (DB/OSM) theo các nhóm địa điểm người dùng nhắc tới. */
     private void collectIntentBasedRecommendations(String userMessage, TripContextDTO context,
                                                    List<PlaceDiscoveryDTO> target) {
         String normalized = normalizeVietnamese(userMessage);
-        boolean accommodation = containsAny(normalized, ACCOMMODATION_TERMS);
-        boolean cafe = containsAny(normalized, CAFE_TERMS);
-        boolean restaurant = containsAny(normalized, RESTAURANT_TERMS);
+        boolean accommodation = wantsAccommodation(normalized);
+        boolean cafe = wantsCafe(normalized);
+        boolean restaurant = wantsRestaurant(normalized);
 
         if (accommodation) {
             addRecommendationResults(target, toolExecutor.executeTool(
@@ -1079,9 +1101,9 @@ public class GeminiAiService {
 
     private String detectPrimaryCategory(String message) {
         String normalized = normalizeVietnamese(message);
-        if (containsAny(normalized, ACCOMMODATION_TERMS)) return "ACCOMMODATION";
-        if (containsAny(normalized, CAFE_TERMS)) return "CAFE";
-        if (containsAny(normalized, RESTAURANT_TERMS)) return "RESTAURANT";
+        if (wantsAccommodation(normalized)) return "ACCOMMODATION";
+        if (wantsCafe(normalized)) return "CAFE";
+        if (wantsRestaurant(normalized)) return "RESTAURANT";
         return "TOURIST_ATTRACTION";
     }
 
@@ -1104,38 +1126,43 @@ public class GeminiAiService {
         if (words.find()) {
             return clampCount(NUMBER_WORDS.getOrDefault(words.group(1), DEFAULT_PLACE_COUNT));
         }
-        return DEFAULT_PLACE_COUNT;
+        Integer english = ChatIntentEnglish.count(normalized);
+        return english != null ? clampCount(english) : DEFAULT_PLACE_COUNT;
     }
 
     private static int clampCount(int value) {
         return Math.max(1, Math.min(value, MAX_PLACE_COUNT));
     }
 
-    private boolean isPlaceDiscoveryIntent(String message) {
+    static boolean isPlaceDiscoveryIntent(String message) {
         String normalized = normalizeVietnamese(message);
         // "Lên lịch trình / sắp xếp" là câu hỏi về lịch trình hiện có, không phải tìm địa điểm mới.
-        if (containsAny(normalized, "sap xep", "len lich trinh", "toi uu lich trinh", "phan tich")) {
+        if (containsAny(normalized, "sap xep", "len lich trinh", "toi uu lich trinh", "phan tich")
+                || ChatIntentEnglish.notDiscovery(normalized)) {
             return false;
         }
-        // "Ngày 2 nên đi/ghé đâu, làm gì, chơi gì...": hỏi gợi ý cho một ngày cụ thể.
-        if (DAY_PATTERN.matcher(normalized).find() && containsAny(normalized,
-                "nen di", "nen den", "nen ghe", "goi y", "de xuat", "lam gi", "choi gi", "an gi", "o dau", "di dau")) {
+        // "Ngày 2 nên đi/ghé đâu, làm gì, chơi gì...", "what should we do on day 2": gợi ý cho một ngày cụ thể.
+        if (requestedDayNumber(normalized) != null && (containsAny(normalized,
+                "nen di", "nen den", "nen ghe", "goi y", "de xuat", "lam gi", "choi gi", "an gi", "o dau", "di dau")
+                || ChatIntentEnglish.dayAsk(normalized))) {
             return true;
         }
         // Chỉ coi là tìm địa điểm khi có danh từ chỉ nơi chốn ("gợi ý ngân sách" không phải tìm địa điểm).
         return containsAny(normalized, "dia diem", "tham quan", "check in", "thang canh", "di dau",
                 "kham pha", "noi tieng", "diem den", "choi o dau", "cho choi")
-                || containsAny(normalized, ACCOMMODATION_TERMS)
-                || containsAny(normalized, CAFE_TERMS)
-                || containsAny(normalized, RESTAURANT_TERMS);
+                || ChatIntentEnglish.discovery(normalized)
+                || wantsAccommodation(normalized)
+                || wantsCafe(normalized)
+                || wantsRestaurant(normalized);
     }
 
-    /** "Tối ưu / sắp xếp lại lịch trình", "nên đi theo thứ tự nào", "lộ trình hợp lý"... */
-    private boolean isOptimizeIntent(String message) {
+    /** "Tối ưu / sắp xếp lại lịch trình", "nên đi theo thứ tự nào", "optimize", "best order"... */
+    static boolean isOptimizeIntent(String message) {
         String normalized = normalizeVietnamese(message);
         return containsAny(normalized, "toi uu", "sap xep lai", "xep lai", "thu tu nao", "theo thu tu",
                 "lo trinh hop ly", "di sao cho", "do vong", "tiet kiem thoi gian di chuyen",
-                "sap xep lich trinh", "sap xep ngay");
+                "sap xep lich trinh", "sap xep ngay")
+                || ChatIntentEnglish.optimize(normalized);
     }
 
     private ChatOutcome handleOptimize(TripContextDTO context, PlanFocus focus, String email) {
@@ -1199,8 +1226,10 @@ public class GeminiAiService {
         return null;
     }
 
-    private boolean isBudgetIntent(String message) {
-        return containsAny(normalizeVietnamese(message), "ngan sach", "chi phi", "bao nhieu tien", "budget", "chia tien");
+    static boolean isBudgetIntent(String message) {
+        String normalized = normalizeVietnamese(message);
+        return containsAny(normalized, "ngan sach", "chi phi", "bao nhieu tien", "chia tien")
+                || ChatIntentEnglish.budget(normalized);
     }
 
     private boolean isAlreadyInTrip(PlaceDiscoveryDTO place, TripContextDTO context) {
@@ -1313,9 +1342,14 @@ public class GeminiAiService {
         return normalized.replace('đ', 'd').replaceAll("\\s+", " ").trim();
     }
 
+    /**
+     * Câu (đã bỏ dấu) có chứa một trong các cụm từ, so theo nguyên âm tiết/từ: "an gi" không khớp "can give",
+     * "com ga" không khớp "income gap". Dấu câu coi như khoảng trắng ("check-in" khớp "check in").
+     */
     private static boolean containsAny(String value, String... terms) {
+        String padded = " " + value.replaceAll("[^a-z0-9]+", " ").trim() + " ";
         for (String term : terms) {
-            if (value.contains(term)) return true;
+            if (padded.contains(" " + term + " ")) return true;
         }
         return false;
     }
