@@ -53,7 +53,8 @@ public record TripSnapshot(
             BigDecimal estimatedCost,
             Integer orderIndex,
             String timeRange,
-            String cost
+            String cost,
+            Boolean customPin // null ở các bản đăng trước khi có điểm tự ghim
     ) {}
 
     /** Khoản chi: chi cho mục nào (tên + hạng mục) và bao nhiêu. stopKey = null nghĩa là khoản chi chung. */

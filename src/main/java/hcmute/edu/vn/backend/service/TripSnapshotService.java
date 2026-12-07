@@ -145,7 +145,8 @@ public class TripSnapshotService {
                         money(d.getEstimatedCost()),
                         d.getOrderIndex(),
                         d.getTimeRange(),
-                        d.getCost()));
+                        d.getCost(),
+                        Boolean.TRUE.equals(d.getCustomPin())));
             }
             snapDays.add(new TripSnapshot.Day(
                     day.getDayNumber(),
@@ -268,7 +269,8 @@ public class TripSnapshotService {
                                     .map(ExpenseLine::amount)
                                     .reduce(BigDecimal.ZERO, BigDecimal::add);
                             return new StopPreview(stop.placeName(), stop.itemType(), stop.startTime(),
-                                    stop.endTime(), stop.note(), stop.estimatedCost(), actual, lines);
+                                    stop.endTime(), stop.note(), stop.estimatedCost(), actual, lines,
+                                    Boolean.TRUE.equals(stop.customPin()));
                         }).toList()))
                 .toList();
 

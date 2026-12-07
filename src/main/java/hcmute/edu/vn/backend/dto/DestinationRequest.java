@@ -19,6 +19,8 @@ public class DestinationRequest {
     private String itemType;
     private LocalTime startTime;
     private LocalTime endTime;
+    /** true: điểm tự ghim trên bản đồ (bắt buộc có tọa độ, không có placeId). */
+    private Boolean customPin;
 
     @JsonProperty("isVisited")
     private Boolean isVisited;

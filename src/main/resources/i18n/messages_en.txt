@@ -359,6 +359,13 @@ Giờ không hợp lệ (dạng 08:00 hoặc 08:00 - 10:00) => Invalid time (use
 Địa điểm đối tác này hiện không còn công khai nên không thể thêm vào lịch trình => This partner place is no longer public, so it cannot be added to the itinerary
 Không tìm thấy địa điểm đề xuất => Suggested place not found
 Trường cần cập nhật không hợp lệ => Invalid field to update
+# ---------- Điểm tự ghim trong lịch trình (TripDestinationService) ----------
+Điểm tự ghim không gắn với địa điểm có sẵn trong hệ thống => A pinned place cannot be linked to an existing place
+Điểm tự ghim cần có vị trí trên bản đồ => A pinned place needs a location on the map
+Tên điểm ghim tối đa {0} ký tự => A pinned place name can be at most {0} characters
+Chỉ sửa được tên và vị trí của điểm tự ghim => Only the name and location of a pinned place can be edited
+Vị trí không hợp lệ => Invalid location
+Tọa độ không hợp lệ => Invalid coordinates
 Thiếu thông tin cần sửa => Missing information to update
 Ghi chú dài tối đa 20.000 ký tự => Notes can be at most 20,000 characters
 Nội dung mỗi mục dài tối đa 10.000 ký tự => Each section can be at most 10,000 characters

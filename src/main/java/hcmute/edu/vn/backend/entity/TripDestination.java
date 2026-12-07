@@ -42,6 +42,14 @@ public class TripDestination {
     @JoinColumn(name = "place_id")
     private Place place;
 
+    /**
+     * Điểm người dùng tự ghim trên bản đồ (địa điểm quá mới, chưa có trong hệ thống).
+     * Không gắn Place nên không có gợi ý/bài viết/thông báo; chỉ dùng tên + tọa độ để tính đường đi.
+     */
+    @Builder.Default
+    @Column(name = "custom_pin", nullable = false)
+    private Boolean customPin = false;
+
     @Builder.Default
     @Column(name = "item_type", nullable = false, length = 30)
     private String itemType = "ATTRACTION";

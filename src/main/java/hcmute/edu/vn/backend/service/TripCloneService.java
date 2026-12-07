@@ -101,6 +101,7 @@ public class TripCloneService {
                     TripDestination d = new TripDestination();
                     d.setTripDay(day);
                     d.setPlace(src.getPlace());
+                    d.setCustomPin(Boolean.TRUE.equals(src.getCustomPin()));
                     d.setItemType(src.getItemType());
                     d.setStartTime(src.getStartTime());
                     d.setEndTime(src.getEndTime());
@@ -181,6 +182,7 @@ public class TripCloneService {
                 TripDestination d = new TripDestination();
                 d.setTripDay(day);
                 d.setPlace(st.placeId() != null ? places.get(st.placeId()) : null);
+                d.setCustomPin(Boolean.TRUE.equals(st.customPin()) && d.getPlace() == null);
                 d.setItemType(st.itemType());
                 LocalTime start = parseTime(st.startTime());
                 LocalTime end = parseTime(st.endTime());

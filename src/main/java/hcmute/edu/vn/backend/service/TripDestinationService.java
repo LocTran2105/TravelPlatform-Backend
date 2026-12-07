@@ -93,6 +93,19 @@ public class TripDestinationService {
             }
         }
 
+        boolean customPin = Boolean.TRUE.equals(request.getCustomPin());
+        if (customPin) {
+            if (request.getPlaceId() != null) {
+                throw new Exception("Điểm tự ghim không gắn với địa điểm có sẵn trong hệ thống");
+            }
+            if (request.getLatitude() == null) {
+                throw new Exception("Điểm tự ghim cần có vị trí trên bản đồ");
+            }
+            if (request.getPlaceName().trim().length() > MAX_PIN_NAME_LENGTH) {
+                throw new Exception("Tên điểm ghim tối đa " + MAX_PIN_NAME_LENGTH + " ký tự");
+            }
+        }
+
         if (request.getOrderIndex() != null && request.getOrderIndex() < 0) {
             throw new Exception("Thứ tự địa điểm không hợp lệ");
         }
@@ -106,6 +119,7 @@ public class TripDestinationService {
         TripDestination dest = new TripDestination();
         dest.setTripDay(tripDay);
         dest.setPlace(place);
+        dest.setCustomPin(customPin);
 
         if (place != null) {
             // Place là nguồn dữ liệu chính thức khi thêm từ Recommendation.
@@ -194,6 +208,23 @@ public class TripDestinationService {
 
 
     private static final BigDecimal MAX_MONEY = new BigDecimal("1000000000000");
+    private static final int MAX_PIN_NAME_LENGTH = 120;
+
+    private static void requireCustomPin(TripDestination dest) throws Exception {
+        if (!Boolean.TRUE.equals(dest.getCustomPin())) {
+            throw new Exception("Chỉ sửa được tên và vị trí của điểm tự ghim");
+        }
+    }
+
+    private static BigDecimal parseCoordinate(Object raw, double limit) throws Exception {
+        try {
+            double value = Double.parseDouble(String.valueOf(raw));
+            if (!Double.isFinite(value) || value < -limit || value > limit) throw new NumberFormatException();
+            return BigDecimal.valueOf(value).setScale(7, java.math.RoundingMode.HALF_UP);
+        } catch (NumberFormatException e) {
+            throw new Exception("Tọa độ không hợp lệ");
+        }
+    }
 
     @Transactional(rollbackFor = Exception.class)
     public void updateDestinationProperty(Long destinationId, String field, Object value, String userEmail) throws Exception {
@@ -279,6 +310,29 @@ public class TripDestinationService {
                         ? "ATTRACTION" : value.toString().trim().toUpperCase(Locale.ROOT);
                 if (!type.matches("[A-Z_]{1,30}")) throw new Exception("Loại địa điểm không hợp lệ");
                 dest.setItemType(type);
+                break;
+            }
+            // --- Điểm tự ghim: sửa tên / vị trí (điểm có sẵn lấy tên + tọa độ từ places, không sửa tay) ---
+            case "placeName": {
+                requireCustomPin(dest);
+                String name = value == null ? "" : value.toString().trim();
+                if (name.isEmpty()) throw new Exception("Tên địa điểm không được để trống");
+                if (name.length() > MAX_PIN_NAME_LENGTH) {
+                    throw new Exception("Tên điểm ghim tối đa " + MAX_PIN_NAME_LENGTH + " ký tự");
+                }
+                changed = !name.equals(dest.getPlaceName());
+                dest.setPlaceName(name);
+                break;
+            }
+            case "location": {
+                requireCustomPin(dest);
+                if (!(value instanceof java.util.Map<?, ?> location)) throw new Exception("Vị trí không hợp lệ");
+                BigDecimal lat = parseCoordinate(location.get("latitude"), 90);
+                BigDecimal lng = parseCoordinate(location.get("longitude"), 180);
+                changed = dest.getLatitude() == null || dest.getLatitude().compareTo(lat) != 0
+                        || dest.getLongitude() == null || dest.getLongitude().compareTo(lng) != 0;
+                dest.setLatitude(lat);
+                dest.setLongitude(lng);
                 break;
             }
             // ------------------------------------------------

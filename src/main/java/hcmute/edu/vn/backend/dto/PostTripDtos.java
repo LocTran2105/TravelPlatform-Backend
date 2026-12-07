@@ -63,7 +63,8 @@ public final class PostTripDtos {
             String note,
             BigDecimal estimatedCost,
             BigDecimal actualCost,
-            List<ExpenseLine> expenses
+            List<ExpenseLine> expenses,
+            boolean customPin // điểm người dùng tự ghim, chưa có trong hệ thống
     ) {}
 
     /** Chi cho mục nào (tên + hạng mục) và bao nhiêu. */
