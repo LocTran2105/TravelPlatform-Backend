@@ -683,3 +683,8 @@ OSM Place cách vị trí Partner quá xa ({0}m). Hãy kiểm tra lại vị tr�
 Business chưa có tọa độ hợp lệ để tìm OSM. => The business has no valid coordinates to search OSM.
 Business chưa khai báo latitude/longitude. Partner cần bổ sung tọa độ trước khi Admin kiểm tra bản đồ. => The business has no latitude/longitude. The partner must add coordinates before the map can be checked.
 Máy chủ OpenStreetMap (Overpass) đang quá tải hoặc không phản hồi nên chưa kiểm tra được POI OSM quanh vị trí này. Bấm "Tìm lại POI OSM" sau ít phút, hoặc dùng "Tạo Place PARTNER" nếu Admin đã xác minh được vị trí. => The OpenStreetMap (Overpass) servers are overloaded or not responding, so OSM POIs around this location could not be checked. Click "Search OSM POIs again" in a few minutes, or use "Create PARTNER place" if you have verified the location.
+
+# ---------- Xem bản dịch bài viết / bình luận (ContentTranslationService) ----------
+Nội dung này không có chữ để dịch. => This content has no text to translate.
+Chưa dịch được lúc này. Vui lòng thử lại sau. => Couldn't translate right now. Please try again later.
+Ngôn ngữ dịch không hợp lệ. => Invalid translation language.

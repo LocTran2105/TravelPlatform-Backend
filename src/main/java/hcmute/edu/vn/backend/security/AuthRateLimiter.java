@@ -25,7 +25,9 @@ public class AuthRateLimiter {
         LOGIN_IP(30, Duration.ofMinutes(15)),
         FORGOT_EMAIL(3, Duration.ofMinutes(15)),
         FORGOT_IP(10, Duration.ofMinutes(15)),
-        REGISTER_IP(10, Duration.ofHours(1));
+        REGISTER_IP(10, Duration.ofHours(1)),
+        /** Dịch bài viết / bình luận bằng AI (chỉ tính lần phải gọi AI; bản dịch đã lưu thì không tính). */
+        TRANSLATE(40, Duration.ofMinutes(10));
 
         final int max;
         final Duration window;

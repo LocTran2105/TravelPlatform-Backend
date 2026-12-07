@@ -53,6 +53,8 @@ public class SecurityConfig {
                         // Khách xem trước được lịch trình trong bài (PostService kiểm tra quyền
                         // xem bài viết). Sao chép vẫn phải đăng nhập.
                         .requestMatchers(HttpMethod.GET, "/api/posts/*/trip").permitAll()
+                        // "Xem bản dịch" bài viết / bình luận: ai xem được bài thì dịch được (service kiểm tra quyền)
+                        .requestMatchers(HttpMethod.GET, "/api/translations/*/*").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/trips/*/reviews").permitAll()
                         // Bài tuyển kiểm duyệt viên: khách xem được (nộp / rút đơn vẫn phải đăng nhập)
                         .requestMatchers(HttpMethod.GET,
