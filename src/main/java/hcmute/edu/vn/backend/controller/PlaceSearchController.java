@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.controller;
 
+import hcmute.edu.vn.backend.dto.PlaceAtPointResult;
 import hcmute.edu.vn.backend.dto.PlaceSearchResult;
 import hcmute.edu.vn.backend.entity.Place;
 import hcmute.edu.vn.backend.repository.PlaceRepository;
@@ -34,6 +35,11 @@ public class PlaceSearchController {
     private static final int MAX_QUERY_LENGTH = 120;
     private static final int MAX_LIMIT = 10;
     private static final double SAME_PLACE_METERS = 100.0;
+    /** Bán kính tìm quanh chỗ bấm trên bản đồ (m): FE đổi từ pixel theo zoom, server chặn trong khoảng này. */
+    private static final double MIN_AT_RADIUS = 5.0;
+    private static final double MAX_AT_RADIUS = 150.0;
+    private static final int MAX_AT_LIMIT = 6;
+    private static final double METERS_PER_DEGREE = 111_320.0;
 
     private final PlaceRepository placeRepository;
 
@@ -105,6 +111,79 @@ public class PlaceSearchController {
             if (results.size() >= safeLimit) break;
         }
         return ResponseEntity.ok(results);
+    }
+
+    /**
+     * Địa điểm trong DB ở ngay chỗ người dùng bấm trên bản đồ. Icon quán/khách sạn trên nền Google chỉ là ảnh,
+     * nên FE gửi tọa độ chỗ bấm + bán kính (đổi từ ~26 px theo mức zoom) để tìm Place tương ứng.
+     * Trả tối đa {@code limit} điểm gần nhất (đã gộp bản trùng); rỗng nếu không có gì trong bán kính.
+     */
+    @GetMapping("/at")
+    public ResponseEntity<List<PlaceAtPointResult>> placesAt(
+            @RequestParam("lat") double lat,
+            @RequestParam("lng") double lng,
+            @RequestParam(name = "radius", defaultValue = "40") double radius,
+            @RequestParam(name = "limit", defaultValue = "4") int limit) {
+
+        if (!Double.isFinite(lat) || !Double.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+            return ResponseEntity.ok(List.of());
+        }
+        double r = Double.isFinite(radius) ? Math.max(MIN_AT_RADIUS, Math.min(radius, MAX_AT_RADIUS)) : 40;
+        int safeLimit = Math.max(1, Math.min(limit, MAX_AT_LIMIT));
+        double dLat = r / METERS_PER_DEGREE;
+        double dLng = r / (METERS_PER_DEGREE * Math.max(0.01, Math.cos(Math.toRadians(lat))));
+
+        List<Place> inBox = placeRepository.findPublicPlacesInBox(lat - dLat, lat + dLat, lng - dLng, lng + dLng, 200);
+        Set<Long> businessIds = inBox.stream()
+                .map(Place::getPartnerBusinessId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        Set<Long> publicBusinessIds = businessIds.isEmpty() ? Set.of()
+                : placeRepository.findPublicBusinessIds(businessIds).stream()
+                        .map(Number::longValue)
+                        .collect(Collectors.toSet());
+
+        // Gần trước; cùng khoảng cách thì đã xác minh trước. Gộp bản trùng (cùng loại, tên gần giống, < 100 m)
+        // giữ bản đứng trước, tức bản gần chỗ bấm hơn.
+        List<PlaceAtPointResult> candidates = inBox.stream()
+                .filter(p -> p.getLatitude() != null && p.getLongitude() != null)
+                .map(p -> toAtResult(p,
+                        p.getPartnerBusinessId() != null && publicBusinessIds.contains(p.getPartnerBusinessId()),
+                        PlaceNameMatcher.distanceMeters(lat, lng, p.getLatitude().doubleValue(), p.getLongitude().doubleValue())))
+                .filter(p -> p.distanceMeters() <= r)
+                .sorted(Comparator.comparingInt(PlaceAtPointResult::distanceMeters)
+                        .thenComparing(p -> !p.verified()))
+                .toList();
+        List<PlaceAtPointResult> results = new ArrayList<>();
+        for (PlaceAtPointResult candidate : candidates) {
+            if (results.stream().noneMatch(kept -> isSamePlace(kept, candidate))) results.add(candidate);
+            if (results.size() >= safeLimit) break;
+        }
+        return ResponseEntity.ok(results);
+    }
+
+    private static boolean isSamePlace(PlaceAtPointResult a, PlaceAtPointResult b) {
+        if (a.placeType() != null && b.placeType() != null && !a.placeType().equalsIgnoreCase(b.placeType())) return false;
+        if (!PlaceNameMatcher.similar(a.name(), b.name())) return false;
+        return PlaceNameMatcher.distanceMeters(
+                a.latitude().doubleValue(), a.longitude().doubleValue(),
+                b.latitude().doubleValue(), b.longitude().doubleValue()) <= SAME_PLACE_METERS;
+    }
+
+    private static PlaceAtPointResult toAtResult(Place place, boolean verified, double distance) {
+        return new PlaceAtPointResult(
+                place.getId(),
+                place.getName(),
+                place.getAddress(),
+                place.getDestination(),
+                place.getPlaceType(),
+                place.getProvider() == null ? null : place.getProvider().toUpperCase(Locale.ROOT),
+                place.getLatitude(),
+                place.getLongitude(),
+                place.getRating(),
+                place.getUserRatingsTotal(),
+                verified,
+                (int) Math.round(distance));
     }
 
     private static boolean sameDestination(Place place, String wantedDestination) {

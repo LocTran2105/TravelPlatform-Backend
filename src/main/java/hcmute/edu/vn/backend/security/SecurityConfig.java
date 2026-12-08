@@ -55,6 +55,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/posts/*/trip").permitAll()
                         // "Xem bản dịch" bài viết / bình luận: ai xem được bài thì dịch được (service kiểm tra quyền)
                         .requestMatchers(HttpMethod.GET, "/api/translations/*/*").permitAll()
+                        // Bấm vào icon trên nền bản đồ ở Trang chủ (khách chưa đăng nhập cũng dùng): chỉ đọc Place công khai
+                        .requestMatchers(HttpMethod.GET, "/api/v1/places/at").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/trips/*/reviews").permitAll()
                         // Bài tuyển kiểm duyệt viên: khách xem được (nộp / rút đơn vẫn phải đăng nhập)
                         .requestMatchers(HttpMethod.GET,

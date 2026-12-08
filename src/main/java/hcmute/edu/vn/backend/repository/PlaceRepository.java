@@ -172,6 +172,38 @@ public interface PlaceRepository extends JpaRepository<Place, Long> {
             @Param("limit") int limit
     );
 
+    /**
+     * Place công khai nằm trong một khung tọa độ nhỏ (bấm vào icon trên nền bản đồ -> tìm địa điểm ở đó).
+     * Dùng chỉ mục idx_places_geo; điều kiện công khai giống searchPublicPlaces.
+     */
+    @Query(value = """
+            SELECT p.*
+            FROM places p
+            LEFT JOIN partner_businesses b
+                ON b.id = p.partner_business_id
+            WHERE p.latitude BETWEEN :minLat AND :maxLat
+              AND p.longitude BETWEEN :minLng AND :maxLng
+              AND (
+                    UPPER(TRIM(p.provider)) IN ('OSM', 'OVERTURE')
+                    OR (
+                        UPPER(TRIM(p.provider)) = 'PARTNER'
+                        AND b.id IS NOT NULL
+                        AND b.verification_status IN ('APPROVED', 'VERIFIED')
+                        AND b.publication_status = 'PUBLISHED'
+                        AND b.operating_status = 'OPEN'
+                        AND b.deleted_at IS NULL
+                    )
+              )
+            LIMIT :limit
+            """, nativeQuery = true)
+    List<Place> findPublicPlacesInBox(
+            @Param("minLat") double minLat,
+            @Param("maxLat") double maxLat,
+            @Param("minLng") double minLng,
+            @Param("maxLng") double maxLng,
+            @Param("limit") int limit
+    );
+
     /** POI OSM đã lưu, còn mới (fetched_at >= :since), đúng điểm đến + loại, có tọa độ. */
     @Query(value = """
             SELECT p.*
