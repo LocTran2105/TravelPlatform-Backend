@@ -170,16 +170,7 @@ public class AuthService {
 
     // Logic Đăng nhập bằng Google
     public AuthResponse authenticateGoogleUser(String token) throws Exception {
-        GoogleIdTokenVerifier verifier = new GoogleIdTokenVerifier.Builder(new NetHttpTransport(), new GsonFactory())
-                .setAudience(Collections.singletonList(googleClientId))
-                .build();
-
-        GoogleIdToken idToken = verifier.verify(token);
-        if (idToken == null) {
-            throw new Exception("Token Google không hợp lệ");
-        }
-
-        GoogleIdToken.Payload payload = idToken.getPayload();
+        GoogleIdToken.Payload payload = verifyGoogleToken(token);
         String email = payload.getEmail();
         // Chỉ tin email Google đã xác minh: nếu không, người khác có thể gắn email của bạn vào tài khoản Google
         // của họ rồi đăng nhập vào tài khoản của bạn ở đây.
@@ -216,6 +207,19 @@ public class AuthService {
 
         // Trả về đủ 5 tham số (có thêm fullName) để không bị lỗi Expected 5 arguments
         return new AuthResponse(jwt, user.getId(), user.getEmail(), user.getFullName(), user.getRole());
+    }
+
+    // Xác minh chữ ký và audience của ID token với Google; tách riêng để kiểm thử giả lập được payload.
+    GoogleIdToken.Payload verifyGoogleToken(String token) throws Exception {
+        GoogleIdTokenVerifier verifier = new GoogleIdTokenVerifier.Builder(new NetHttpTransport(), new GsonFactory())
+                .setAudience(Collections.singletonList(googleClientId))
+                .build();
+
+        GoogleIdToken idToken = verifier.verify(token);
+        if (idToken == null) {
+            throw new Exception("Token Google không hợp lệ");
+        }
+        return idToken.getPayload();
     }
 
     // 1. Logic Gửi Email Quên Mật Khẩu
