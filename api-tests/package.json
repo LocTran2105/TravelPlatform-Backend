@@ -1,0 +1,18 @@
+{
+  "name": "travelplatform-api-tests",
+  "private": true,
+  "description": "Bộ kiểm thử API (Postman/Newman) cho 5 mô-đun cốt lõi: AUTH, TRIP, ITIN, MEM, MOD và NFR bảo mật",
+  "scripts": {
+    "build": "node build-collection.js",
+    "mail": "node mail-sink.js",
+    "seed": "node seed.js",
+    "test": "newman run TravelPlatform.postman_collection.json -e local.postman_environment.json --reporters cli,junit,json --reporter-junit-export reports/newman-junit.xml --reporter-json-export reports/newman-report.json"
+  },
+  "devDependencies": {
+    "bcryptjs": "^2.4.3",
+    "mailparser": "^3.7.1",
+    "mysql2": "^3.11.0",
+    "newman": "^6.2.1",
+    "smtp-server": "^3.13.4"
+  }
+}
