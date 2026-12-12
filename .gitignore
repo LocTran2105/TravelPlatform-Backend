@@ -36,3 +36,7 @@ build/
 .env
 .env.*
 !.env.example
+
+# Kiểm thử API (Newman)
+api-tests/node_modules/
+api-tests/reports/
