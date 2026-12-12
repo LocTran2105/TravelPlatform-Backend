@@ -61,7 +61,7 @@ class AuthServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("TC-AUTH-007: Đăng ký lưu mật khẩu dạng băm, tự sinh username, chưa xác minh email")
+    @DisplayName("TC-AUTH-006: Đăng ký lưu mật khẩu dạng băm, tự sinh username, chưa xác minh email")
     void register_savesHashedPassword_generatesUsername_unverified() throws Exception {
         String rawPassword = "Passw0rd!";
         User saved = registerNewUser("it.user", rawPassword);
@@ -73,7 +73,7 @@ class AuthServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("TC-AUTH-048: Token đặt lại mật khẩu đã hết hạn (1 giây trước) bị từ chối")
+    @DisplayName("TC-AUTH-047: Token đặt lại mật khẩu đã hết hạn (1 giây trước) bị từ chối")
     void resetPassword_expiredToken_isRejected() throws Exception {
         User user = registerNewUser("it.reset", "Passw0rd!");
         String oldHash = user.getPasswordHash();
@@ -87,7 +87,7 @@ class AuthServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("Bổ sung TC-AUTH-048: Token còn hạn (1 phút nữa) đặt lại mật khẩu thành công")
+    @DisplayName("Bổ sung TC-AUTH-047: Token còn hạn (1 phút nữa) đặt lại mật khẩu thành công")
     void resetPassword_validToken_changesPassword() throws Exception {
         User user = registerNewUser("it.reset", "Passw0rd!");
         String token = giveResetToken(user, LocalDateTime.now().plusMinutes(1));

@@ -71,7 +71,7 @@ class AuthTokenFilterJwtTest {
     }
 
     @Test
-    @DisplayName("TC-AUTH-030: Token hết hạn bị AuthTokenFilter trả 401, không vào controller")
+    @DisplayName("TC-AUTH-029: Token hết hạn bị AuthTokenFilter trả 401, không vào controller")
     void expiredToken_returns401() throws Exception {
         when(jwtUtils.validateJwtToken(TOKEN)).thenReturn(false); // JwtUtils báo token hết hạn
 
@@ -83,7 +83,7 @@ class AuthTokenFilterJwtTest {
     }
 
     @Test
-    @DisplayName("TC-AUTH-049: Token phát hành trước lần đổi mật khẩu bị từ chối 401")
+    @DisplayName("TC-AUTH-048: Token phát hành trước lần đổi mật khẩu bị từ chối 401")
     void tokenIssuedBeforePasswordChange_returns401() throws Exception {
         LocalDateTime changedAt = LocalDateTime.now().withNano(0);
         tokenIsValidAndIssuedAt(changedAt.minusMinutes(5));  // token cũ
@@ -98,7 +98,7 @@ class AuthTokenFilterJwtTest {
     }
 
     @Test
-    @DisplayName("Bổ sung TC-AUTH-049: Token phát hành sau lần đổi mật khẩu vẫn dùng được")
+    @DisplayName("Bổ sung TC-AUTH-048: Token phát hành sau lần đổi mật khẩu vẫn dùng được")
     void tokenIssuedAfterPasswordChange_passes() throws Exception {
         LocalDateTime changedAt = LocalDateTime.now().withNano(0).minusMinutes(5);
         tokenIsValidAndIssuedAt(changedAt.plusMinutes(1));   // đăng nhập lại sau khi đổi
