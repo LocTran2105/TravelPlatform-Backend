@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuthRateLimiter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Backend</a> &gt; <a href="index.source.html" class="el_package">hcmute.edu.vn.backend.security</a> &gt; <span class="el_source">AuthRateLimiter.java</span></div><h1>AuthRateLimiter.java</h1><pre class="source lang-java linenums">package hcmute.edu.vn.backend.security;
+
+import org.springframework.stereotype.Component;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Chống dò mật khẩu / spam email ở các API xác thực (cửa sổ trượt, lưu trong bộ nhớ).
+ *
+ * - Đăng nhập: đếm số lần SAI theo email và theo IP; đăng nhập đúng thì xóa bộ đếm của email.
+ * - Quên mật khẩu, đăng ký: đếm mọi lần gọi.
+ * Bộ đếm mất khi khởi động lại và không chia sẻ giữa nhiều máy chủ – đủ cho đồ án một máy chủ.
+ */
+@Component
+<span class="fc" id="L21">public class AuthRateLimiter {</span>
+
+<span class="fc" id="L23">    public enum Rule {</span>
+<span class="fc" id="L24">        LOGIN_EMAIL(10, Duration.ofMinutes(15)),</span>
+<span class="fc" id="L25">        LOGIN_IP(30, Duration.ofMinutes(15)),</span>
+<span class="fc" id="L26">        FORGOT_EMAIL(3, Duration.ofMinutes(15)),</span>
+<span class="fc" id="L27">        FORGOT_IP(10, Duration.ofMinutes(15)),</span>
+<span class="fc" id="L28">        REGISTER_IP(10, Duration.ofHours(1)),</span>
+        /** Dịch bài viết / bình luận bằng AI (chỉ tính lần phải gọi AI; bản dịch đã lưu thì không tính). */
+<span class="fc" id="L30">        TRANSLATE(40, Duration.ofMinutes(10));</span>
+
+        final int max;
+        final Duration window;
+
+<span class="fc" id="L35">        Rule(int max, Duration window) {</span>
+<span class="fc" id="L36">            this.max = max;</span>
+<span class="fc" id="L37">            this.window = window;</span>
+<span class="fc" id="L38">        }</span>
+    }
+
+    /** Vượt giới hạn; controller trả HTTP 429 kèm số phút cần chờ. */
+    public static class LimitExceededException extends RuntimeException {
+        private final long retryAfterSeconds;
+
+        public LimitExceededException(long retryAfterSeconds) {
+<span class="fc" id="L46">            super(&quot;Bạn thao tác quá nhiều lần. Vui lòng thử lại sau &quot;</span>
+<span class="fc" id="L47">                    + Math.max(1, (retryAfterSeconds + 59) / 60) + &quot; phút.&quot;);</span>
+<span class="fc" id="L48">            this.retryAfterSeconds = retryAfterSeconds;</span>
+<span class="fc" id="L49">        }</span>
+
+        public long getRetryAfterSeconds() {
+<span class="fc" id="L52">            return retryAfterSeconds;</span>
+        }
+    }
+
+    private static final int CLEANUP_THRESHOLD = 5_000;
+
+<span class="fc" id="L58">    private final Map&lt;String, Deque&lt;Instant&gt;&gt; hits = new ConcurrentHashMap&lt;&gt;();</span>
+
+    /** Ném LimitExceededException nếu khóa này đã chạm giới hạn (không ghi nhận thêm lượt). */
+    public void check(Rule rule, String key) {
+<span class="fc bfc" id="L62" title="All 4 branches covered.">        if (key == null || key.isBlank()) return;</span>
+<span class="fc" id="L63">        Deque&lt;Instant&gt; history = hits.get(id(rule, key));</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (history == null) return;</span>
+<span class="fc" id="L65">        Instant now = Instant.now();</span>
+<span class="fc" id="L66">        synchronized (history) {</span>
+<span class="fc" id="L67">            prune(history, now.minus(rule.window));</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">            if (history.size() &gt;= rule.max) {</span>
+<span class="fc" id="L69">                Instant oldest = history.peekFirst();</span>
+<span class="pc bpc" id="L70" title="1 of 2 branches missed.">                long wait = oldest == null ? rule.window.toSeconds()</span>
+<span class="fc" id="L71">                        : Duration.between(now, oldest.plus(rule.window)).toSeconds();</span>
+<span class="fc" id="L72">                throw new LimitExceededException(Math.max(1, wait));</span>
+            }
+<span class="fc" id="L74">        }</span>
+<span class="fc" id="L75">    }</span>
+
+    /** Ghi nhận một lượt (lần đăng nhập sai, một lần gửi mail...). */
+    public void record(Rule rule, String key) {
+<span class="fc bfc" id="L79" title="All 4 branches covered.">        if (key == null || key.isBlank()) return;</span>
+<span class="pc bpc" id="L80" title="1 of 2 branches missed.">        if (hits.size() &gt; CLEANUP_THRESHOLD) cleanup();</span>
+<span class="fc" id="L81">        Deque&lt;Instant&gt; history = hits.computeIfAbsent(id(rule, key), k -&gt; new ArrayDeque&lt;&gt;());</span>
+<span class="fc" id="L82">        synchronized (history) {</span>
+<span class="fc" id="L83">            history.addLast(Instant.now());</span>
+<span class="fc" id="L84">        }</span>
+<span class="fc" id="L85">    }</span>
+
+    /** check() rồi record(): dùng cho thao tác bị đếm mọi lần gọi. */
+    public void acquire(Rule rule, String key) {
+<span class="fc" id="L89">        check(rule, key);</span>
+<span class="fc" id="L90">        record(rule, key);</span>
+<span class="fc" id="L91">    }</span>
+
+    public void reset(Rule rule, String key) {
+<span class="pc bpc" id="L94" title="1 of 2 branches missed.">        if (key == null) return;</span>
+<span class="fc" id="L95">        hits.remove(id(rule, key));</span>
+<span class="fc" id="L96">    }</span>
+
+    private static String id(Rule rule, String key) {
+<span class="fc" id="L99">        return rule.name() + ':' + key.trim().toLowerCase(Locale.ROOT);</span>
+    }
+
+    private static void prune(Deque&lt;Instant&gt; history, Instant from) {
+<span class="pc bpc" id="L103" title="2 of 4 branches missed.">        while (!history.isEmpty() &amp;&amp; history.peekFirst().isBefore(from)) history.pollFirst();</span>
+<span class="fc" id="L104">    }</span>
+
+    private void cleanup() {
+<span class="nc" id="L107">        Instant now = Instant.now();</span>
+<span class="nc" id="L108">        hits.entrySet().removeIf(entry -&gt; {</span>
+<span class="nc" id="L109">            Deque&lt;Instant&gt; history = entry.getValue();</span>
+<span class="nc" id="L110">            synchronized (history) {</span>
+<span class="nc" id="L111">                Instant last = history.peekLast();</span>
+                // giữ lại khóa có lượt trong cửa sổ dài nhất (1 giờ)
+<span class="nc bnc" id="L113" title="All 4 branches missed.">                return last == null || last.isBefore(now.minus(Duration.ofHours(1)));</span>
+            }
+        });
+<span class="nc" id="L116">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

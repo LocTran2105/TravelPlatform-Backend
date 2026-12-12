@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TripAccessService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Backend</a> &gt; <a href="index.source.html" class="el_package">hcmute.edu.vn.backend.service</a> &gt; <span class="el_source">TripAccessService.java</span></div><h1>TripAccessService.java</h1><pre class="source lang-java linenums">package hcmute.edu.vn.backend.service;
+
+import hcmute.edu.vn.backend.entity.Trip;
+import hcmute.edu.vn.backend.entity.TripDay;
+import hcmute.edu.vn.backend.entity.TripDestination;
+import hcmute.edu.vn.backend.entity.TripMember;
+import hcmute.edu.vn.backend.repository.TripDayRepository;
+import hcmute.edu.vn.backend.repository.TripDestinationRepository;
+import hcmute.edu.vn.backend.repository.TripMemberRepository;
+import hcmute.edu.vn.backend.repository.TripRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Optional;
+
+/**
+ * Nơi DUY NHẤT quyết định ai được sửa chuyến đi.
+ *   OWNER  : chủ chuyến đi
+ *   EDITOR : tripmate được chỉnh sửa (vai trò MEMBER cũ được coi như EDITOR)
+ *   VIEWER : tripmate chỉ xem
+ */
+@Service
+public class TripAccessService {
+
+    private final TripRepository tripRepository;
+    private final TripMemberRepository memberRepository;
+    private final TripDayRepository tripDayRepository;
+    private final TripDestinationRepository tripDestinationRepository;
+
+    public TripAccessService(TripRepository tripRepository,
+                             TripMemberRepository memberRepository,
+                             TripDayRepository tripDayRepository,
+<span class="fc" id="L34">                             TripDestinationRepository tripDestinationRepository) {</span>
+<span class="fc" id="L35">        this.tripRepository = tripRepository;</span>
+<span class="fc" id="L36">        this.memberRepository = memberRepository;</span>
+<span class="fc" id="L37">        this.tripDayRepository = tripDayRepository;</span>
+<span class="fc" id="L38">        this.tripDestinationRepository = tripDestinationRepository;</span>
+<span class="fc" id="L39">    }</span>
+
+    /** OWNER, EDITOR, VIEWER hoặc null nếu không phải chủ / thành viên đã chấp nhận. */
+    @Transactional(readOnly = true)
+    public String roleOf(Trip trip, String email) {
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        if (email == null) return null;</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        if (trip.getUser().getEmail().equalsIgnoreCase(email)) return &quot;OWNER&quot;;</span>
+<span class="fc" id="L46">        Optional&lt;TripMember&gt; member = memberRepository</span>
+<span class="fc" id="L47">                .findByTripIdAndUserEmailIgnoreCaseAndStatus(trip.getId(), email, &quot;ACCEPTED&quot;);</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        if (member.isEmpty()) return null;</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        return &quot;VIEWER&quot;.equals(member.get().getRole()) ? &quot;VIEWER&quot; : &quot;EDITOR&quot;;</span>
+    }
+
+    /** Chủ chuyến đi hoặc tripmate (kể cả chỉ xem) được xem dữ liệu nội bộ của chuyến đi. */
+    @Transactional(readOnly = true)
+    public Trip requireMember(Long tripId, String email) {
+<span class="fc" id="L55">        Trip trip = loadTrip(tripId);</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        if (roleOf(trip, email) == null) {</span>
+<span class="fc" id="L57">            throw new TripAccessException(HttpStatus.FORBIDDEN, &quot;Bạn không phải thành viên của chuyến đi này&quot;);</span>
+        }
+<span class="fc" id="L59">        return trip;</span>
+    }
+
+    /** Chủ chuyến đi hoặc tripmate được chỉnh sửa. */
+    @Transactional(readOnly = true)
+    public Trip requireEdit(Long tripId, String email) {
+<span class="fc" id="L65">        return requireEdit(loadTrip(tripId), email);</span>
+    }
+
+    @Transactional(readOnly = true)
+    public Trip requireEdit(Trip trip, String email) {
+<span class="fc" id="L70">        String role = roleOf(trip, email);</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        if (role == null) {</span>
+<span class="fc" id="L72">            throw new TripAccessException(HttpStatus.FORBIDDEN, &quot;Bạn không phải thành viên của chuyến đi này&quot;);</span>
+        }
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        if (&quot;VIEWER&quot;.equals(role)) {</span>
+<span class="fc" id="L75">            throw new TripAccessException(HttpStatus.FORBIDDEN, &quot;Bạn chỉ có quyền xem chuyến đi này, không thể chỉnh sửa.&quot;);</span>
+        }
+<span class="fc" id="L77">        return trip;</span>
+    }
+
+    @Transactional(readOnly = true)
+    public Trip requireEditByDay(Long dayId, String email) {
+<span class="fc" id="L82">        TripDay day = tripDayRepository.findById(dayId)</span>
+<span class="fc" id="L83">                .orElseThrow(() -&gt; new TripAccessException(HttpStatus.NOT_FOUND, &quot;Không tìm thấy ngày trong lịch trình&quot;));</span>
+<span class="fc" id="L84">        return requireEdit(day.getTrip(), email);</span>
+    }
+
+    @Transactional(readOnly = true)
+    public Trip requireEditByDestination(Long destinationId, String email) {
+<span class="fc" id="L89">        TripDestination destination = tripDestinationRepository.findById(destinationId)</span>
+<span class="fc" id="L90">                .orElseThrow(() -&gt; new TripAccessException(HttpStatus.NOT_FOUND, &quot;Không tìm thấy địa điểm trong lịch trình&quot;));</span>
+<span class="fc" id="L91">        return requireEdit(destination.getTripDay().getTrip(), email);</span>
+    }
+
+    private Trip loadTrip(Long tripId) {
+<span class="fc" id="L95">        return tripRepository.findById(tripId)</span>
+<span class="fc" id="L96">                .orElseThrow(() -&gt; new TripAccessException(HttpStatus.NOT_FOUND, &quot;Không tìm thấy chuyến đi&quot;));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

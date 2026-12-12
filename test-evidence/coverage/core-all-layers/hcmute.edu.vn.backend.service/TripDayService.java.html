@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TripDayService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Backend</a> &gt; <a href="index.source.html" class="el_package">hcmute.edu.vn.backend.service</a> &gt; <span class="el_source">TripDayService.java</span></div><h1>TripDayService.java</h1><pre class="source lang-java linenums">package hcmute.edu.vn.backend.service;
+
+import hcmute.edu.vn.backend.entity.Trip;
+import hcmute.edu.vn.backend.entity.TripDay;
+import hcmute.edu.vn.backend.repository.TripDayRepository;
+import hcmute.edu.vn.backend.repository.TripRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
+
+@Service
+<span class="fc" id="L17">public class TripDayService {</span>
+    @Autowired
+    private TripDayRepository tripDayRepository;
+
+    @Autowired
+    private TripRepository tripRepository;
+
+    @Autowired
+    private TripAccessService accessService;
+
+    @Autowired
+    private TripActivityService activityService;
+
+    @Transactional(rollbackFor = Exception.class)
+    public TripDay addDayToTrip(Long tripId, Integer dayNumber, LocalDate dayDate, String userEmail) throws Exception {
+<span class="fc" id="L32">        Trip trip = tripRepository.findById(tripId)</span>
+<span class="fc" id="L33">                .orElseThrow(() -&gt; new Exception(&quot;Không tìm thấy chuyến đi&quot;));</span>
+
+        // Chủ chuyến đi hoặc tripmate được chỉnh sửa (người chỉ xem bị từ chối)
+<span class="fc" id="L36">        accessService.requireEdit(trip, userEmail);</span>
+
+        // BUG-2: trước đây lưu thẳng dayNumber/dayDate từ client: trùng số ngày, vượt 60 ngày,
+        // ngày null và ngày kết thúc của chuyến đi không được cập nhật.
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">        List&lt;TripDay&gt; days = trip.getTripDays() == null ? new ArrayList&lt;&gt;() : trip.getTripDays();</span>
+<span class="fc" id="L41">        int next = days.size() + 1;</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (next &gt; TripService.MAX_TRIP_DAYS) {</span>
+<span class="fc" id="L43">            throw new Exception(&quot;Chuyến đi dài tối đa &quot; + TripService.MAX_TRIP_DAYS + &quot; ngày.&quot;);</span>
+        }
+<span class="pc bpc" id="L45" title="1 of 4 branches missed.">        if (dayNumber != null &amp;&amp; dayNumber != next) {</span>
+<span class="fc" id="L46">            throw new Exception(&quot;Chỉ thêm được ngày kế tiếp (Ngày &quot; + next + &quot;)&quot;);</span>
+        }
+<span class="fc" id="L48">        LocalDate lastDate = days.stream()</span>
+<span class="fc" id="L49">                .map(TripDay::getDayDate)</span>
+<span class="fc" id="L50">                .filter(Objects::nonNull)</span>
+<span class="fc" id="L51">                .max(Comparator.naturalOrder())</span>
+<span class="fc" id="L52">                .orElse(trip.getEndDate());</span>
+<span class="pc bpc" id="L53" title="1 of 2 branches missed.">        LocalDate expectedDate = lastDate != null ? lastDate.plusDays(1)</span>
+<span class="pc bnc" id="L54" title="All 2 branches missed.">                : (trip.getStartDate() != null ? trip.getStartDate().plusDays(next - 1L) : null);</span>
+<span class="pc bpc" id="L55" title="2 of 6 branches missed.">        if (dayDate != null &amp;&amp; expectedDate != null &amp;&amp; !dayDate.equals(expectedDate)) {</span>
+<span class="nc" id="L56">            throw new Exception(&quot;Ngày mới phải là &quot; + expectedDate + &quot; (ngay sau ngày cuối của chuyến đi)&quot;);</span>
+        }
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        LocalDate finalDate = dayDate != null ? dayDate : expectedDate;</span>
+
+<span class="fc" id="L60">        TripDay tripDay = new TripDay();</span>
+<span class="fc" id="L61">        tripDay.setTrip(trip);</span>
+<span class="fc" id="L62">        tripDay.setDayNumber(next);</span>
+<span class="fc" id="L63">        tripDay.setDayDate(finalDate);</span>
+
+<span class="fc" id="L65">        TripDay saved = tripDayRepository.save(tripDay);</span>
+<span class="fc" id="L66">        days.add(saved);</span>
+<span class="pc bpc" id="L67" title="1 of 2 branches missed.">        if (finalDate != null) {</span>
+<span class="pc bpc" id="L68" title="1 of 2 branches missed.">            if (trip.getStartDate() == null) trip.setStartDate(finalDate);</span>
+<span class="fc" id="L69">            trip.setEndDate(finalDate);</span>
+        }
+<span class="fc" id="L71">        tripRepository.save(trip);</span>
+<span class="fc" id="L72">        activityService.log(trip, userEmail, TripActivityService.DAY_ADDED, &quot;DAY&quot;, saved.getId(),</span>
+<span class="pc bpc" id="L73" title="1 of 2 branches missed.">                &quot;Day &quot; + next, finalDate != null ? finalDate.toString() : null);</span>
+<span class="fc" id="L74">        return saved;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

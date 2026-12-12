@@ -1,0 +1,22 @@
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running hcmute.edu.vn.backend.service.TripDestinationServiceTest
+[INFO] Running AC-ITIN-04 – ràng bu?c d? li?u
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.281 s -- in AC-ITIN-04 – ràng bu?c d? li?u
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.324 s -- in hcmute.edu.vn.backend.service.TripDestinationServiceTest
+[INFO] Running hcmute.edu.vn.backend.service.TripServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.878 s -- in hcmute.edu.vn.backend.service.TripServiceTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jacoco:0.8.14:report (report) @ Backend ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- jacoco:0.8.14:report (report-core) @ Backend ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS

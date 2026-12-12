@@ -1,0 +1,76 @@
+Đang chờ backend kiểm thử khởi động ở cổng 8081...
+[seed] bổ sung DEFAULT CURRENT_TIMESTAMP cho 65 cột created_at/updated_at
+[seed] 10 tài khoản cố định đã sẵn sàng trong travelplatform_e2e_test
+Đang chờ frontend ở cổng 5174...
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------------< hcmute.edu.vn:Backend >------------------------
+[INFO] Building Backend 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (prepare-agent) @ Backend ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ Backend ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 8 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ Backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 362 source files with javac [debug parameters release 17] to target\classes
+[INFO] /D:/MY DOCUMENTS/4th_year/TLCN/TravelPlatform-Backend/src/main/java/hcmute/edu/vn/backend/service/TripCoverService.java: D:\MY DOCUMENTS\4th_year\TLCN\TravelPlatform-Backend\src\main\java\hcmute\edu\vn\backend\service\TripCoverService.java uses or overrides a deprecated API.
+[INFO] /D:/MY DOCUMENTS/4th_year/TLCN/TravelPlatform-Backend/src/main/java/hcmute/edu/vn/backend/service/TripCoverService.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ Backend ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ Backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 47 source files with javac [debug parameters release 17] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ Backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running hcmute.edu.vn.backend.AUTH.TCAUTH002Test
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.72 s -- in hcmute.edu.vn.backend.AUTH.TCAUTH002Test
+[INFO] Running hcmute.edu.vn.backend.AUTH.TCAUTH017Test
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.98 s -- in hcmute.edu.vn.backend.AUTH.TCAUTH017Test
+[INFO] Running hcmute.edu.vn.backend.AUTH.TCAUTH030Test
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 49.24 s -- in hcmute.edu.vn.backend.AUTH.TCAUTH030Test
+[INFO] Running hcmute.edu.vn.backend.ITIN.TCITIN015Test
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 26.62 s -- in hcmute.edu.vn.backend.ITIN.TCITIN015Test
+[INFO] Running hcmute.edu.vn.backend.MEM.TCMEM026Test
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 32.99 s -- in hcmute.edu.vn.backend.MEM.TCMEM026Test
+[INFO] Running hcmute.edu.vn.backend.MEM.TCMEM041Test
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 19.59 s -- in hcmute.edu.vn.backend.MEM.TCMEM041Test
+[INFO] Running hcmute.edu.vn.backend.MOD.TCMOD034Test
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 25.64 s -- in hcmute.edu.vn.backend.MOD.TCMOD034Test
+[INFO] Running hcmute.edu.vn.backend.NFR.TCNFR005Test
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 21.29 s -- in hcmute.edu.vn.backend.NFR.TCNFR005Test
+[INFO] Running hcmute.edu.vn.backend.TRIP.TCTRIP002Test
+D?n d?p: x�a chuy?n �i 6 ? HTTP 200
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 21.94 s -- in hcmute.edu.vn.backend.TRIP.TCTRIP002Test
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jacoco:0.8.14:report (report) @ Backend ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] --- jacoco:0.8.14:report (report-core) @ Backend ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  04:14 min
+[INFO] Finished at: 2026-12-11T17:20:30+07:00
+[INFO] ------------------------------------------------------------------------
+Đã lưu dữ liệu độ phủ: /d/MY DOCUMENTS/4th_year/TLCN/TravelPlatform-Backend/target/jacoco-e2e.exec
+Kết quả E2E: 0 (0 = tất cả pass). Báo cáo: target/surefire-reports, ảnh: target/e2e-screenshots

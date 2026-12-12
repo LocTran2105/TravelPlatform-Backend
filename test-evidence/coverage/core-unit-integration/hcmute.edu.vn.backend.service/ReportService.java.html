@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ReportService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Backend</a> &gt; <a href="index.source.html" class="el_package">hcmute.edu.vn.backend.service</a> &gt; <span class="el_source">ReportService.java</span></div><h1>ReportService.java</h1><pre class="source lang-java linenums">package hcmute.edu.vn.backend.service;
+
+import hcmute.edu.vn.backend.dto.ModerationDto.ReportRequest;
+import hcmute.edu.vn.backend.entity.ContentReport;
+import hcmute.edu.vn.backend.entity.PlaceReview;
+import hcmute.edu.vn.backend.entity.PostComment;
+import hcmute.edu.vn.backend.entity.User;
+import hcmute.edu.vn.backend.repository.ContentReportRepository;
+import hcmute.edu.vn.backend.repository.PlaceReviewRepository;
+import hcmute.edu.vn.backend.repository.PostCommentRepository;
+import hcmute.edu.vn.backend.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.Locale;
+import java.util.NoSuchElementException;
+import java.util.Set;
+
+/** Người dùng báo cáo bài viết / bình luận / đánh giá địa điểm. */
+@Service
+@RequiredArgsConstructor
+public class ReportService {
+
+<span class="fc" id="L28">    static final Set&lt;String&gt; REASON_CODES = Set.of(&quot;SPAM&quot;, &quot;HARASSMENT&quot;, &quot;SENSITIVE&quot;, &quot;MISINFORMATION&quot;, &quot;OTHER&quot;);</span>
+    static final int MAX_DETAILS_LENGTH = 500;
+    /** Tối đa số báo cáo mỗi người trong 1 giờ (chống spam báo cáo). */
+    static final int MAX_REPORTS_PER_HOUR = 20;
+
+    private final ContentReportRepository reportRepository;
+    private final UserRepository userRepository;
+    private final PostAccessService postAccessService;
+    private final PostCommentRepository postCommentRepository;
+    private final PlaceReviewRepository placeReviewRepository;
+
+    @Transactional
+    public void createReport(String email, ReportRequest request) {
+<span class="fc" id="L41">        User reporter = requireActiveUser(email);</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (request == null) {</span>
+<span class="fc" id="L43">            throw new IllegalArgumentException(&quot;Thiếu nội dung báo cáo.&quot;);</span>
+        }
+
+<span class="fc" id="L46">        String type = ModerationTargets.normalizeType(request.targetType());</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        if (request.targetId() == null) {</span>
+<span class="fc" id="L48">            throw new IllegalArgumentException(&quot;Thiếu nội dung cần báo cáo.&quot;);</span>
+        }
+<span class="fc" id="L50">        Long targetId = request.targetId();</span>
+
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">        String reasonCode = request.reasonCode() == null ? &quot;&quot; : request.reasonCode().trim().toUpperCase(Locale.ROOT);</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        if (!REASON_CODES.contains(reasonCode)) {</span>
+<span class="fc" id="L54">            throw new IllegalArgumentException(&quot;Vui lòng chọn lý do báo cáo.&quot;);</span>
+        }
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        String details = request.details() == null ? &quot;&quot; : request.details().trim();</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        if (details.length() &gt; MAX_DETAILS_LENGTH) {</span>
+<span class="fc" id="L58">            throw new IllegalArgumentException(&quot;Mô tả tối đa &quot; + MAX_DETAILS_LENGTH + &quot; ký tự.&quot;);</span>
+        }
+<span class="fc bfc" id="L60" title="All 4 branches covered.">        if (&quot;OTHER&quot;.equals(reasonCode) &amp;&amp; details.isEmpty()) {</span>
+<span class="fc" id="L61">            throw new IllegalArgumentException(&quot;Vui lòng mô tả lý do khi chọn \&quot;Khác\&quot;.&quot;);</span>
+        }
+
+        // Nội dung phải tồn tại, đang hiển thị với người báo cáo và không phải của chính họ.
+<span class="fc" id="L65">        Long authorId = requireReportableAndGetAuthorId(type, targetId, reporter);</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        if (authorId.equals(reporter.getId())) {</span>
+<span class="fc" id="L67">            throw new IllegalArgumentException(&quot;Bạn không thể báo cáo nội dung của chính mình.&quot;);</span>
+        }
+
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        if (reportRepository.existsByReporterIdAndTargetTypeAndTargetId(reporter.getId(), type, targetId)) {</span>
+<span class="fc" id="L71">            throw new IllegalStateException(&quot;Bạn đã báo cáo nội dung này rồi. Chúng tôi sẽ xem xét sớm.&quot;);</span>
+        }
+<span class="fc" id="L73">        long recent = reportRepository.countByReporterIdAndCreatedAtAfter(</span>
+<span class="fc" id="L74">                reporter.getId(), LocalDateTime.now().minusHours(1));</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        if (recent &gt;= MAX_REPORTS_PER_HOUR) {</span>
+<span class="fc" id="L76">            throw new TooManyReportsException(&quot;Bạn gửi báo cáo quá nhanh. Vui lòng thử lại sau ít phút.&quot;);</span>
+        }
+
+<span class="fc" id="L79">        ContentReport report = new ContentReport();</span>
+<span class="fc" id="L80">        report.setReporter(reporter);</span>
+<span class="fc" id="L81">        report.setTargetType(type);</span>
+<span class="fc" id="L82">        report.setTargetId(targetId);</span>
+<span class="fc" id="L83">        report.setReasonCode(reasonCode);</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        report.setReason(details.isEmpty() ? null : details);</span>
+        try {
+<span class="fc" id="L86">            reportRepository.saveAndFlush(report);</span>
+<span class="fc" id="L87">        } catch (DataIntegrityViolationException e) {</span>
+            // 2 request cùng lúc: UNIQUE (reporter, target) chặn bản thứ hai.
+<span class="fc" id="L89">            throw new IllegalStateException(&quot;Bạn đã báo cáo nội dung này rồi. Chúng tôi sẽ xem xét sớm.&quot;);</span>
+<span class="fc" id="L90">        }</span>
+<span class="fc" id="L91">    }</span>
+
+    // ------------------------------------------------------------------
+
+    /** Trả về id tác giả nếu người báo cáo thật sự đang thấy được nội dung; ngược lại 404. */
+    private Long requireReportableAndGetAuthorId(String type, Long targetId, User reporter) {
+<span class="pc bpc" id="L97" title="1 of 4 branches missed.">        switch (type) {</span>
+            case ModerationTargets.POST: {
+                // 404 nếu bài không tồn tại, đã xóa, đã bị ẩn hoặc người này không có quyền xem.
+<span class="fc" id="L100">                return postAccessService.requireViewablePost(targetId, reporter).getUser().getId();</span>
+            }
+            case ModerationTargets.POST_COMMENT: {
+<span class="fc" id="L103">                PostComment comment = postCommentRepository.findById(targetId)</span>
+<span class="fc" id="L104">                        .filter(c -&gt; &quot;PUBLISHED&quot;.equals(c.getStatus()))</span>
+<span class="fc" id="L105">                        .orElseThrow(() -&gt; new NoSuchElementException(&quot;Không tìm thấy bình luận.&quot;));</span>
+<span class="fc" id="L106">                postAccessService.requireViewablePost(comment.getPost().getId(), reporter);</span>
+<span class="fc" id="L107">                return comment.getUser().getId();</span>
+            }
+            case ModerationTargets.PLACE_REVIEW: {
+<span class="fc" id="L110">                PlaceReview review = placeReviewRepository.findById(targetId)</span>
+<span class="fc" id="L111">                        .filter(r -&gt; &quot;PUBLISHED&quot;.equals(r.getStatus()))</span>
+<span class="fc" id="L112">                        .orElseThrow(() -&gt; new NoSuchElementException(&quot;Không tìm thấy đánh giá.&quot;));</span>
+<span class="fc" id="L113">                return review.getUser().getId();</span>
+            }
+            default:
+<span class="nc" id="L116">                throw new IllegalArgumentException(&quot;Loại nội dung không được hỗ trợ.&quot;);</span>
+        }
+    }
+
+    private User requireActiveUser(String email) {
+<span class="fc" id="L121">        User user = userRepository.findByEmail(email)</span>
+<span class="fc" id="L122">                .orElseThrow(() -&gt; new NoSuchElementException(&quot;Không tìm thấy người dùng.&quot;));</span>
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        if (!&quot;ACTIVE&quot;.equalsIgnoreCase(user.getStatus())) {</span>
+<span class="fc" id="L124">            throw new AccessDeniedException(&quot;Tài khoản hiện không hoạt động.&quot;);</span>
+        }
+<span class="fc" id="L126">        return user;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

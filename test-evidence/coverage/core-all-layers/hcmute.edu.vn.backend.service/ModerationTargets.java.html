@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ModerationTargets.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Backend</a> &gt; <a href="index.source.html" class="el_package">hcmute.edu.vn.backend.service</a> &gt; <span class="el_source">ModerationTargets.java</span></div><h1>ModerationTargets.java</h1><pre class="source lang-java linenums">package hcmute.edu.vn.backend.service;
+
+import hcmute.edu.vn.backend.dto.ModerationDto.MediaItem;
+import hcmute.edu.vn.backend.entity.Image;
+import hcmute.edu.vn.backend.entity.PlaceReview;
+import hcmute.edu.vn.backend.entity.Post;
+import hcmute.edu.vn.backend.entity.PostComment;
+import hcmute.edu.vn.backend.entity.User;
+import hcmute.edu.vn.backend.repository.PlaceReviewMediaRepository;
+import hcmute.edu.vn.backend.repository.PlaceReviewRepository;
+import hcmute.edu.vn.backend.repository.PostCommentRepository;
+import hcmute.edu.vn.backend.repository.PostRepository;
+import hcmute.edu.vn.backend.repository.PostStatsRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+
+/**
+ * Nơi DUY NHẤT biết cách đọc / ẩn / khôi phục từng loại nội dung bị báo cáo.
+ * Thêm loại mới (ví dụ ảnh bìa, hồ sơ) chỉ cần thêm một nhánh ở đây.
+ */
+@Component
+@RequiredArgsConstructor
+public class ModerationTargets {
+
+    public static final String POST = &quot;POST&quot;;
+    public static final String POST_COMMENT = &quot;POST_COMMENT&quot;;
+    public static final String PLACE_REVIEW = &quot;PLACE_REVIEW&quot;;
+
+    private final PostRepository postRepository;
+    private final PostCommentRepository postCommentRepository;
+    private final PlaceReviewRepository placeReviewRepository;
+    private final PlaceReviewMediaRepository placeReviewMediaRepository;
+    private final PostStatsRepository postStatsRepository;
+
+    /**
+     * Ảnh chụp trạng thái một nội dung. exists = false khi nội dung không còn
+     * (bị xóa cứng, hoặc bài viết đã xóa mềm) - lúc đó chỉ còn xem được báo cáo.
+     */
+<span class="fc" id="L44">    public record Target(</span>
+            String type,
+            Long id,
+            boolean exists,
+            boolean hidden,
+            User author,
+            String text,
+            Integer rating,
+            String locationName,
+            Long postId,
+            List&lt;MediaItem&gt; media,
+            LocalDateTime createdAt,
+            String moderationNote,
+            LocalDateTime moderatedAt,
+            Object entity
+    ) {
+        static Target missing(String type, Long id) {
+<span class="fc" id="L61">            return new Target(type, id, false, false, null, null, null, null, null,</span>
+<span class="fc" id="L62">                    List.of(), null, null, null, null);</span>
+        }
+    }
+
+    /** Chuẩn hóa và kiểm tra loại nội dung; ném IllegalArgumentException nếu không hỗ trợ. */
+    public static String normalizeType(String raw) {
+<span class="pc bpc" id="L68" title="1 of 2 branches missed.">        String type = raw == null ? &quot;&quot; : raw.trim().toUpperCase(Locale.ROOT);</span>
+<span class="fc bfc" id="L69" title="All 6 branches covered.">        if (!POST.equals(type) &amp;&amp; !POST_COMMENT.equals(type) &amp;&amp; !PLACE_REVIEW.equals(type)) {</span>
+<span class="fc" id="L70">            throw new IllegalArgumentException(&quot;Loại nội dung không được hỗ trợ: &quot; + raw);</span>
+        }
+<span class="fc" id="L72">        return type;</span>
+    }
+
+    /** Đọc nội dung. forUpdate = true thì khóa dòng (bài viết) để hai người không ẩn cùng lúc. */
+    public Target load(String type, Long id, boolean forUpdate) {
+<span class="pc bpc" id="L77" title="2 of 4 branches missed.">        return switch (type) {</span>
+<span class="fc" id="L78">            case POST -&gt; loadPost(id, forUpdate);</span>
+<span class="fc" id="L79">            case POST_COMMENT -&gt; loadComment(id);</span>
+<span class="nc" id="L80">            case PLACE_REVIEW -&gt; loadReview(id);</span>
+<span class="nc" id="L81">            default -&gt; throw new IllegalArgumentException(&quot;Loại nội dung không được hỗ trợ: &quot; + type);</span>
+        };
+    }
+
+    /** Ẩn nội dung. Gọi sau khi đã kiểm tra quyền. */
+    public void hide(Target target, User actor, String note) {
+<span class="fc" id="L87">        LocalDateTime now = LocalDateTime.now();</span>
+<span class="pc bpc" id="L88" title="3 of 4 branches missed.">        switch (target.type()) {</span>
+            case POST -&gt; {
+<span class="fc" id="L90">                Post post = (Post) target.entity();</span>
+<span class="fc" id="L91">                post.setModerationStatus(&quot;HIDDEN&quot;);</span>
+<span class="fc" id="L92">                post.setModeratedBy(actor);</span>
+<span class="fc" id="L93">                post.setModerationNote(note);</span>
+<span class="fc" id="L94">                post.setModeratedAt(now);</span>
+<span class="fc" id="L95">                postRepository.save(post);</span>
+<span class="fc" id="L96">            }</span>
+            case POST_COMMENT -&gt; {
+<span class="nc" id="L98">                PostComment comment = (PostComment) target.entity();</span>
+<span class="nc" id="L99">                comment.setStatus(&quot;HIDDEN&quot;);</span>
+<span class="nc" id="L100">                comment.setModeratedBy(actor);</span>
+<span class="nc" id="L101">                comment.setModerationNote(note);</span>
+<span class="nc" id="L102">                comment.setModeratedAt(now);</span>
+<span class="nc" id="L103">                postCommentRepository.save(comment);</span>
+<span class="nc" id="L104">            }</span>
+            case PLACE_REVIEW -&gt; {
+<span class="nc" id="L106">                PlaceReview review = (PlaceReview) target.entity();</span>
+<span class="nc" id="L107">                review.setStatus(&quot;HIDDEN&quot;);</span>
+<span class="nc" id="L108">                review.setModeratedBy(actor);</span>
+<span class="nc" id="L109">                review.setModerationNote(note);</span>
+<span class="nc" id="L110">                review.setModeratedAt(now);</span>
+<span class="nc" id="L111">                placeReviewRepository.save(review);</span>
+<span class="nc" id="L112">            }</span>
+<span class="nc" id="L113">            default -&gt; throw new IllegalArgumentException(&quot;Loại nội dung không được hỗ trợ.&quot;);</span>
+        }
+<span class="fc" id="L115">    }</span>
+
+    /** Khôi phục nội dung đã ẩn. */
+    public void restore(Target target, User actor, String note) {
+<span class="fc" id="L119">        LocalDateTime now = LocalDateTime.now();</span>
+<span class="pc bpc" id="L120" title="3 of 4 branches missed.">        switch (target.type()) {</span>
+            case POST -&gt; {
+<span class="fc" id="L122">                Post post = (Post) target.entity();</span>
+<span class="fc" id="L123">                post.setModerationStatus(&quot;APPROVED&quot;);</span>
+<span class="fc" id="L124">                post.setModeratedBy(actor);</span>
+<span class="fc" id="L125">                post.setModerationNote(note);</span>
+<span class="fc" id="L126">                post.setModeratedAt(now);</span>
+<span class="fc" id="L127">                postRepository.save(post);</span>
+<span class="fc" id="L128">            }</span>
+            case POST_COMMENT -&gt; {
+<span class="nc" id="L130">                PostComment comment = (PostComment) target.entity();</span>
+<span class="nc" id="L131">                comment.setStatus(&quot;PUBLISHED&quot;);</span>
+<span class="nc" id="L132">                comment.setModeratedBy(actor);</span>
+<span class="nc" id="L133">                comment.setModerationNote(note);</span>
+<span class="nc" id="L134">                comment.setModeratedAt(now);</span>
+<span class="nc" id="L135">                postCommentRepository.save(comment);</span>
+<span class="nc" id="L136">            }</span>
+            case PLACE_REVIEW -&gt; {
+<span class="nc" id="L138">                PlaceReview review = (PlaceReview) target.entity();</span>
+<span class="nc" id="L139">                review.setStatus(&quot;PUBLISHED&quot;);</span>
+<span class="nc" id="L140">                review.setModeratedBy(actor);</span>
+<span class="nc" id="L141">                review.setModerationNote(note);</span>
+<span class="nc" id="L142">                review.setModeratedAt(now);</span>
+<span class="nc" id="L143">                placeReviewRepository.save(review);</span>
+<span class="nc" id="L144">            }</span>
+<span class="nc" id="L145">            default -&gt; throw new IllegalArgumentException(&quot;Loại nội dung không được hỗ trợ.&quot;);</span>
+        }
+<span class="fc" id="L147">    }</span>
+
+    // ------------------------------------------------------------------
+
+    private Target loadPost(Long id, boolean forUpdate) {
+<span class="fc bfc" id="L152" title="All 2 branches covered.">        Optional&lt;Post&gt; found = forUpdate ? postRepository.findByIdForModeration(id) : postRepository.findById(id);</span>
+<span class="pc bpc" id="L153" title="2 of 4 branches missed.">        if (found.isEmpty() || !&quot;PUBLISHED&quot;.equals(found.get().getStatus())) {</span>
+<span class="nc" id="L154">            return Target.missing(POST, id);</span>
+        }
+<span class="fc" id="L156">        Post post = found.get();</span>
+<span class="fc" id="L157">        List&lt;MediaItem&gt; media = postStatsRepository.findMediaByPostIds(List.of(post.getId())).stream()</span>
+<span class="fc" id="L158">                .map(this::toMedia)</span>
+<span class="fc" id="L159">                .toList();</span>
+<span class="fc" id="L160">        return new Target(POST, post.getId(), true,</span>
+<span class="fc" id="L161">                &quot;HIDDEN&quot;.equals(post.getModerationStatus()),</span>
+<span class="fc" id="L162">                post.getUser(), post.getCaption(), post.getRating(), post.getLocationName(), null,</span>
+<span class="fc" id="L163">                media, post.getCreatedAt(), post.getModerationNote(), post.getModeratedAt(), post);</span>
+    }
+
+    private Target loadComment(Long id) {
+<span class="fc" id="L167">        Optional&lt;PostComment&gt; found = postCommentRepository.findById(id);</span>
+<span class="pc bpc" id="L168" title="2 of 4 branches missed.">        if (found.isEmpty() || !&quot;PUBLISHED&quot;.equals(found.get().getPost().getStatus())) {</span>
+<span class="nc" id="L169">            return Target.missing(POST_COMMENT, id);</span>
+        }
+<span class="fc" id="L171">        PostComment comment = found.get();</span>
+<span class="fc" id="L172">        return new Target(POST_COMMENT, comment.getId(), true,</span>
+<span class="fc" id="L173">                &quot;HIDDEN&quot;.equals(comment.getStatus()),</span>
+<span class="fc" id="L174">                comment.getUser(), comment.getContent(), null, null, comment.getPost().getId(),</span>
+<span class="fc" id="L175">                List.of(), comment.getCreatedAt(), comment.getModerationNote(), comment.getModeratedAt(), comment);</span>
+    }
+
+    private Target loadReview(Long id) {
+<span class="nc" id="L179">        Optional&lt;PlaceReview&gt; found = placeReviewRepository.findById(id);</span>
+<span class="nc bnc" id="L180" title="All 2 branches missed.">        if (found.isEmpty()) {</span>
+<span class="nc" id="L181">            return Target.missing(PLACE_REVIEW, id);</span>
+        }
+<span class="nc" id="L183">        PlaceReview review = found.get();</span>
+<span class="nc" id="L184">        boolean published = &quot;PUBLISHED&quot;.equals(review.getStatus());</span>
+<span class="nc" id="L185">        boolean hidden = &quot;HIDDEN&quot;.equals(review.getStatus());</span>
+<span class="nc bnc" id="L186" title="All 4 branches missed.">        if (!published &amp;&amp; !hidden) {</span>
+            // PENDING / REJECTED không thuộc luồng báo cáo: coi như không có để kiểm duyệt.
+<span class="nc" id="L188">            return Target.missing(PLACE_REVIEW, id);</span>
+        }
+<span class="nc" id="L190">        List&lt;MediaItem&gt; media = placeReviewMediaRepository.findByReviewIdInOrderByIdAsc(List.of(review.getId()))</span>
+<span class="nc" id="L191">                .stream()</span>
+<span class="nc bnc" id="L192" title="All 2 branches missed.">                .map(m -&gt; new MediaItem(m.getUrl(), &quot;VIDEO&quot;.equalsIgnoreCase(m.getType()) ? &quot;VIDEO&quot; : &quot;IMAGE&quot;))</span>
+<span class="nc" id="L193">                .toList();</span>
+<span class="nc" id="L194">        return new Target(PLACE_REVIEW, review.getId(), true, hidden,</span>
+<span class="nc" id="L195">                review.getUser(), review.getContent(), review.getRating(), review.getLocationName(), null,</span>
+<span class="nc" id="L196">                media, review.getCreatedAt(), review.getModerationNote(), review.getModeratedAt(), review);</span>
+    }
+
+    private MediaItem toMedia(Image image) {
+<span class="nc" id="L200">        return new MediaItem(image.getImageUrl(),</span>
+<span class="nc bnc" id="L201" title="All 2 branches missed.">                &quot;VIDEO&quot;.equalsIgnoreCase(image.getMediaType()) ? &quot;VIDEO&quot; : &quot;IMAGE&quot;);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

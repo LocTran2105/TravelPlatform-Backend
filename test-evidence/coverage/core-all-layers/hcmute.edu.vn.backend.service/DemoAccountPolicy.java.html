@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DemoAccountPolicy.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Backend</a> &gt; <a href="index.source.html" class="el_package">hcmute.edu.vn.backend.service</a> &gt; <span class="el_source">DemoAccountPolicy.java</span></div><h1>DemoAccountPolicy.java</h1><pre class="source lang-java linenums">package hcmute.edu.vn.backend.service;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+/**
+ * Tài khoản demo (partner seed, tài khoản thử): email thuộc các tên miền trong
+ * app.auth.demo-email-domains (biến DEMO_EMAIL_DOMAINS) không cần xác minh email bằng OTP.
+ *
+ * Mặc định là example.com – tên miền dành riêng cho ví dụ (RFC 2606), không ai nhận được thư,
+ * nên không thể là email thật của người dùng. Khi chạy thật cho người dùng ngoài, đặt
+ * DEMO_EMAIL_DOMAINS= (để trống) để mọi tài khoản đều phải xác minh.
+ */
+@Component
+public class DemoAccountPolicy {
+
+    private final Set&lt;String&gt; domains;
+
+<span class="fc" id="L24">    public DemoAccountPolicy(@Value(&quot;${app.auth.demo-email-domains:example.com}&quot;) String domains) {</span>
+<span class="pc bpc" id="L25" title="1 of 2 branches missed.">        this.domains = Arrays.stream(domains == null ? new String[0] : domains.split(&quot;,&quot;))</span>
+<span class="fc" id="L26">                .map(d -&gt; d.trim().toLowerCase(Locale.ROOT).replaceFirst(&quot;^@&quot;, &quot;&quot;))</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">                .filter(d -&gt; !d.isEmpty())</span>
+<span class="fc" id="L28">                .collect(Collectors.toUnmodifiableSet());</span>
+<span class="fc" id="L29">    }</span>
+
+    /** a@example.com và a@sub.example.com đều là demo; a@notexample.com thì không. */
+    public boolean isDemoEmail(String email) {
+<span class="fc bfc" id="L33" title="All 4 branches covered.">        if (email == null || domains.isEmpty()) return false;</span>
+<span class="fc" id="L34">        int at = email.lastIndexOf('@');</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        if (at &lt; 0) return false;</span>
+<span class="fc" id="L36">        String host = email.substring(at + 1).trim().toLowerCase(Locale.ROOT);</span>
+<span class="fc bfc" id="L37" title="All 4 branches covered.">        return domains.stream().anyMatch(d -&gt; host.equals(d) || host.endsWith(&quot;.&quot; + d));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

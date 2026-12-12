@@ -1,0 +1,119 @@
+Đang chờ backend kiểm thử khởi động ở cổng 8081...
+[seed] bổ sung DEFAULT CURRENT_TIMESTAMP cho 65 cột created_at/updated_at
+[seed] 10 tài khoản cố định đã sẵn sàng trong travelplatform_e2e_test
+Đang chờ frontend ở cổng 5174...
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------------< hcmute.edu.vn:Backend >------------------------
+[INFO] Building Backend 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (prepare-agent) @ Backend ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ Backend ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 8 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ Backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 362 source files with javac [debug parameters release 17] to target\classes
+[INFO] /D:/MY DOCUMENTS/4th_year/TLCN/TravelPlatform-Backend/src/main/java/hcmute/edu/vn/backend/service/TripCoverService.java: D:\MY DOCUMENTS\4th_year\TLCN\TravelPlatform-Backend\src\main\java\hcmute\edu\vn\backend\service\TripCoverService.java uses or overrides a deprecated API.
+[INFO] /D:/MY DOCUMENTS/4th_year/TLCN/TravelPlatform-Backend/src/main/java/hcmute/edu/vn/backend/service/TripCoverService.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ Backend ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ Backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 47 source files with javac [debug parameters release 17] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ Backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running hcmute.edu.vn.backend.AUTH.TCAUTH002Test
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 22.07 s -- in hcmute.edu.vn.backend.AUTH.TCAUTH002Test
+[INFO] Running hcmute.edu.vn.backend.AUTH.TCAUTH018Test
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.12 s -- in hcmute.edu.vn.backend.AUTH.TCAUTH018Test
+[INFO] Running hcmute.edu.vn.backend.AUTH.TCAUTH031Test
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 32.67 s <<< FAILURE! -- in hcmute.edu.vn.backend.AUTH.TCAUTH031Test
+[ERROR] hcmute.edu.vn.backend.AUTH.TCAUTH031Test.protectedPageAfterLogoutRedirectsToLogin -- Time elapsed: 19.05 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual:
+  "http://localhost:5174/home"
+to contain:
+  "/login" 
+	at hcmute.edu.vn.backend.AUTH.TCAUTH031Test.protectedPageAfterLogoutRedirectsToLogin(TCAUTH031Test.java:57)
+
+[INFO] Running hcmute.edu.vn.backend.ITIN.TCITIN015Test
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 21.73 s -- in hcmute.edu.vn.backend.ITIN.TCITIN015Test
+[INFO] Running hcmute.edu.vn.backend.MEM.TCMEM026Test
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 27.98 s -- in hcmute.edu.vn.backend.MEM.TCMEM026Test
+[INFO] Running hcmute.edu.vn.backend.MEM.TCMEM041Test
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 29.12 s -- in hcmute.edu.vn.backend.MEM.TCMEM041Test
+[INFO] Running hcmute.edu.vn.backend.MOD.TCMOD034Test
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 44.45 s <<< FAILURE! -- in hcmute.edu.vn.backend.MOD.TCMOD034Test
+[ERROR] hcmute.edu.vn.backend.MOD.TCMOD034Test.reportHideAndPostDisappears -- Time elapsed: 44.44 s <<< ERROR!
+org.openqa.selenium.TimeoutException: 
+Expected condition failed: waiting for presence of element found by By.cssSelector: article
+(tried for 15 seconds with 500 milliseconds interval)
+Build info: version: '4.43.0', revision: 'dd0f534'
+System info: os.name: 'Windows 11', os.arch: 'amd64', os.version: '10.0', java.version: '17.0.12'
+Driver info: org.openqa.selenium.firefox.FirefoxDriver
+Capabilities {acceptInsecureCerts: true, browserName: firefox, browserVersion: 161.0.1, moz:accessibilityChecks: false, moz:buildID: 20261130185826, moz:geckodriverVersion: 0.37.1, moz:headless: true, moz:platformVersion: 10.0, moz:processID: 34864, moz:profile: C:\Users\ASUSVI~1\AppData\L..., moz:shutdownTimeout: 73000, moz:webdriverClick: true, moz:windowless: false, pageLoadStrategy: normal, platformName: windows, proxy: Proxy(), setWindowRect: true, strictFileInteractability: false, timeouts: {implicit: 0, pageLoad: 300000, script: 30000}, unhandledPromptBehavior: dismiss and notify, userAgent: Mozilla/5.0 (Windows NT 10....}
+Session ID: 63e07bf5-8996-4a2d-ad07-3aa80b8b9e32
+	at org.openqa.selenium.support.ui.WebDriverWait.timeoutException(WebDriverWait.java:85)
+	at org.openqa.selenium.support.ui.FluentWait.until(FluentWait.java:234)
+	at hcmute.edu.vn.backend.MOD.TCMOD034Test.reportHideAndPostDisappears(TCMOD034Test.java:61)
+
+[INFO] Running hcmute.edu.vn.backend.NFR.TCNFR005Test
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.57 s -- in hcmute.edu.vn.backend.NFR.TCNFR005Test
+[INFO] Running hcmute.edu.vn.backend.TRIP.TCTRIP002Test
+D?n d?p: x�a chuy?n �i 6 ? HTTP 200
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.61 s -- in hcmute.edu.vn.backend.TRIP.TCTRIP002Test
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   TCAUTH031Test.protectedPageAfterLogoutRedirectsToLogin:57 
+Expecting actual:
+  "http://localhost:5174/home"
+to contain:
+  "/login" 
+[ERROR] Errors: 
+[ERROR]   TCMOD034Test.reportHideAndPostDisappears:61 � Timeout Expected condition failed: waiting for presence of element found by By.cssSelector: article
+(tried for 15 seconds with 500 milliseconds interval)
+Build info: version: '4.43.0', revision: 'dd0f534'
+System info: os.name: 'Windows 11', os.arch: 'amd64', os.version: '10.0', java.version: '17.0.12'
+Driver info: org.openqa.selenium.firefox.FirefoxDriver
+Capabilities {acceptInsecureCerts: true, browserName: firefox, browserVersion: 161.0.1, moz:accessibilityChecks: false, moz:buildID: 20261130185826, moz:geckodriverVersion: 0.37.1, moz:headless: true, moz:platformVersion: 10.0, moz:processID: 34864, moz:profile: C:\Users\ASUSVI~1\AppData\L..., moz:shutdownTimeout: 73000, moz:webdriverClick: true, moz:windowless: false, pageLoadStrategy: normal, platformName: windows, proxy: Proxy(), setWindowRect: true, strictFileInteractability: false, timeouts: {implicit: 0, pageLoad: 300000, script: 30000}, unhandledPromptBehavior: dismiss and notify, userAgent: Mozilla/5.0 (Windows NT 10....}
+Session ID: 63e07bf5-8996-4a2d-ad07-3aa80b8b9e32
+[INFO] 
+[ERROR] Tests run: 10, Failures: 1, Errors: 1, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  04:37 min
+[INFO] Finished at: 2026-12-09T14:16:33+07:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project Backend: There are test failures.
+[ERROR] 
+[ERROR] See D:\MY DOCUMENTS\4th_year\TLCN\TravelPlatform-Backend\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+Đã lưu dữ liệu độ phủ: /d/MY DOCUMENTS/4th_year/TLCN/TravelPlatform-Backend/target/jacoco-e2e.exec
+Kết quả E2E: 1 (0 = tất cả pass). Báo cáo: target/surefire-reports, ảnh: target/e2e-screenshots
+exit=1

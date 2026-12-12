@@ -1,0 +1,495 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TripService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Backend</a> &gt; <a href="index.source.html" class="el_package">hcmute.edu.vn.backend.service</a> &gt; <span class="el_source">TripService.java</span></div><h1>TripService.java</h1><pre class="source lang-java linenums">package hcmute.edu.vn.backend.service;
+
+import hcmute.edu.vn.backend.entity.TripDay;
+import java.util.Objects;
+import java.util.Map;
+import java.util.LinkedHashMap;
+import java.util.Comparator;
+import hcmute.edu.vn.backend.dto.MyTripResponse;
+import hcmute.edu.vn.backend.dto.TripNotesRequest;
+import hcmute.edu.vn.backend.dto.TripInfoRequest;
+import hcmute.edu.vn.backend.dto.TripRequest;
+import hcmute.edu.vn.backend.dto.TripSummaryResponse;
+import hcmute.edu.vn.backend.entity.*;
+import hcmute.edu.vn.backend.repository.*;
+import jakarta.transaction.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.*;
+
+@Service
+<span class="fc" id="L25">public class TripService {</span>
+
+    @Autowired
+    private TripRepository tripRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private TripDayRepository tripDayRepository;
+
+    @Autowired
+    private TripDestinationRepository tripDestinationRepository;
+
+    @Autowired
+    private TripMemberRepository tripMemberRepository;
+
+    @Autowired
+    private FollowRepository followRepository;
+
+    @Autowired
+    private TripInvitationService invitationService;
+
+    @Autowired
+    private TripAccessService accessService;
+
+    @Autowired
+    private TripActivityService activityService;
+
+    @Autowired
+    private TripCloneService tripCloneService;
+
+<span class="fc" id="L57">    private static final Set&lt;String&gt; VISIBILITIES =</span>
+<span class="fc" id="L58">            Set.of(&quot;PUBLIC&quot;, &quot;FOLLOWERS&quot;, &quot;FRIENDS&quot;, &quot;PRIVATE&quot;);</span>
+
+    /** Độ dài tối đa của 1 chuyến đi (khớp giới hạn chọn ngày ở frontend). */
+    public static final int MAX_TRIP_DAYS = 60;
+
+    // 1. Logic tạo chuyến đi mới (Tích hợp tự động tạo Ngày + Thêm Bạn đồng hành)
+    @Transactional
+    public Trip createTrip(TripRequest request, String userEmail) throws Exception {
+<span class="fc" id="L66">        User owner = userRepository.findByEmail(userEmail)</span>
+<span class="pc" id="L67">                .orElseThrow(() -&gt; new Exception(&quot;Không tìm thấy người dùng hiện tại&quot;));</span>
+
+        // BUG-3: chỉ có một trong hai ngày thì trước đây bị bỏ qua và sinh 1 ngày mang ngày hôm nay
+<span class="fc bfc" id="L70" title="All 6 branches covered.">        if ((request.getStartDate() == null) != (request.getEndDate() == null)) {</span>
+<span class="fc" id="L71">            throw new Exception(&quot;Vui lòng chọn cả ngày bắt đầu và ngày kết thúc&quot;);</span>
+        }
+        // BUG-4: ngân sách lúc tạo phải theo cùng quy tắc với updateBudget
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        if (request.getTotalBudget() != null) {</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">            if (request.getTotalBudget().signum() &lt; 0) {</span>
+<span class="fc" id="L76">                throw new Exception(&quot;Ngân sách phải lớn hơn hoặc bằng 0&quot;);</span>
+            }
+<span class="fc bfc" id="L78" title="All 2 branches covered.">            if (request.getTotalBudget().compareTo(MAX_MONEY) &gt; 0) {</span>
+<span class="fc" id="L79">                throw new Exception(&quot;Ngân sách quá lớn&quot;);</span>
+            }
+        }
+        // BUG-5: cột title là VARCHAR(255); trước đây tên dài trả lỗi CSDL thô
+<span class="fc bfc" id="L83" title="All 4 branches covered.">        if (request.getTitle() != null &amp;&amp; request.getTitle().trim().length() &gt; 255) {</span>
+<span class="fc" id="L84">            throw new Exception(&quot;Tên chuyến đi dài tối đa 255 ký tự&quot;);</span>
+        }
+        // BUG-9: cột destination là VARCHAR(255); trước đây điểm đến dài rơi xuống lỗi CSDL &quot;Data too long&quot;
+<span class="pc bpc" id="L87" title="1 of 4 branches missed.">        if (request.getDestination() != null &amp;&amp; request.getDestination().length() &gt; 255) {</span>
+<span class="fc" id="L88">            throw new Exception(&quot;Điểm đến dài tối đa 255 ký tự&quot;);</span>
+        }
+
+<span class="pc bpc" id="L91" title="1 of 4 branches missed.">        if (request.getStartDate() != null &amp;&amp; request.getEndDate() != null) {</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">            if (request.getEndDate().isBefore(request.getStartDate())) {</span>
+<span class="fc" id="L93">                throw new Exception(&quot;Ngày kết thúc không được nhỏ hơn ngày bắt đầu&quot;);</span>
+            }
+<span class="fc bfc" id="L95" title="All 2 branches covered.">            if (ChronoUnit.DAYS.between(request.getStartDate(), request.getEndDate()) + 1 &gt; MAX_TRIP_DAYS) {</span>
+<span class="fc" id="L96">                throw new Exception(&quot;Chuyến đi dài tối đa &quot; + MAX_TRIP_DAYS + &quot; ngày.&quot;);</span>
+            }
+        }
+
+        // Kiểm tra email bạn đồng hành TRƯỚC khi tạo gì cả: email sai định dạng / quá nhiều
+        // người thì báo lỗi ngay. Email chưa có tài khoản vẫn hợp lệ (họ sẽ nhận thư mời).
+<span class="fc" id="L102">        List&lt;String&gt; inviteEmails = invitationService.prepareEmails(request.getCompanionEmails(), owner);</span>
+
+<span class="fc" id="L104">        Trip trip = new Trip();</span>
+<span class="fc" id="L105">        trip.setUser(owner);</span>
+<span class="fc" id="L106">        trip.setDestination(request.getDestination());</span>
+
+<span class="fc bfc" id="L108" title="All 4 branches covered.">        String finalTitle = (request.getTitle() != null &amp;&amp; !request.getTitle().trim().isEmpty())</span>
+<span class="fc" id="L109">                ? request.getTitle().trim()</span>
+<span class="pc bpc" id="L110" title="1 of 2 branches missed.">                : &quot;Chuyến đi đến &quot; + (request.getDestination() != null ? request.getDestination() : &quot;vùng đất mới&quot;);</span>
+        // Tên tự sinh từ điểm đến dài (gần 255 ký tự) có thể vượt cột title VARCHAR(255): cắt bớt
+<span class="fc bfc" id="L112" title="All 2 branches covered.">        if (finalTitle.length() &gt; 255) finalTitle = finalTitle.substring(0, 255).trim();</span>
+<span class="fc" id="L113">        trip.setTitle(finalTitle);</span>
+
+<span class="fc" id="L115">        trip.setStartDate(request.getStartDate());</span>
+<span class="fc" id="L116">        trip.setEndDate(request.getEndDate());</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        trip.setTotalBudget(request.getTotalBudget() != null ? request.getTotalBudget() : BigDecimal.ZERO);</span>
+
+        // visibility là nguồn sự thật duy nhất. Trước đây cờ isPublic từ client có thể
+        // làm chuyến đi PRIVATE vẫn bị coi là công khai.
+<span class="pc bpc" id="L121" title="1 of 4 branches missed.">        String visibility = (request.getVisibility() == null || request.getVisibility().isBlank())</span>
+<span class="fc" id="L122">                ? &quot;PRIVATE&quot;</span>
+<span class="fc" id="L123">                : parseVisibility(request.getVisibility());</span>
+<span class="fc" id="L124">        applyVisibility(trip, visibility);</span>
+
+        // QUAN TRỌNG: Khởi tạo danh sách ngay từ đầu để tránh lỗi Null và OrphanRemoval của Hibernate
+<span class="fc" id="L127">        trip.setTripDays(new ArrayList&lt;&gt;());</span>
+<span class="fc" id="L128">        trip.setMembers(new ArrayList&lt;&gt;());</span>
+
+        // --- BƯỚC A: CHỦ CHUYẾN ĐI LÀ THÀNH VIÊN ĐẦU TIÊN ---
+<span class="fc" id="L131">        TripMember ownerMember = new TripMember();</span>
+<span class="fc" id="L132">        ownerMember.setTrip(trip);</span>
+<span class="fc" id="L133">        ownerMember.setUser(owner);</span>
+<span class="fc" id="L134">        ownerMember.setRole(&quot;OWNER&quot;);</span>
+<span class="fc" id="L135">        ownerMember.setStatus(&quot;ACCEPTED&quot;);</span>
+<span class="fc" id="L136">        trip.getMembers().add(ownerMember); // Đưa vào mảng thay vì gọi Repository.save()</span>
+
+        // Bạn đồng hành KHÔNG bị thêm thẳng vào chuyến đi: họ nhận email mời và chỉ trở thành
+        // thành viên khi bấm &quot;Tham gia&quot;. Vì vậy lúc tạo, chuyến đi mới có 1 thành viên (chủ).
+<span class="fc" id="L140">        trip.setMemberCount(1);</span>
+
+        // --- BƯỚC B: TỰ ĐỘNG SINH CÁC NGÀY (TRIP_DAYS) ---
+<span class="pc bpc" id="L143" title="1 of 4 branches missed.">        if (request.getStartDate() != null &amp;&amp; request.getEndDate() != null) {</span>
+<span class="fc" id="L144">            long totalDays = ChronoUnit.DAYS.between(request.getStartDate(), request.getEndDate()) + 1;</span>
+
+<span class="fc bfc" id="L146" title="All 2 branches covered.">            for (int i = 0; i &lt; totalDays; i++) {</span>
+<span class="fc" id="L147">                TripDay day = new TripDay();</span>
+<span class="fc" id="L148">                day.setTrip(trip);</span>
+<span class="fc" id="L149">                day.setDayNumber(i + 1);</span>
+<span class="fc" id="L150">                day.setDayDate(request.getStartDate().plusDays(i));</span>
+<span class="fc" id="L151">                trip.getTripDays().add(day); // Đưa vào mảng</span>
+            }
+<span class="fc" id="L153">        } else {</span>
+<span class="fc" id="L154">            TripDay defaultDay = new TripDay();</span>
+<span class="fc" id="L155">            defaultDay.setTrip(trip);</span>
+<span class="fc" id="L156">            defaultDay.setDayNumber(1);</span>
+<span class="fc" id="L157">            defaultDay.setDayDate(LocalDate.now());</span>
+<span class="fc" id="L158">            trip.getTripDays().add(defaultDay);</span>
+        }
+
+        // BƯỚC C: LƯU TOÀN BỘ BẰNG 1 LỆNH DUY NHẤT
+        // Nhờ CascadeType.ALL, Hibernate sẽ tự động lặp qua mảng Members và TripDays để INSERT xuống Database
+<span class="fc" id="L163">        Trip savedTrip = tripRepository.save(trip);</span>
+
+        // BƯỚC D: TẠO LỜI MỜI + GỬI EMAIL (email chỉ gửi sau khi giao dịch commit thành công)
+<span class="fc" id="L166">        invitationService.invite(savedTrip, owner, inviteEmails, &quot;EDITOR&quot;);</span>
+
+<span class="fc" id="L168">        return savedTrip;</span>
+    }
+
+    // 2. Logic lấy danh sách chuyến đi của &quot;Tôi&quot;
+    public List&lt;MyTripResponse&gt; getMyTrips(String userEmail) throws Exception {
+<span class="fc" id="L173">        User user = userRepository.findByEmail(userEmail)</span>
+<span class="fc" id="L174">                .orElseThrow(() -&gt; new Exception(&quot;Không tìm thấy người dùng hiện tại&quot;));</span>
+
+<span class="fc" id="L176">        List&lt;MyTripResponse&gt; trips = tripRepository.findMyTrips(user.getId());</span>
+<span class="fc" id="L177">        Map&lt;Long, Integer&gt; places = placeCounts(trips.stream().map(MyTripResponse::getId).toList());</span>
+<span class="fc" id="L178">        Map&lt;Long, String&gt; roles = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L179" title="All 2 branches covered.">        for (Object[] row : tripMemberRepository.findRolesOfUser(user.getId())) {</span>
+<span class="fc" id="L180">            roles.put((Long) row[0], (String) row[1]);</span>
+<span class="fc" id="L181">        }</span>
+<span class="fc bfc" id="L182" title="All 2 branches covered.">        for (MyTripResponse trip : trips) {</span>
+<span class="fc" id="L183">            trip.setPlaceCount(places.getOrDefault(trip.getId(), 0));</span>
+<span class="fc bfc" id="L184" title="All 2 branches covered.">            trip.setMyRole(user.getId().equals(trip.getUser().id()) ? &quot;OWNER&quot; : roles.getOrDefault(trip.getId(), &quot;MEMBER&quot;));</span>
+<span class="fc" id="L185">        }</span>
+<span class="fc" id="L186">        return trips;</span>
+    }
+
+    // 3. Lấy chi tiết toàn bộ chuyến đi (Cho phép Chủ sở hữu, Bạn đồng hành hoặc chuyến đi Public/Friends xem)
+    public Trip getTripDetails(Long tripId, String userEmail) throws Exception {
+<span class="fc" id="L191">        Trip trip = tripRepository.findById(tripId)</span>
+<span class="fc" id="L192">                .orElseThrow(() -&gt; new TripAccessException(org.springframework.http.HttpStatus.NOT_FOUND,</span>
+                        &quot;Không tìm thấy chuyến đi&quot;));
+
+<span class="fc" id="L195">        User viewer = userRepository.findByEmail(userEmail).orElse(null);</span>
+<span class="fc bfc" id="L196" title="All 2 branches covered.">        if (!canView(trip, viewer, relationOf(viewer, trip.getUser()))) {</span>
+<span class="fc" id="L197">            throw new TripAccessException(org.springframework.http.HttpStatus.FORBIDDEN,</span>
+                    &quot;Bạn không có quyền xem chuyến đi này&quot;);
+        }
+<span class="fc" id="L200">        return trip;</span>
+    }
+
+    // 3a. Danh sách chuyến đi của MỘT NGƯỜI (trang cá nhân), chỉ trả những chuyến
+    //     mà người xem được phép thấy. viewerEmail = null nghĩa là khách.
+    public List&lt;TripSummaryResponse&gt; getUserTrips(String targetUsername, String viewerEmail) throws Exception {
+<span class="fc" id="L206">        User target = userRepository.findByUsername(targetUsername)</span>
+<span class="fc" id="L207">                .orElseThrow(() -&gt; new Exception(&quot;Không tìm thấy người dùng&quot;));</span>
+
+<span class="fc bfc" id="L209" title="All 2 branches covered.">        User viewer = (viewerEmail != null)</span>
+<span class="fc" id="L210">                ? userRepository.findByEmail(viewerEmail).orElse(null)</span>
+<span class="fc" id="L211">                : null;</span>
+
+        // Tính quan hệ một lần cho cả danh sách thay vì mỗi chuyến đi
+<span class="fc" id="L214">        ViewerRelation relation = relationOf(viewer, target);</span>
+
+<span class="fc" id="L216">        List&lt;TripSummaryResponse&gt; trips = tripRepository.findByUser_IdOrderByIdDesc(target.getId()).stream()</span>
+<span class="fc" id="L217">                .filter(trip -&gt; canView(trip, viewer, relation))</span>
+<span class="fc" id="L218">                .map(this::toSummary)</span>
+<span class="fc" id="L219">                .toList();</span>
+<span class="fc" id="L220">        Map&lt;Long, Integer&gt; places = placeCounts(trips.stream().map(TripSummaryResponse::getId).toList());</span>
+<span class="fc" id="L221">        trips.forEach(trip -&gt; trip.setPlaceCount(places.getOrDefault(trip.getId(), 0)));</span>
+<span class="fc" id="L222">        return trips;</span>
+    }
+
+    // 3c. Đổi quyền hiển thị (chỉ chủ chuyến đi)
+    @Transactional
+    public String updateVisibility(Long tripId, String visibility, String userEmail) throws Exception {
+<span class="fc" id="L228">        String normalized = parseVisibility(visibility);</span>
+
+<span class="fc" id="L230">        Trip trip = tripRepository.findById(tripId)</span>
+<span class="pc" id="L231">                .orElseThrow(() -&gt; new Exception(&quot;Không tìm thấy chuyến đi&quot;));</span>
+
+<span class="fc bfc" id="L233" title="All 2 branches covered.">        if (!trip.getUser().getEmail().equalsIgnoreCase(userEmail)) {</span>
+<span class="fc" id="L234">            throw new Exception(&quot;Chỉ chủ chuyến đi mới có quyền đổi quyền hiển thị&quot;);</span>
+        }
+
+<span class="fc" id="L237">        applyVisibility(trip, normalized);</span>
+<span class="fc" id="L238">        tripRepository.save(trip);</span>
+<span class="fc" id="L239">        return normalized;</span>
+    }
+
+    // 3b. Cập nhật tổng ngân sách (Chủ chuyến đi hoặc thành viên được phép chỉnh sửa)
+<span class="fc" id="L243">    private static final BigDecimal MAX_MONEY = new BigDecimal(&quot;1000000000000&quot;);</span>
+
+    @Transactional
+    public BigDecimal updateBudget(Long tripId, BigDecimal totalBudget, String userEmail) throws Exception {
+<span class="fc bfc" id="L247" title="All 4 branches covered.">        if (totalBudget == null || totalBudget.signum() &lt; 0) {</span>
+<span class="fc" id="L248">            throw new Exception(&quot;Ngân sách phải lớn hơn hoặc bằng 0&quot;);</span>
+        }
+<span class="fc bfc" id="L250" title="All 2 branches covered.">        if (totalBudget.compareTo(MAX_MONEY) &gt; 0) {</span>
+<span class="fc" id="L251">            throw new Exception(&quot;Ngân sách quá lớn&quot;);</span>
+        }
+
+<span class="fc" id="L254">        Trip trip = tripRepository.findById(tripId)</span>
+<span class="pc" id="L255">                .orElseThrow(() -&gt; new Exception(&quot;Không tìm thấy chuyến đi&quot;));</span>
+
+        // Chủ chuyến đi hoặc tripmate được chỉnh sửa (người chỉ xem bị từ chối)
+<span class="fc" id="L258">        accessService.requireEdit(trip, userEmail);</span>
+
+<span class="fc" id="L260">        BigDecimal oldBudget = trip.getTotalBudget();</span>
+<span class="fc" id="L261">        trip.setTotalBudget(totalBudget);</span>
+<span class="fc" id="L262">        tripRepository.save(trip);</span>
+<span class="pc bpc" id="L263" title="1 of 4 branches missed.">        if (oldBudget == null || oldBudget.compareTo(totalBudget) != 0) {</span>
+<span class="fc" id="L264">            activityService.logCoalesced(trip, userEmail, TripActivityService.BUDGET_CHANGED, &quot;TRIP&quot;, trip.getId(),</span>
+<span class="fc" id="L265">                    null, totalBudget.stripTrailingZeros().toPlainString());</span>
+        }
+<span class="fc" id="L267">        return trip.getTotalBudget();</span>
+    }
+
+    // 3c. Sửa tên / điểm đến / ngày đi. Đổi ngày: các ngày giữ nguyên nội dung và được đánh lại ngày;
+    //     chuyến dài ra thì thêm ngày trống ở cuối; ngắn lại chỉ khi các ngày bị bỏ không còn địa điểm.
+    @Transactional
+    public Trip updateTripInfo(Long tripId, TripInfoRequest request, String userEmail) throws Exception {
+<span class="fc bfc" id="L274" title="All 2 branches covered.">        if (request == null) throw new Exception(&quot;Thiếu thông tin cần sửa&quot;);</span>
+<span class="fc" id="L275">        Trip trip = accessService.requireEdit(tripId, userEmail);</span>
+<span class="fc" id="L276">        List&lt;String&gt; changes = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L278" title="All 2 branches covered.">        if (request.title() != null) {</span>
+<span class="fc" id="L279">            String title = request.title().trim();</span>
+<span class="fc bfc" id="L280" title="All 2 branches covered.">            if (title.isEmpty()) throw new Exception(&quot;Tên chuyến đi không được để trống&quot;);</span>
+<span class="fc bfc" id="L281" title="All 2 branches covered.">            if (title.length() &gt; 255) throw new Exception(&quot;Tên chuyến đi dài tối đa 255 ký tự&quot;);</span>
+<span class="fc bfc" id="L282" title="All 2 branches covered.">            if (!title.equals(trip.getTitle())) { trip.setTitle(title); changes.add(&quot;tên&quot;); }</span>
+        }
+<span class="fc bfc" id="L284" title="All 2 branches covered.">        if (request.destination() != null) {</span>
+<span class="fc" id="L285">            String destination = request.destination().trim();</span>
+<span class="fc bfc" id="L286" title="All 2 branches covered.">            if (destination.length() &gt; 255) throw new Exception(&quot;Điểm đến dài tối đa 255 ký tự&quot;);</span>
+<span class="fc bfc" id="L287" title="All 2 branches covered.">            String value = destination.isEmpty() ? null : destination;</span>
+<span class="pc bpc" id="L288" title="1 of 2 branches missed.">            if (!Objects.equals(value, trip.getDestination())) { trip.setDestination(value); changes.add(&quot;điểm đến&quot;); }</span>
+        }
+
+<span class="fc" id="L291">        LocalDate start = request.startDate(), end = request.endDate();</span>
+<span class="pc bpc" id="L292" title="1 of 4 branches missed.">        if (start != null || end != null) {</span>
+<span class="pc bpc" id="L293" title="1 of 4 branches missed.">            if (start == null || end == null) throw new Exception(&quot;Vui lòng chọn cả ngày bắt đầu và ngày kết thúc&quot;);</span>
+<span class="fc bfc" id="L294" title="All 2 branches covered.">            if (end.isBefore(start)) throw new Exception(&quot;Ngày kết thúc không được nhỏ hơn ngày bắt đầu&quot;);</span>
+<span class="fc" id="L295">            int length = (int) ChronoUnit.DAYS.between(start, end) + 1;</span>
+<span class="fc bfc" id="L296" title="All 2 branches covered.">            if (length &gt; MAX_TRIP_DAYS) throw new Exception(&quot;Chuyến đi dài tối đa &quot; + MAX_TRIP_DAYS + &quot; ngày.&quot;);</span>
+<span class="pc bpc" id="L297" title="1 of 4 branches missed.">            if (!start.equals(trip.getStartDate()) || !end.equals(trip.getEndDate())) {</span>
+<span class="fc" id="L298">                resizeDays(trip, start, length);</span>
+<span class="fc" id="L299">                trip.setStartDate(start);</span>
+<span class="fc" id="L300">                trip.setEndDate(end);</span>
+<span class="fc" id="L301">                changes.add(&quot;ngày đi&quot;);</span>
+            }
+        }
+
+<span class="fc" id="L305">        Trip saved = tripRepository.save(trip);</span>
+<span class="fc bfc" id="L306" title="All 2 branches covered.">        if (!changes.isEmpty()) {</span>
+<span class="fc" id="L307">            activityService.log(saved, userEmail, TripActivityService.TRIP_INFO_CHANGED, &quot;TRIP&quot;, saved.getId(),</span>
+<span class="fc" id="L308">                    saved.getTitle(), String.join(&quot;, &quot;, changes));</span>
+        }
+<span class="fc" id="L310">        return saved;</span>
+    }
+
+    /** Đặt lại số ngày của chuyến đi theo độ dài mới (giữ nội dung các ngày còn lại). */
+    private void resizeDays(Trip trip, LocalDate start, int length) throws Exception {
+<span class="pc bpc" id="L315" title="1 of 2 branches missed.">        if (trip.getTripDays() == null) trip.setTripDays(new ArrayList&lt;&gt;());</span>
+<span class="fc" id="L316">        List&lt;TripDay&gt; days = new ArrayList&lt;&gt;(trip.getTripDays());</span>
+<span class="fc" id="L317">        days.sort(Comparator.comparing(TripDay::getDayNumber, Comparator.nullsLast(Integer::compare)));</span>
+
+<span class="fc bfc" id="L319" title="All 2 branches covered.">        List&lt;TripDay&gt; dropped = days.size() &gt; length ? new ArrayList&lt;&gt;(days.subList(length, days.size())) : List.of();</span>
+<span class="fc" id="L320">        List&lt;String&gt; busy = dropped.stream()</span>
+<span class="pc bpc" id="L321" title="1 of 4 branches missed.">                .filter(d -&gt; d.getDestinations() != null &amp;&amp; !d.getDestinations().isEmpty())</span>
+<span class="fc" id="L322">                .map(d -&gt; String.valueOf(d.getDayNumber())).toList();</span>
+<span class="fc bfc" id="L323" title="All 2 branches covered.">        if (!busy.isEmpty()) {</span>
+<span class="fc" id="L324">            throw new Exception(&quot;Ngày &quot; + String.join(&quot;, &quot;, busy)</span>
+                    + &quot; vẫn còn địa điểm. Hãy chuyển hoặc xóa các địa điểm đó trước khi rút ngắn chuyến đi.&quot;);
+        }
+<span class="fc" id="L327">        trip.getTripDays().removeAll(dropped);</span>
+
+<span class="fc bfc" id="L329" title="All 2 branches covered.">        for (int i = 0; i &lt; length; i++) {</span>
+            TripDay day;
+<span class="fc bfc" id="L331" title="All 2 branches covered.">            if (i &lt; days.size()) {</span>
+<span class="fc" id="L332">                day = days.get(i);</span>
+            } else {
+<span class="fc" id="L334">                day = new TripDay();</span>
+<span class="fc" id="L335">                day.setTrip(trip);</span>
+<span class="fc" id="L336">                trip.getTripDays().add(day);</span>
+            }
+<span class="fc" id="L338">            day.setDayNumber(i + 1);</span>
+<span class="fc" id="L339">            day.setDayDate(start.plusDays(i));</span>
+        }
+<span class="fc" id="L341">    }</span>
+
+    // 3d. Lưu ghi chú + các mục tùy chỉnh (ai sửa được chuyến đi thì sửa được ghi chú)
+    @Transactional
+    public Trip updateNotes(Long tripId, TripNotesRequest request, String userEmail) throws Exception {
+<span class="fc" id="L346">        Trip trip = accessService.requireEdit(tripId, userEmail);</span>
+<span class="pc bpc" id="L347" title="1 of 2 branches missed.">        String notes = request == null ? null : request.notes();</span>
+<span class="fc bfc" id="L348" title="All 4 branches covered.">        if (notes != null &amp;&amp; notes.length() &gt; 20000) throw new Exception(&quot;Ghi chú dài tối đa 20.000 ký tự&quot;);</span>
+        List&lt;TripNotesRequest.Section&gt; sections =
+<span class="pc bpc" id="L350" title="2 of 4 branches missed.">                request == null || request.sections() == null ? List.of() : request.sections();</span>
+<span class="fc bfc" id="L351" title="All 2 branches covered.">        if (sections.size() &gt; 30) throw new Exception(&quot;Tối đa 30 mục tùy chỉnh&quot;);</span>
+<span class="fc" id="L352">        List&lt;Map&lt;String, String&gt;&gt; clean = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L353" title="All 2 branches covered.">        for (TripNotesRequest.Section s : sections) {</span>
+<span class="pc bpc" id="L354" title="2 of 4 branches missed.">            String title = s == null || s.title() == null ? &quot;&quot; : s.title().trim();</span>
+<span class="pc bpc" id="L355" title="2 of 4 branches missed.">            String content = s == null || s.content() == null ? &quot;&quot; : s.content();</span>
+<span class="fc bfc" id="L356" title="All 2 branches covered.">            if (title.length() &gt; 200) throw new Exception(&quot;Tiêu đề mục dài tối đa 200 ký tự&quot;);</span>
+<span class="pc bpc" id="L357" title="1 of 2 branches missed.">            if (content.length() &gt; 10000) throw new Exception(&quot;Nội dung mỗi mục dài tối đa 10.000 ký tự&quot;);</span>
+<span class="fc" id="L358">            Map&lt;String, String&gt; row = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L359">            row.put(&quot;title&quot;, title);</span>
+<span class="fc" id="L360">            row.put(&quot;content&quot;, content);</span>
+<span class="fc" id="L361">            clean.add(row);</span>
+<span class="fc" id="L362">        }</span>
+<span class="fc bfc" id="L363" title="All 2 branches covered.">        String json = clean.isEmpty() ? null : NOTES_JSON.writeValueAsString(clean);</span>
+<span class="pc bpc" id="L364" title="1 of 4 branches missed.">        String cleanNotes = notes == null || notes.isBlank() ? null : notes;</span>
+<span class="pc bpc" id="L365" title="3 of 4 branches missed.">        boolean changed = !Objects.equals(cleanNotes, trip.getNotes()) || !Objects.equals(json, trip.getNoteSections());</span>
+<span class="fc" id="L366">        trip.setNotes(cleanNotes);</span>
+<span class="fc" id="L367">        trip.setNoteSections(json);</span>
+<span class="fc" id="L368">        Trip saved = tripRepository.save(trip);</span>
+<span class="pc bpc" id="L369" title="1 of 2 branches missed.">        if (changed) {</span>
+<span class="fc" id="L370">            activityService.logCoalesced(saved, userEmail, TripActivityService.TRIP_NOTES_CHANGED, &quot;TRIP&quot;,</span>
+<span class="fc" id="L371">                    saved.getId(), null, null);</span>
+        }
+<span class="fc" id="L373">        return saved;</span>
+    }
+
+<span class="fc" id="L376">    private static final tools.jackson.databind.ObjectMapper NOTES_JSON = new tools.jackson.databind.ObjectMapper();</span>
+
+    // 4. Nhân bản lịch trình: ai XEM được chuyến đi (theo quyền hiển thị) thì được sao chép.
+    //    Chuyến đi Riêng tư chỉ chủ và bạn đồng hành sao chép được.
+    @Transactional
+    public Trip cloneTrip(Long originalTripId, String currentUserEmail) throws Exception {
+<span class="fc" id="L382">        User currentUser = userRepository.findByEmail(currentUserEmail)</span>
+<span class="fc" id="L383">                .orElseThrow(() -&gt; new Exception(&quot;Không tìm thấy người dùng hiện tại&quot;));</span>
+
+<span class="fc" id="L385">        Trip originalTrip = tripRepository.findById(originalTripId)</span>
+<span class="fc" id="L386">                .orElseThrow(() -&gt; new Exception(&quot;Không tìm thấy chuyến đi gốc để sao chép&quot;));</span>
+
+<span class="pc bpc" id="L388" title="1 of 2 branches missed.">        if (!canView(originalTrip, currentUser)) {</span>
+<span class="fc" id="L389">            throw new Exception(&quot;Bạn không có quyền sao chép chuyến đi này&quot;);</span>
+        }
+
+<span class="nc" id="L392">        Trip saved = tripCloneService.copy(originalTrip, currentUser, null, null);</span>
+<span class="nc" id="L393">        return getTripDetails(saved.getId(), currentUserEmail);</span>
+    }
+
+    // 5. Xóa chuyến đi (chỉ chủ chuyến đi mới được xóa)
+    @Transactional
+    public void deleteTrip(Long tripId, String userEmail) throws Exception {
+<span class="fc" id="L399">        Trip trip = tripRepository.findById(tripId)</span>
+<span class="pc" id="L400">                .orElseThrow(() -&gt; new Exception(&quot;Không tìm thấy chuyến đi&quot;));</span>
+
+<span class="fc bfc" id="L402" title="All 2 branches covered.">        if (!trip.getUser().getEmail().equalsIgnoreCase(userEmail)) {</span>
+<span class="fc" id="L403">            throw new Exception(&quot;Chỉ chủ chuyến đi mới có quyền xóa chuyến đi này&quot;);</span>
+        }
+
+<span class="fc" id="L406">        tripRepository.delete(trip);</span>
+<span class="fc" id="L407">    }</span>
+    // ---------------------------------------------------------------------
+    // QUYỀN HIỂN THỊ (dùng chung ý nghĩa với bài viết)
+    //   PUBLIC    : mọi người
+    //   FOLLOWERS : người đang theo dõi chủ chuyến đi
+    //   FRIENDS   : hai bên theo dõi lẫn nhau
+    //   PRIVATE   : chỉ chủ chuyến đi và các thành viên (bạn đồng hành)
+    // ---------------------------------------------------------------------
+
+<span class="fc" id="L416">    private record ViewerRelation(boolean owner, boolean follows, boolean friend) {}</span>
+
+    private String parseVisibility(String visibility) throws Exception {
+<span class="pc bpc" id="L419" title="1 of 2 branches missed.">        String value = visibility == null ? &quot;&quot; : visibility.trim().toUpperCase();</span>
+<span class="fc bfc" id="L420" title="All 2 branches covered.">        if (!VISIBILITIES.contains(value)) {</span>
+<span class="fc" id="L421">            throw new Exception(&quot;Quyền hiển thị không hợp lệ&quot;);</span>
+        }
+<span class="fc" id="L423">        return value;</span>
+    }
+
+    private void applyVisibility(Trip trip, String visibility) {
+<span class="fc" id="L427">        trip.setVisibility(visibility);</span>
+<span class="fc" id="L428">        boolean isPublic = &quot;PUBLIC&quot;.equals(visibility);</span>
+<span class="fc" id="L429">        trip.setIsPublic(isPublic);</span>
+<span class="fc bfc" id="L430" title="All 2 branches covered.">        trip.setPublicStatus(isPublic ? &quot;APPROVED&quot; : &quot;DRAFT&quot;);</span>
+<span class="fc" id="L431">    }</span>
+
+    private ViewerRelation relationOf(User viewer, User owner) {
+<span class="fc bfc" id="L434" title="All 2 branches covered.">        if (viewer == null) {</span>
+<span class="fc" id="L435">            return new ViewerRelation(false, false, false);</span>
+        }
+<span class="fc bfc" id="L437" title="All 2 branches covered.">        if (viewer.getId().equals(owner.getId())) {</span>
+<span class="fc" id="L438">            return new ViewerRelation(true, false, false);</span>
+        }
+<span class="fc" id="L440">        boolean follows = followRepository.existsByFollowerAndFollowed(viewer, owner);</span>
+<span class="fc bfc" id="L441" title="All 4 branches covered.">        boolean friend = follows &amp;&amp; followRepository.existsByFollowerAndFollowed(owner, viewer);</span>
+<span class="fc" id="L442">        return new ViewerRelation(false, follows, friend);</span>
+    }
+
+    /** Người xem (null = khách) có được xem chuyến đi này không. Dùng chung cho sao chép và bài viết. */
+    public boolean canView(Trip trip, User viewer) {
+<span class="pc bpc" id="L447" title="1 of 4 branches missed.">        return trip != null &amp;&amp; canView(trip, viewer, relationOf(viewer, trip.getUser()));</span>
+    }
+
+    private boolean canView(Trip trip, User viewer, ViewerRelation relation) {
+<span class="fc bfc" id="L451" title="All 2 branches covered.">        if (relation.owner()) return true;</span>
+
+<span class="pc bpc" id="L453" title="1 of 2 branches missed.">        String visibility = trip.getVisibility() == null ? &quot;PRIVATE&quot; : trip.getVisibility().toUpperCase();</span>
+<span class="fc bfc" id="L454" title="All 4 branches covered.">        switch (visibility) {</span>
+            case &quot;PUBLIC&quot;:
+<span class="fc" id="L456">                return true;</span>
+            case &quot;FOLLOWERS&quot;:
+<span class="fc bfc" id="L458" title="All 2 branches covered.">                if (relation.follows()) return true;</span>
+                break;
+            case &quot;FRIENDS&quot;:
+<span class="fc bfc" id="L461" title="All 2 branches covered.">                if (relation.friend()) return true;</span>
+                break;
+            default:
+                break;
+        }
+
+        // Thành viên của chuyến đi luôn được xem (&quot;Only you &amp; mates&quot;)
+<span class="fc bfc" id="L468" title="All 2 branches covered.">        return viewer != null</span>
+<span class="fc bfc" id="L469" title="All 2 branches covered.">                &amp;&amp; tripMemberRepository.existsByTripIdAndUserEmail(trip.getId(), viewer.getEmail());</span>
+    }
+
+    private TripSummaryResponse toSummary(Trip trip) {
+<span class="fc" id="L473">        TripSummaryResponse dto = new TripSummaryResponse();</span>
+<span class="fc" id="L474">        dto.setId(trip.getId());</span>
+<span class="fc" id="L475">        dto.setTitle(trip.getTitle());</span>
+<span class="fc" id="L476">        dto.setDestination(trip.getDestination());</span>
+<span class="fc" id="L477">        dto.setStartDate(trip.getStartDate());</span>
+<span class="fc" id="L478">        dto.setEndDate(trip.getEndDate());</span>
+<span class="fc" id="L479">        dto.setVisibility(trip.getVisibility());</span>
+<span class="fc" id="L480">        dto.setMemberCount(trip.getMemberCount());</span>
+<span class="fc" id="L481">        dto.setCoverImageUrl(trip.getCoverImageUrl());</span>
+<span class="fc" id="L482">        return dto;</span>
+    }
+
+    /** Số địa điểm của từng chuyến đi, đếm bằng một câu SQL (không tải lịch trình). */
+    private Map&lt;Long, Integer&gt; placeCounts(List&lt;Long&gt; tripIds) {
+<span class="fc" id="L487">        Map&lt;Long, Integer&gt; counts = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L488" title="All 2 branches covered.">        if (tripIds.isEmpty()) return counts;</span>
+<span class="fc bfc" id="L489" title="All 2 branches covered.">        for (Object[] row : tripDestinationRepository.countByTripIds(tripIds)) {</span>
+<span class="fc" id="L490">            counts.put((Long) row[0], ((Number) row[1]).intValue());</span>
+<span class="fc" id="L491">        }</span>
+<span class="fc" id="L492">        return counts;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

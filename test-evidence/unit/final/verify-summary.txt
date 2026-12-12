@@ -1,0 +1,44 @@
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 38.58 s -- in hcmute.edu.vn.backend.AUTH.AuthServiceIntegrationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.146 s -- in hcmute.edu.vn.backend.BackendApplicationTests
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.028 s -- in hcmute.edu.vn.backend.config.ApiErrorsTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.141 s -- in hcmute.edu.vn.backend.i18n.I18nTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.315 s -- in hcmute.edu.vn.backend.ITIN.ItineraryIntegrationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.28 s -- in hcmute.edu.vn.backend.MEM.MemberFlowIntegrationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.679 s -- in hcmute.edu.vn.backend.MOD.ModerationFlowIntegrationTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.030 s -- in hcmute.edu.vn.backend.security.AuthRateLimiterTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.323 s -- in hcmute.edu.vn.backend.security.AuthTokenFilterJwtTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in hcmute.edu.vn.backend.security.AuthTokenFilterTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.244 s -- in hcmute.edu.vn.backend.security.JwtUtilsTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.340 s -- in hcmute.edu.vn.backend.service.AdminUserServiceTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.472 s -- in hcmute.edu.vn.backend.service.AuthServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in hcmute.edu.vn.backend.service.ChatIntentEnglishTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in hcmute.edu.vn.backend.service.CommentTreeTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.475 s -- in hcmute.edu.vn.backend.service.ContentTranslationServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.408 s -- in hcmute.edu.vn.backend.service.CustomPinDestinationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in hcmute.edu.vn.backend.service.DemoAccountPolicyTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in hcmute.edu.vn.backend.service.DishPhraseTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in hcmute.edu.vn.backend.service.InputValidationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in hcmute.edu.vn.backend.service.itinerary.ItineraryLocalizerTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.064 s -- in hcmute.edu.vn.backend.service.itinerary.ItineraryOptimizerTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in hcmute.edu.vn.backend.service.MapDataPlaceTest
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.519 s -- in hcmute.edu.vn.backend.service.ModerationServiceTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in hcmute.edu.vn.backend.service.PasswordPolicyTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.133 s -- in hcmute.edu.vn.backend.service.ReportServiceTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.250 s -- in hcmute.edu.vn.backend.service.TripAccessServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.028 s -- in hcmute.edu.vn.backend.service.TripDayServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.028 s -- in AC-ITIN-06 – s?p x?p l?i
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.099 s -- in AC-ITIN-04 – ràng bu?c d? li?u
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.036 s -- in AC-ITIN-03 – thêm ði?m ð?n
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.059 s -- in AC-ITIN-05 – s?a và xóa ði?m ð?n
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.227 s -- in hcmute.edu.vn.backend.service.TripDestinationServiceTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.169 s -- in hcmute.edu.vn.backend.service.TripInvitationServiceTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.362 s -- in hcmute.edu.vn.backend.service.TripManagementServiceTest
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.118 s -- in hcmute.edu.vn.backend.service.TripServiceTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.180 s -- in hcmute.edu.vn.backend.service.TripShareServiceTest
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.169 s -- in hcmute.edu.vn.backend.service.UserServiceTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.167 s -- in hcmute.edu.vn.backend.service.VerificationCodeServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in hcmute.edu.vn.backend.service.weather.WeatherClassifierTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.607 s -- in hcmute.edu.vn.backend.TRIP.TripServiceIntegrationTest
+[INFO] Tests run: 317, Failures: 0, Errors: 0, Skipped: 0
+[INFO] All coverage checks have been met.
+[INFO] BUILD SUCCESS

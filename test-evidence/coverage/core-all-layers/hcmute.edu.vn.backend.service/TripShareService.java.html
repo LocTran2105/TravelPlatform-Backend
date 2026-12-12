@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TripShareService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Backend</a> &gt; <a href="index.source.html" class="el_package">hcmute.edu.vn.backend.service</a> &gt; <span class="el_source">TripShareService.java</span></div><h1>TripShareService.java</h1><pre class="source lang-java linenums">package hcmute.edu.vn.backend.service;
+
+import hcmute.edu.vn.backend.dto.ShareDtos.*;
+import hcmute.edu.vn.backend.entity.Trip;
+import hcmute.edu.vn.backend.entity.TripMember;
+import hcmute.edu.vn.backend.entity.TripShareLink;
+import hcmute.edu.vn.backend.entity.User;
+import hcmute.edu.vn.backend.repository.TripMemberRepository;
+import hcmute.edu.vn.backend.repository.TripRepository;
+import hcmute.edu.vn.backend.repository.TripShareLinkRepository;
+import hcmute.edu.vn.backend.repository.UserRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * Nút Share: link chia sẻ theo vai trò + quản lý bạn đồng hành (tripmate).
+ * Lời mời qua email nằm ở TripInvitationService.
+ */
+@Service
+public class TripShareService {
+
+<span class="fc" id="L32">    private static final Set&lt;String&gt; ROLES = Set.of(&quot;EDITOR&quot;, &quot;VIEWER&quot;);</span>
+    /** Chặn lạm dụng link công khai làm phình danh sách thành viên. */
+    static final int MAX_MEMBERS_PER_TRIP = 200;
+<span class="fc" id="L35">    private static final SecureRandom RANDOM = new SecureRandom();</span>
+
+    private final TripShareLinkRepository linkRepository;
+    private final TripMemberRepository memberRepository;
+    private final TripRepository tripRepository;
+    private final UserRepository userRepository;
+    private final TripInvitationService invitationService;
+    private final TripActivityService activityService;
+
+    public TripShareService(TripShareLinkRepository linkRepository,
+                            TripMemberRepository memberRepository,
+                            TripRepository tripRepository,
+                            UserRepository userRepository,
+                            TripInvitationService invitationService,
+<span class="fc" id="L49">                            TripActivityService activityService) {</span>
+<span class="fc" id="L50">        this.linkRepository = linkRepository;</span>
+<span class="fc" id="L51">        this.memberRepository = memberRepository;</span>
+<span class="fc" id="L52">        this.tripRepository = tripRepository;</span>
+<span class="fc" id="L53">        this.userRepository = userRepository;</span>
+<span class="fc" id="L54">        this.invitationService = invitationService;</span>
+<span class="fc" id="L55">        this.activityService = activityService;</span>
+<span class="fc" id="L56">    }</span>
+
+    // ==================================================================
+    // 1. LINK CHIA SẺ (chỉ chủ chuyến đi)
+    // ==================================================================
+
+    /** Trả 2 token; link nào chưa có thì tạo ngay lần đầu chủ chuyến đi mở modal Share. */
+    @Transactional
+    public ShareLinks getLinks(Long tripId, String ownerEmail) {
+<span class="fc" id="L65">        Trip trip = loadTrip(tripId);</span>
+<span class="fc" id="L66">        requireOwner(trip, ownerEmail);</span>
+<span class="fc" id="L67">        return new ShareLinks(</span>
+<span class="fc" id="L68">                ensureLink(trip, &quot;EDITOR&quot;).getToken(),</span>
+<span class="fc" id="L69">                ensureLink(trip, &quot;VIEWER&quot;).getToken());</span>
+    }
+
+    /** Đổi token của một link: link cũ chết ngay. Thành viên đã vào rồi thì không bị ảnh hưởng. */
+    @Transactional
+    public ShareLinks resetLink(Long tripId, String role, String ownerEmail) {
+<span class="fc" id="L75">        Trip trip = loadTrip(tripId);</span>
+<span class="fc" id="L76">        requireOwner(trip, ownerEmail);</span>
+<span class="fc" id="L77">        String r = normalizeRole(role);</span>
+<span class="fc" id="L78">        TripShareLink link = linkRepository.findByTripIdAndRole(tripId, r).orElse(null);</span>
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">        if (link == null) {</span>
+<span class="nc" id="L80">            ensureLink(trip, r);</span>
+        } else {
+<span class="fc" id="L82">            link.setToken(newToken());</span>
+<span class="fc" id="L83">            linkRepository.save(link);</span>
+        }
+<span class="fc" id="L85">        return new ShareLinks(</span>
+<span class="fc" id="L86">                ensureLink(trip, &quot;EDITOR&quot;).getToken(),</span>
+<span class="fc" id="L87">                ensureLink(trip, &quot;VIEWER&quot;).getToken());</span>
+    }
+
+    private TripShareLink ensureLink(Trip trip, String role) {
+<span class="fc" id="L91">        Optional&lt;TripShareLink&gt; found = linkRepository.findByTripIdAndRole(trip.getId(), role);</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        if (found.isPresent()) return found.get();</span>
+<span class="fc" id="L93">        TripShareLink link = new TripShareLink();</span>
+<span class="fc" id="L94">        link.setTrip(trip);</span>
+<span class="fc" id="L95">        link.setRole(role);</span>
+<span class="fc" id="L96">        link.setToken(newToken());</span>
+<span class="fc" id="L97">        return linkRepository.save(link);</span>
+    }
+
+    // ==================================================================
+    // 2. NGƯỜI CẦM LINK
+    // ==================================================================
+
+    /** Công khai: ai cầm link cũng xem được tên chuyến đi để biết mình sắp tham gia gì. */
+    @Transactional(readOnly = true)
+    public SharePreview preview(String token) {
+<span class="fc" id="L107">        TripShareLink link = findLink(token);</span>
+<span class="fc" id="L108">        Trip trip = link.getTrip();</span>
+<span class="fc" id="L109">        return new SharePreview(trip.getTitle(), trip.getDestination(), trip.getStartDate(), trip.getEndDate(),</span>
+<span class="fc" id="L110">                trip.getUser().getFullName(), link.getRole());</span>
+    }
+
+    /**
+     * Tham gia bằng link (đã đăng nhập). Idempotent: bấm lại không tạo trùng.
+     * Chỉ nâng quyền, không bao giờ hạ quyền; người đã bị chủ chuyến đi xóa thì không tự quay lại bằng link.
+     */
+    @Transactional
+    public JoinResult join(String token, String email) {
+<span class="fc" id="L119">        User user = requireUser(email);</span>
+<span class="fc" id="L120">        TripShareLink link = findLink(token);</span>
+<span class="fc" id="L121">        Trip trip = link.getTrip();</span>
+
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        if (trip.getUser().getId().equals(user.getId())) {</span>
+<span class="fc" id="L124">            return new JoinResult(trip.getId(), &quot;OWNER&quot;, &quot;OWNER&quot;);</span>
+        }
+
+<span class="fc" id="L127">        Optional&lt;TripMember&gt; existing = memberRepository.findByTripIdAndUserId(trip.getId(), user.getId());</span>
+        String status;
+        String finalRole;
+<span class="fc bfc" id="L130" title="All 2 branches covered.">        if (existing.isPresent()) {</span>
+<span class="fc" id="L131">            TripMember member = existing.get();</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">            if (&quot;REMOVED&quot;.equals(member.getStatus())) {</span>
+<span class="fc" id="L133">                throw new InvitationException(HttpStatus.FORBIDDEN,</span>
+                        &quot;Bạn đã bị chủ chuyến đi xóa khỏi chuyến đi này. Hãy nhờ họ mời lại.&quot;);
+            }
+<span class="fc bfc" id="L136" title="All 2 branches covered.">            if (&quot;ACCEPTED&quot;.equals(member.getStatus())) {</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">                if (rank(link.getRole()) &gt; rank(member.getRole())) {</span>
+<span class="fc" id="L138">                    member.setRole(link.getRole());</span>
+<span class="fc" id="L139">                    memberRepository.save(member);</span>
+<span class="fc" id="L140">                    recount(trip);</span>
+<span class="fc" id="L141">                    activityService.log(trip, user, TripActivityService.MEMBER_ROLE_CHANGED, &quot;MEMBER&quot;, user.getId(),</span>
+<span class="fc" id="L142">                            user.getFullName(), effectiveRole(member.getRole()));</span>
+                }
+<span class="fc" id="L144">                status = &quot;ALREADY&quot;;</span>
+            } else {
+<span class="fc" id="L146">                requireCapacity(trip);</span>
+<span class="fc" id="L147">                member.setRole(link.getRole());</span>
+<span class="fc" id="L148">                member.setStatus(&quot;ACCEPTED&quot;);</span>
+<span class="fc" id="L149">                memberRepository.save(member);</span>
+<span class="fc" id="L150">                recount(trip);</span>
+<span class="fc" id="L151">                activityService.log(trip, user, TripActivityService.MEMBER_JOINED, &quot;MEMBER&quot;, user.getId(),</span>
+<span class="fc" id="L152">                        user.getFullName(), effectiveRole(member.getRole()));</span>
+<span class="fc" id="L153">                status = &quot;JOINED&quot;;</span>
+            }
+<span class="fc" id="L155">            finalRole = effectiveRole(member.getRole());</span>
+<span class="fc" id="L156">        } else {</span>
+<span class="fc" id="L157">            requireCapacity(trip);</span>
+<span class="fc" id="L158">            TripMember member = new TripMember();</span>
+<span class="fc" id="L159">            member.setTrip(trip);</span>
+<span class="fc" id="L160">            member.setUser(user);</span>
+<span class="fc" id="L161">            member.setRole(link.getRole());</span>
+<span class="fc" id="L162">            member.setStatus(&quot;ACCEPTED&quot;);</span>
+<span class="fc" id="L163">            memberRepository.save(member);</span>
+<span class="fc" id="L164">            recount(trip);</span>
+<span class="fc" id="L165">            activityService.log(trip, user, TripActivityService.MEMBER_JOINED, &quot;MEMBER&quot;, user.getId(),</span>
+<span class="fc" id="L166">                    user.getFullName(), link.getRole());</span>
+<span class="fc" id="L167">            status = &quot;JOINED&quot;;</span>
+<span class="fc" id="L168">            finalRole = link.getRole();</span>
+        }
+<span class="fc" id="L170">        return new JoinResult(trip.getId(), finalRole, status);</span>
+    }
+
+    // ==================================================================
+    // 3. QUẢN LÝ BẠN ĐỒNG HÀNH
+    // ==================================================================
+
+    /** Chủ chuyến đi và các tripmate đều xem được danh sách (không lộ email). */
+    @Transactional(readOnly = true)
+    public List&lt;MemberInfo&gt; listMembers(Long tripId, String email) {
+<span class="fc" id="L180">        Trip trip = loadTrip(tripId);</span>
+<span class="fc" id="L181">        boolean isOwner = trip.getUser().getEmail().equalsIgnoreCase(email);</span>
+<span class="fc bfc" id="L182" title="All 4 branches covered.">        if (!isOwner &amp;&amp; !memberRepository.existsByTripIdAndUserEmail(tripId, email)) {</span>
+<span class="fc" id="L183">            throw new InvitationException(HttpStatus.FORBIDDEN, &quot;Bạn không phải thành viên của chuyến đi này.&quot;);</span>
+        }
+<span class="fc" id="L185">        List&lt;MemberInfo&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L186">        User owner = trip.getUser();</span>
+<span class="fc" id="L187">        result.add(new MemberInfo(null, owner.getId(), owner.getUsername(), owner.getFullName(),</span>
+<span class="fc" id="L188">                owner.getAvatar(), &quot;OWNER&quot;, true));</span>
+
+<span class="fc" id="L190">        List&lt;TripMember&gt; members = new ArrayList&lt;&gt;(memberRepository.findByTripId(tripId));</span>
+<span class="fc" id="L191">        members.sort(Comparator.comparing(TripMember::getId));</span>
+<span class="fc bfc" id="L192" title="All 2 branches covered.">        for (TripMember m : members) {</span>
+<span class="fc bfc" id="L193" title="All 2 branches covered.">            if (m.getUser().getId().equals(owner.getId())) continue; // dòng OWNER của chính chủ</span>
+<span class="fc" id="L194">            result.add(toInfo(m));</span>
+<span class="fc" id="L195">        }</span>
+<span class="fc" id="L196">        return result;</span>
+    }
+
+    @Transactional
+    public MemberInfo changeRole(Long tripId, Long memberId, String role, String ownerEmail) {
+<span class="fc" id="L201">        Trip trip = loadTrip(tripId);</span>
+<span class="fc" id="L202">        requireOwner(trip, ownerEmail);</span>
+<span class="fc" id="L203">        TripMember member = loadMember(trip, memberId);</span>
+<span class="fc" id="L204">        String newRole = normalizeRole(role);</span>
+<span class="pc bpc" id="L205" title="1 of 2 branches missed.">        boolean changed = !newRole.equals(effectiveRole(member.getRole()));</span>
+<span class="fc" id="L206">        member.setRole(newRole);</span>
+<span class="fc" id="L207">        memberRepository.save(member);</span>
+<span class="fc" id="L208">        recount(trip);</span>
+<span class="pc bpc" id="L209" title="1 of 2 branches missed.">        if (changed) {</span>
+<span class="fc" id="L210">            activityService.log(trip, trip.getUser(), TripActivityService.MEMBER_ROLE_CHANGED, &quot;MEMBER&quot;,</span>
+<span class="fc" id="L211">                    member.getUser().getId(), member.getUser().getFullName(), newRole);</span>
+        }
+<span class="fc" id="L213">        return toInfo(member);</span>
+    }
+
+    /** Xóa khỏi chuyến đi (giữ dòng với trạng thái REMOVED để link cũ không đưa họ quay lại). */
+    @Transactional
+    public void removeMember(Long tripId, Long memberId, String ownerEmail) {
+<span class="fc" id="L219">        Trip trip = loadTrip(tripId);</span>
+<span class="fc" id="L220">        requireOwner(trip, ownerEmail);</span>
+<span class="fc" id="L221">        TripMember member = loadMember(trip, memberId);</span>
+<span class="fc" id="L222">        member.setStatus(&quot;REMOVED&quot;);</span>
+<span class="fc" id="L223">        memberRepository.save(member);</span>
+        // Lời mời còn đang chờ gửi tới người này không được dùng để quay lại chuyến đi
+<span class="fc" id="L225">        invitationService.revokePendingFor(trip, member.getUser());</span>
+<span class="fc" id="L226">        recount(trip);</span>
+<span class="fc" id="L227">        activityService.log(trip, trip.getUser(), TripActivityService.MEMBER_REMOVED, &quot;MEMBER&quot;,</span>
+<span class="fc" id="L228">                member.getUser().getId(), member.getUser().getFullName(), null);</span>
+<span class="fc" id="L229">    }</span>
+
+    /** Thành viên tự rời chuyến đi (chủ chuyến đi không rời được, chỉ xóa chuyến đi). */
+    @Transactional
+    public void leave(Long tripId, String email) {
+<span class="fc" id="L234">        Trip trip = loadTrip(tripId);</span>
+<span class="fc bfc" id="L235" title="All 2 branches covered.">        if (trip.getUser().getEmail().equalsIgnoreCase(email)) {</span>
+<span class="fc" id="L236">            throw new InvitationException(HttpStatus.BAD_REQUEST,</span>
+                    &quot;Chủ chuyến đi không thể rời chuyến đi. Bạn có thể xóa chuyến đi nếu không dùng nữa.&quot;);
+        }
+<span class="fc" id="L239">        User user = requireUser(email);</span>
+<span class="fc" id="L240">        TripMember member = memberRepository.findByTripIdAndUserId(tripId, user.getId())</span>
+<span class="fc" id="L241">                .filter(m -&gt; &quot;ACCEPTED&quot;.equals(m.getStatus()))</span>
+<span class="fc" id="L242">                .orElseThrow(() -&gt; notFound(&quot;Bạn không còn là thành viên của chuyến đi này.&quot;));</span>
+<span class="fc" id="L243">        member.setStatus(&quot;LEFT&quot;);</span>
+<span class="fc" id="L244">        memberRepository.save(member);</span>
+<span class="fc" id="L245">        recount(trip);</span>
+<span class="fc" id="L246">        activityService.log(trip, user, TripActivityService.MEMBER_LEFT, &quot;MEMBER&quot;,</span>
+<span class="fc" id="L247">                user.getId(), user.getFullName(), null);</span>
+<span class="fc" id="L248">    }</span>
+
+    private TripMember loadMember(Trip trip, Long memberId) {
+<span class="fc" id="L251">        TripMember member = memberRepository.findById(memberId)</span>
+<span class="fc" id="L252">                .orElseThrow(() -&gt; notFound(&quot;Không tìm thấy thành viên.&quot;));</span>
+<span class="pc bpc" id="L253" title="1 of 4 branches missed.">        if (!member.getTrip().getId().equals(trip.getId()) || !&quot;ACCEPTED&quot;.equals(member.getStatus())) {</span>
+<span class="fc" id="L254">            throw notFound(&quot;Không tìm thấy thành viên.&quot;);</span>
+        }
+<span class="pc bpc" id="L256" title="1 of 4 branches missed.">        if (member.getUser().getId().equals(trip.getUser().getId()) || &quot;OWNER&quot;.equals(member.getRole())) {</span>
+<span class="fc" id="L257">            throw new InvitationException(HttpStatus.BAD_REQUEST, &quot;Không thể thay đổi chủ chuyến đi.&quot;);</span>
+        }
+<span class="fc" id="L259">        return member;</span>
+    }
+
+    // ==================================================================
+    // HÀM HỖ TRỢ
+    // ==================================================================
+
+    private TripShareLink findLink(String token) {
+<span class="fc bfc" id="L267" title="All 6 branches covered.">        if (token == null || token.isBlank() || token.length() &gt; 100) {</span>
+<span class="fc" id="L268">            throw notFound(&quot;Link chia sẻ không tồn tại hoặc đã được thay đổi.&quot;);</span>
+        }
+<span class="fc" id="L270">        return linkRepository.findByTokenWithTrip(token.trim())</span>
+<span class="fc" id="L271">                .orElseThrow(() -&gt; notFound(&quot;Link chia sẻ không tồn tại hoặc đã được thay đổi.&quot;));</span>
+    }
+
+    private Trip loadTrip(Long tripId) {
+<span class="fc" id="L275">        return tripRepository.findById(tripId).orElseThrow(() -&gt; notFound(&quot;Không tìm thấy chuyến đi&quot;));</span>
+    }
+
+    private void requireOwner(Trip trip, String email) {
+<span class="pc bpc" id="L279" title="1 of 4 branches missed.">        if (email == null || !trip.getUser().getEmail().equalsIgnoreCase(email)) {</span>
+<span class="fc" id="L280">            throw new InvitationException(HttpStatus.FORBIDDEN, &quot;Chỉ chủ chuyến đi mới được thực hiện thao tác này.&quot;);</span>
+        }
+<span class="fc" id="L282">    }</span>
+
+    private User requireUser(String email) {
+<span class="fc bfc" id="L285" title="All 2 branches covered.">        if (email == null) throw new InvitationException(HttpStatus.UNAUTHORIZED, &quot;Vui lòng đăng nhập.&quot;);</span>
+<span class="fc" id="L286">        return userRepository.findByEmail(email)</span>
+<span class="fc" id="L287">                .orElseThrow(() -&gt; new InvitationException(HttpStatus.UNAUTHORIZED, &quot;Vui lòng đăng nhập lại.&quot;));</span>
+    }
+
+    private void requireCapacity(Trip trip) {
+<span class="fc bfc" id="L291" title="All 2 branches covered.">        if (memberRepository.countByTripIdAndStatus(trip.getId(), &quot;ACCEPTED&quot;) &gt;= MAX_MEMBERS_PER_TRIP) {</span>
+<span class="fc" id="L292">            throw new InvitationException(HttpStatus.CONFLICT, &quot;Chuyến đi đã đạt số thành viên tối đa.&quot;);</span>
+        }
+<span class="fc" id="L294">    }</span>
+
+    private void recount(Trip trip) {
+<span class="fc" id="L297">        invitationService.recalculateMemberCount(trip);</span>
+<span class="fc" id="L298">    }</span>
+
+    private MemberInfo toInfo(TripMember m) {
+<span class="fc" id="L301">        User u = m.getUser();</span>
+<span class="fc" id="L302">        return new MemberInfo(m.getId(), u.getId(), u.getUsername(), u.getFullName(), u.getAvatar(),</span>
+<span class="fc" id="L303">                effectiveRole(m.getRole()), false);</span>
+    }
+
+    /** Vai trò MEMBER cũ (trước khi có phân quyền) được tính là EDITOR. */
+    private static String effectiveRole(String role) {
+<span class="fc bfc" id="L308" title="All 2 branches covered.">        return &quot;VIEWER&quot;.equals(role) ? &quot;VIEWER&quot; : &quot;EDITOR&quot;;</span>
+    }
+
+    private static String normalizeRole(String role) {
+<span class="pc bpc" id="L312" title="1 of 2 branches missed.">        String r = role == null ? &quot;&quot; : role.trim().toUpperCase(Locale.ROOT);</span>
+<span class="fc bfc" id="L313" title="All 2 branches covered.">        if (!ROLES.contains(r)) {</span>
+<span class="fc" id="L314">            throw new InvitationException(HttpStatus.BAD_REQUEST, &quot;Quyền không hợp lệ (chỉ EDITOR hoặc VIEWER).&quot;);</span>
+        }
+<span class="fc" id="L316">        return r;</span>
+    }
+
+    private static int rank(String role) {
+<span class="pc bpc" id="L320" title="1 of 2 branches missed.">        if (role == null) return 0;</span>
+<span class="pc bpc" id="L321" title="3 of 5 branches missed.">        switch (role) {</span>
+<span class="nc" id="L322">            case &quot;OWNER&quot;: return 4;</span>
+<span class="fc" id="L323">            case &quot;EDITOR&quot;: return 3;</span>
+<span class="nc" id="L324">            case &quot;MEMBER&quot;: return 2;</span>
+<span class="fc" id="L325">            case &quot;VIEWER&quot;: return 1;</span>
+<span class="nc" id="L326">            default: return 0;</span>
+        }
+    }
+
+    private static String newToken() {
+<span class="fc" id="L331">        byte[] bytes = new byte[32];</span>
+<span class="fc" id="L332">        RANDOM.nextBytes(bytes);</span>
+<span class="fc" id="L333">        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);</span>
+    }
+
+    private static InvitationException notFound(String msg) {
+<span class="fc" id="L337">        return new InvitationException(HttpStatus.NOT_FOUND, msg);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

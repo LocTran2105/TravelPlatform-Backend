@@ -1,0 +1,333 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuthService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Backend</a> &gt; <a href="index.source.html" class="el_package">hcmute.edu.vn.backend.service</a> &gt; <span class="el_source">AuthService.java</span></div><h1>AuthService.java</h1><pre class="source lang-java linenums">package hcmute.edu.vn.backend.service;
+
+import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
+import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
+import com.google.api.client.http.javanet.NetHttpTransport;
+import com.google.api.client.json.gson.GsonFactory;
+import hcmute.edu.vn.backend.dto.AuthResponse;
+import hcmute.edu.vn.backend.dto.EmailVerificationDtos.CodeSentResponse;
+import hcmute.edu.vn.backend.dto.LoginRequest;
+import hcmute.edu.vn.backend.dto.SignupRequest;
+import hcmute.edu.vn.backend.entity.EmailVerificationCode;
+import hcmute.edu.vn.backend.entity.User;
+import hcmute.edu.vn.backend.repository.UserRepository;
+import hcmute.edu.vn.backend.security.JwtUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.Optional;
+import java.util.UUID;
+
+@Service // Đánh dấu đây là tầng Service
+<span class="fc" id="L30">public class AuthService {</span>
+
+    /** Sai email hoặc mật khẩu (controller dùng để đếm số lần đăng nhập sai). */
+    public static class BadCredentialsException extends Exception {
+        public BadCredentialsException() {
+<span class="fc" id="L35">            super(BAD_CREDENTIALS);</span>
+<span class="fc" id="L36">        }</span>
+    }
+
+    private static final int SAVE_ATTEMPTS = 5;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private JwtUtils jwtUtils;
+
+    @Value(&quot;${google.client.id}&quot;)
+    private String googleClientId;
+
+    @Value(&quot;${app.frontend-url:http://localhost:5173}&quot;)
+    private String frontendUrl;
+
+    /** Một câu chung cho mọi lần đăng nhập sai: không cho người lạ dò email nào đã đăng ký. */
+    public static final String BAD_CREDENTIALS = &quot;Email hoặc mật khẩu không chính xác&quot;;
+
+    @Autowired
+    private JavaMailSender mailSender;
+
+    @Autowired
+    private VerificationCodeService verificationCodeService;
+
+    @Autowired
+    private DemoAccountPolicy demoAccountPolicy;
+
+    /**
+     * Logic Đăng ký: tạo tài khoản CHƯA xác minh và gửi mã 6 số về email.
+     * Email đã có tài khoản nhưng chưa xác minh (vd. người khác gõ nhầm email của bạn, hoặc bạn đăng ký
+     * lại vì không nhận được mã) thì cho đăng ký lại: cập nhật thông tin và gửi mã mới.
+     */
+    public CodeSentResponse registerUser(SignupRequest signUpRequest) throws Exception {
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        String email = signUpRequest.getEmail() == null ? &quot;&quot; : signUpRequest.getEmail().trim();</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        if (email.isEmpty()) {</span>
+<span class="fc" id="L76">            throw new Exception(&quot;Vui lòng nhập email&quot;);</span>
+        }
+<span class="fc" id="L78">        PasswordPolicy.requireValid(signUpRequest.getPassword());</span>
+
+<span class="fc" id="L80">        User existing = userRepository.findByEmail(email).orElse(null);</span>
+<span class="pc bpc" id="L81" title="1 of 4 branches missed.">        if (existing != null &amp;&amp; existing.isEmailVerified()) {</span>
+<span class="fc" id="L82">            throw new Exception(&quot;Email đã được sử dụng&quot;);</span>
+        }
+<span class="fc" id="L84">        String phone = signUpRequest.getPhoneNumber();</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        if (phone != null &amp;&amp; userRepository.findByPhoneNumber(phone)</span>
+<span class="pc bnc" id="L86" title="All 4 branches missed.">                .filter(owner -&gt; existing == null || !owner.getId().equals(existing.getId()))</span>
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">                .isPresent()) {</span>
+<span class="nc" id="L88">            throw new Exception(&quot;Số điện thoại đã được sử dụng&quot;);</span>
+        }
+
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">        User user = existing != null ? existing : new User();</span>
+<span class="fc" id="L92">        user.setEmail(email);</span>
+<span class="fc" id="L93">        user.setPhoneNumber(phone);</span>
+<span class="fc" id="L94">        user.setFullName(signUpRequest.getFullName());</span>
+<span class="fc" id="L95">        user.setPasswordHash(passwordEncoder.encode(signUpRequest.getPassword()));</span>
+<span class="fc" id="L96">        user.setRole(&quot;ROLE_TRAVELLER&quot;);</span>
+<span class="fc" id="L97">        user.setStatus(&quot;ACTIVE&quot;);</span>
+        // Tài khoản demo (vd. partner seed @example.com): không có hộp thư thật nên coi như đã xác minh
+<span class="fc" id="L99">        boolean demo = demoAccountPolicy.isDemoEmail(email);</span>
+<span class="fc" id="L100">        user.setEmailVerified(demo);</span>
+
+        // Username tự tạo từ email (đăng ký thường và đăng nhập Google dùng chung một hàm)
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">        user = existing != null ? userRepository.save(user) : saveWithUniqueUsername(user);</span>
+
+<span class="fc bfc" id="L105" title="All 2 branches covered.">        if (demo) {</span>
+<span class="fc" id="L106">            return CodeSentResponse.noVerificationNeeded(email);</span>
+        }
+<span class="fc" id="L108">        return verificationCodeService.sendCode(user, EmailVerificationCode.REGISTER, null);</span>
+    }
+
+    /** Nhập mã xác minh email. Đúng mã thì tài khoản được kích hoạt (đăng nhập được). */
+    @Transactional
+    public void verifyEmail(String email, String code) throws Exception {
+<span class="fc" id="L114">        User user = findByEmailOrThrow(email);</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">        if (user.isEmailVerified()) {</span>
+<span class="fc" id="L116">            return; // đã xác minh trước đó (vd. bấm xác nhận hai lần): coi như thành công</span>
+        }
+<span class="fc" id="L118">        verificationCodeService.consume(user.getId(), EmailVerificationCode.REGISTER, code);</span>
+<span class="fc" id="L119">        user.setEmailVerified(true);</span>
+<span class="fc" id="L120">        userRepository.save(user);</span>
+<span class="fc" id="L121">    }</span>
+
+    /** Gửi lại mã xác minh email (giới hạn 1 lần mỗi 60 giây). */
+    public CodeSentResponse resendVerification(String email) throws Exception {
+<span class="fc" id="L125">        User user = findByEmailOrThrow(email);</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">        if (user.isEmailVerified()) {</span>
+<span class="fc" id="L127">            throw new Exception(&quot;Email này đã được xác minh. Bạn có thể đăng nhập ngay.&quot;);</span>
+        }
+<span class="fc" id="L129">        return verificationCodeService.sendCode(user, EmailVerificationCode.REGISTER, null);</span>
+    }
+
+    // Logic Đăng nhập
+    public AuthResponse authenticateUser(LoginRequest loginRequest) throws Exception {
+<span class="fc" id="L134">        Optional&lt;User&gt; userOptional = userRepository.findByEmail(loginRequest.getEmail());</span>
+
+<span class="fc bfc" id="L136" title="All 2 branches covered.">        if (userOptional.isEmpty()) {</span>
+<span class="fc" id="L137">            throw new BadCredentialsException();</span>
+        }
+
+<span class="fc" id="L140">        User user = userOptional.get();</span>
+
+<span class="fc bfc" id="L142" title="All 2 branches covered.">        if (loginRequest.getPassword() == null</span>
+<span class="fc bfc" id="L143" title="All 2 branches covered.">                || !passwordEncoder.matches(loginRequest.getPassword(), user.getPasswordHash())) {</span>
+<span class="fc" id="L144">            throw new BadCredentialsException();</span>
+        }
+
+<span class="fc" id="L147">        assertAccountUsable(user);</span>
+
+        // Tài khoản demo tạo trước khi có ngoại lệ này: tự đánh dấu đã xác minh
+<span class="fc bfc" id="L150" title="All 4 branches covered.">        if (!user.isEmailVerified() &amp;&amp; demoAccountPolicy.isDemoEmail(user.getEmail())) {</span>
+<span class="fc" id="L151">            user.setEmailVerified(true);</span>
+<span class="fc" id="L152">            user = userRepository.save(user);</span>
+        }
+
+        // Kiểm tra sau mật khẩu: chỉ người biết mật khẩu mới biết tài khoản đang chờ xác minh
+<span class="fc bfc" id="L156" title="All 2 branches covered.">        if (!user.isEmailVerified()) {</span>
+<span class="fc" id="L157">            throw new EmailNotVerifiedException(user.getEmail());</span>
+        }
+
+<span class="fc" id="L160">        String jwtToken = jwtUtils.generateJwtTokenFromEmail(user.getEmail());</span>
+
+<span class="fc" id="L162">        return new AuthResponse(</span>
+                jwtToken,
+<span class="fc" id="L164">                user.getId(),</span>
+<span class="fc" id="L165">                user.getEmail(),</span>
+<span class="fc" id="L166">                user.getFullName(),</span>
+<span class="fc" id="L167">                user.getRole()</span>
+        );
+    }
+
+    // Logic Đăng nhập bằng Google
+    public AuthResponse authenticateGoogleUser(String token) throws Exception {
+<span class="fc" id="L173">        GoogleIdToken.Payload payload = verifyGoogleToken(token);</span>
+<span class="fc" id="L174">        String email = payload.getEmail();</span>
+        // Chỉ tin email Google đã xác minh: nếu không, người khác có thể gắn email của bạn vào tài khoản Google
+        // của họ rồi đăng nhập vào tài khoản của bạn ở đây.
+<span class="pc bpc" id="L177" title="2 of 6 branches missed.">        if (email == null || email.isBlank() || !Boolean.TRUE.equals(payload.getEmailVerified())) {</span>
+<span class="fc" id="L178">            throw new Exception(&quot;Email của tài khoản Google này chưa được Google xác minh.&quot;);</span>
+        }
+<span class="fc" id="L180">        String name = (String) payload.get(&quot;name&quot;);</span>
+
+<span class="fc" id="L182">        User user = userRepository.findByEmail(email).orElse(null);</span>
+
+<span class="pc bpc" id="L184" title="1 of 2 branches missed.">        if (user == null) {</span>
+<span class="fc" id="L185">            user = new User();</span>
+<span class="fc" id="L186">            user.setEmail(email);</span>
+            // full_name NOT NULL: Google không trả tên thì lấy phần trước @ của email
+<span class="pc bpc" id="L188" title="2 of 4 branches missed.">            user.setFullName(name != null &amp;&amp; !name.isBlank() ? name.trim() : email.split(&quot;@&quot;)[0]);</span>
+<span class="fc" id="L189">            user.setRole(&quot;ROLE_TRAVELLER&quot;);</span>
+<span class="fc" id="L190">            user.setStatus(&quot;ACTIVE&quot;);</span>
+<span class="fc" id="L191">            user.setEmailVerified(true); // Google đã xác minh email này</span>
+<span class="fc" id="L192">            user.setPasswordHash(passwordEncoder.encode(java.util.UUID.randomUUID().toString()));</span>
+            // Số điện thoại để trống (cột cho phép NULL); người dùng tự bổ sung trong hồ sơ nếu cần
+            // username NOT NULL: lấy từ email Google (trước đây thiếu nên không tạo được tài khoản mới)
+<span class="fc" id="L195">            user = saveWithUniqueUsername(user);</span>
+        } else {
+            // Tài khoản đã có: Google cũng phải tuân thủ trạng thái khóa / ngừng hoạt động
+<span class="nc" id="L198">            assertAccountUsable(user);</span>
+            // Đăng ký thường nhưng chưa nhập mã: đăng nhập Google chứng minh được quyền sở hữu email
+<span class="nc bnc" id="L200" title="All 2 branches missed.">            if (!user.isEmailVerified()) {</span>
+<span class="nc" id="L201">                user.setEmailVerified(true);</span>
+<span class="nc" id="L202">                user = userRepository.save(user);</span>
+            }
+        }
+
+<span class="fc" id="L206">        String jwt = jwtUtils.generateJwtTokenFromEmail(user.getEmail());</span>
+
+        // Trả về đủ 5 tham số (có thêm fullName) để không bị lỗi Expected 5 arguments
+<span class="fc" id="L209">        return new AuthResponse(jwt, user.getId(), user.getEmail(), user.getFullName(), user.getRole());</span>
+    }
+
+    // Xác minh chữ ký và audience của ID token với Google; tách riêng để kiểm thử giả lập được payload.
+    GoogleIdToken.Payload verifyGoogleToken(String token) throws Exception {
+<span class="fc" id="L214">        GoogleIdTokenVerifier verifier = new GoogleIdTokenVerifier.Builder(new NetHttpTransport(), new GsonFactory())</span>
+<span class="fc" id="L215">                .setAudience(Collections.singletonList(googleClientId))</span>
+<span class="fc" id="L216">                .build();</span>
+
+<span class="nc" id="L218">        GoogleIdToken idToken = verifier.verify(token);</span>
+<span class="nc bnc" id="L219" title="All 2 branches missed.">        if (idToken == null) {</span>
+<span class="nc" id="L220">            throw new Exception(&quot;Token Google không hợp lệ&quot;);</span>
+        }
+<span class="nc" id="L222">        return idToken.getPayload();</span>
+    }
+
+    // 1. Logic Gửi Email Quên Mật Khẩu
+    // Email không tồn tại thì lặng lẽ bỏ qua: controller luôn trả cùng một câu trả lời.
+    public void processForgotPassword(String email) throws Exception {
+<span class="fc bfc" id="L228" title="All 2 branches covered.">        Optional&lt;User&gt; userOpt = email == null ? Optional.empty() : userRepository.findByEmail(email.trim());</span>
+<span class="fc bfc" id="L229" title="All 2 branches covered.">        if (userOpt.isEmpty()) {</span>
+<span class="fc" id="L230">            return;</span>
+        }
+
+<span class="fc" id="L233">        User user = userOpt.get();</span>
+        // Tạo token ngẫu nhiên và thời gian hết hạn (VD: 15 phút)
+<span class="fc" id="L235">        String token = UUID.randomUUID().toString();</span>
+<span class="fc" id="L236">        user.setResetPasswordToken(token);</span>
+<span class="fc" id="L237">        user.setTokenExpiryDate(LocalDateTime.now().plusMinutes(15));</span>
+<span class="fc" id="L238">        userRepository.save(user);</span>
+
+        // Gửi email
+<span class="fc" id="L241">        String resetLink = frontendUrl.replaceAll(&quot;/+$&quot;, &quot;&quot;) + &quot;/reset-password?token=&quot; + token; // Link trỏ về ReactJS</span>
+<span class="fc" id="L242">        SimpleMailMessage message = new SimpleMailMessage();</span>
+<span class="fc" id="L243">        message.setTo(user.getEmail());</span>
+<span class="fc" id="L244">        message.setSubject(&quot;[TravelPlatform] Yêu cầu khôi phục mật khẩu&quot;);</span>
+<span class="fc" id="L245">        message.setText(&quot;Chào &quot; + user.getFullName() + &quot;,\n\n&quot;</span>
+                + &quot;Bạn đã yêu cầu đặt lại mật khẩu. Vui lòng click vào link dưới đây để tiến hành:\n&quot;
+                + resetLink + &quot;\n\n&quot;
+                + &quot;Link này sẽ hết hạn trong 15 phút.\n&quot;
+                + &quot;Nếu bạn không yêu cầu, vui lòng bỏ qua email này.&quot;);
+
+<span class="fc" id="L251">        mailSender.send(message);</span>
+<span class="fc" id="L252">    }</span>
+
+    // 2. Logic Đặt Lại Mật Khẩu
+    public void resetPassword(String token, String newPassword) throws Exception {
+<span class="fc" id="L256">        Optional&lt;User&gt; userOpt = userRepository.findByResetPasswordToken(token);</span>
+
+<span class="fc bfc" id="L258" title="All 2 branches covered.">        if (userOpt.isEmpty()) {</span>
+<span class="fc" id="L259">            throw new Exception(&quot;Token không hợp lệ hoặc không tồn tại&quot;);</span>
+        }
+
+<span class="fc" id="L262">        PasswordPolicy.requireValid(newPassword);</span>
+
+<span class="fc" id="L264">        User user = userOpt.get();</span>
+<span class="pc bpc" id="L265" title="1 of 4 branches missed.">        if (user.getTokenExpiryDate() == null || user.getTokenExpiryDate().isBefore(LocalDateTime.now())) {</span>
+<span class="fc" id="L266">            throw new Exception(&quot;Token đã hết hạn. Vui lòng yêu cầu lại&quot;);</span>
+        }
+
+        // Cập nhật mật khẩu mới và xóa token
+<span class="fc" id="L270">        user.setPasswordHash(passwordEncoder.encode(newPassword));</span>
+<span class="fc" id="L271">        user.setPasswordChangedAt(LocalDateTime.now());</span>
+<span class="fc" id="L272">        user.setResetPasswordToken(null);</span>
+<span class="fc" id="L273">        user.setTokenExpiryDate(null);</span>
+        // Mở được link trong email = sở hữu email này
+<span class="fc" id="L275">        user.setEmailVerified(true);</span>
+<span class="fc" id="L276">        userRepository.save(user);</span>
+<span class="fc" id="L277">    }</span>
+
+    // ------------------------------------------------------------------
+    // HỖ TRỢ
+    // ------------------------------------------------------------------
+
+    private User findByEmailOrThrow(String email) throws Exception {
+<span class="pc bpc" id="L284" title="1 of 2 branches missed.">        String normalized = email == null ? &quot;&quot; : email.trim();</span>
+<span class="fc bfc" id="L285" title="All 2 branches covered.">        if (normalized.isEmpty()) {</span>
+<span class="fc" id="L286">            throw new Exception(&quot;Vui lòng nhập email&quot;);</span>
+        }
+<span class="fc" id="L288">        return userRepository.findByEmail(normalized)</span>
+<span class="fc" id="L289">                .orElseThrow(() -&gt; new Exception(&quot;Không tìm thấy tài khoản với email này&quot;));</span>
+    }
+
+    /** Chỉ tài khoản ACTIVE mới được đăng nhập (khớp với AuthTokenFilter). */
+    private void assertAccountUsable(User user) throws Exception {
+<span class="fc" id="L294">        String status = user.getStatus();</span>
+<span class="fc bfc" id="L295" title="All 2 branches covered.">        if (&quot;ACTIVE&quot;.equalsIgnoreCase(status)) {</span>
+<span class="fc" id="L296">            return;</span>
+        }
+<span class="fc bfc" id="L298" title="All 2 branches covered.">        if (&quot;LOCKED&quot;.equalsIgnoreCase(status)) {</span>
+<span class="fc" id="L299">            String reason = user.getLockedReason();</span>
+<span class="pc bpc" id="L300" title="1 of 4 branches missed.">            throw new Exception(reason == null || reason.isBlank()</span>
+<span class="fc" id="L301">                    ? &quot;Tài khoản của bạn đã bị khóa&quot;</span>
+<span class="fc" id="L302">                    : &quot;Tài khoản của bạn đã bị khóa. Lý do: &quot; + reason);</span>
+        }
+<span class="fc bfc" id="L304" title="All 2 branches covered.">        if (&quot;DISABLED&quot;.equalsIgnoreCase(status)) {</span>
+<span class="fc" id="L305">            throw new Exception(&quot;Tài khoản của bạn đã ngừng hoạt động&quot;);</span>
+        }
+<span class="fc" id="L307">        throw new Exception(&quot;Tài khoản hiện không hoạt động&quot;);</span>
+    }
+
+    /**
+     * Lưu user mới kèm username tạo từ email. Nếu hai người đăng ký cùng lúc và trùng username
+     * (UNIQUE chặn ở DB) thì chọn lại username khác rồi thử tiếp.
+     */
+    private User saveWithUniqueUsername(User user) throws Exception {
+<span class="pc bpc" id="L315" title="1 of 2 branches missed.">        for (int attempt = 0; attempt &lt; SAVE_ATTEMPTS; attempt++) {</span>
+<span class="fc" id="L316">            String username = UsernameGenerator.unique(user.getEmail(), userRepository::existsByUsername);</span>
+<span class="pc bpc" id="L317" title="1 of 2 branches missed.">            if (username == null) {</span>
+<span class="nc" id="L318">                throw new Exception(&quot;Không thể tạo tên người dùng, vui lòng thử lại&quot;);</span>
+            }
+<span class="fc" id="L320">            user.setUsername(username);</span>
+            try {
+<span class="fc" id="L322">                return userRepository.save(user);</span>
+<span class="nc" id="L323">            } catch (DataIntegrityViolationException e) {</span>
+<span class="nc bnc" id="L324" title="All 2 branches missed.">                if (userRepository.existsByEmail(user.getEmail())) {</span>
+<span class="nc" id="L325">                    throw new Exception(&quot;Email đã được sử dụng&quot;);</span>
+                }
+                // còn lại: trùng username do đăng ký đồng thời -&gt; vòng sau chọn lại
+            }
+        }
+<span class="nc" id="L330">        throw new Exception(&quot;Không thể tạo tên người dùng, vui lòng thử lại&quot;);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

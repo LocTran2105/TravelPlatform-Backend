@@ -1,0 +1,26 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+Backend,hcmute.edu.vn.backend.security,AuthRateLimiter,48,139,9,17,7,31,9,14,2,8
+Backend,hcmute.edu.vn.backend.security,AuthRateLimiter.Rule,0,68,0,0,0,11,0,2,0,2
+Backend,hcmute.edu.vn.backend.security,JwtUtils,0,113,1,5,0,30,1,8,0,6
+Backend,hcmute.edu.vn.backend.security,AuthTokenFilter,59,229,17,27,20,55,15,14,0,5
+Backend,hcmute.edu.vn.backend.security,AuthRateLimiter.LimitExceededException,0,17,0,0,0,5,0,2,0,2
+Backend,hcmute.edu.vn.backend.service,TripDestinationService,107,1378,71,198,9,293,67,92,2,18
+Backend,hcmute.edu.vn.backend.service,VerificationCodeService.Delivery,0,12,0,0,0,1,0,1,0,1
+Backend,hcmute.edu.vn.backend.service,TripInvitationService,277,1137,60,92,43,233,58,70,9,39
+Backend,hcmute.edu.vn.backend.service,ModerationService,15,1031,10,97,2,185,10,72,0,28
+Backend,hcmute.edu.vn.backend.service,TripAccessService,0,155,0,14,0,31,0,18,0,11
+Backend,hcmute.edu.vn.backend.service,TripService,81,1356,35,165,2,246,37,97,4,29
+Backend,hcmute.edu.vn.backend.service,UserService,48,403,10,46,4,88,14,29,5,10
+Backend,hcmute.edu.vn.backend.service,DemoAccountPolicy,3,78,1,13,0,11,1,11,0,5
+Backend,hcmute.edu.vn.backend.service,PasswordPolicy,0,29,0,8,0,7,0,5,0,1
+Backend,hcmute.edu.vn.backend.service,AuthService,109,534,26,58,19,120,22,34,2,12
+Backend,hcmute.edu.vn.backend.service,TripInvitationService.new TransactionSynchronization() {...},0,10,0,0,0,3,0,2,0,2
+Backend,hcmute.edu.vn.backend.service,TripShareService,17,812,12,51,4,166,12,51,0,30
+Backend,hcmute.edu.vn.backend.service,TripService.ViewerRelation,0,12,0,0,0,1,0,1,0,1
+Backend,hcmute.edu.vn.backend.service,UsernameGenerator,77,165,22,28,8,31,17,15,1,6
+Backend,hcmute.edu.vn.backend.service,ModerationTargets.Target,0,63,0,0,0,3,0,2,0,2
+Backend,hcmute.edu.vn.backend.service,ReportService,7,263,2,28,1,52,2,23,0,9
+Backend,hcmute.edu.vn.backend.service,AuthService.BadCredentialsException,0,4,0,0,0,2,0,1,0,1
+Backend,hcmute.edu.vn.backend.service,VerificationCodeService,18,422,1,20,3,86,2,24,1,14
+Backend,hcmute.edu.vn.backend.service,ModerationTargets,304,142,27,13,69,26,24,8,5,4
+Backend,hcmute.edu.vn.backend.service,TripDayService,26,142,10,16,1,32,9,7,0,3

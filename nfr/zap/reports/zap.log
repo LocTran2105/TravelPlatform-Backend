@@ -1,0 +1,110 @@
+Defaulting ZAP install dir to C:\Users\ASUS Vivobook\.cache\travelplatform-tools\ZAP_2.17.1
+1929 [main] INFO  org.parosproxy.paros.Constant - Copying default configuration to D:\MY DOCUMENTS\4th_year\TLCN\TravelPlatform-Backend\nfr\zap\reports\zap-home\config.xml
+2355 [main] INFO  org.parosproxy.paros.Constant - Creating directory D:\MY DOCUMENTS\4th_year\TLCN\TravelPlatform-Backend\nfr\zap\reports\zap-home\session
+2357 [main] INFO  org.parosproxy.paros.Constant - Creating directory D:\MY DOCUMENTS\4th_year\TLCN\TravelPlatform-Backend\nfr\zap\reports\zap-home\dirbuster
+2358 [main] INFO  org.parosproxy.paros.Constant - Creating directory D:\MY DOCUMENTS\4th_year\TLCN\TravelPlatform-Backend\nfr\zap\reports\zap-home\fuzzers
+2361 [main] INFO  org.parosproxy.paros.Constant - Creating directory D:\MY DOCUMENTS\4th_year\TLCN\TravelPlatform-Backend\nfr\zap\reports\zap-home\plugin
+Job replacer set deleteAllRules = true
+Job replacer set description = G?n JWT c?a user_a vào m?i yêu c?u
+Job replacer set matchType = req_header
+Job replacer set matchString = Authorization
+Job replacer set matchRegex = false
+Job replacer set replacementString = Bearer <jwt-da-an>
+Job alertFilter set ruleId = 6
+Job alertFilter set newRisk = False Positive
+Job alertFilter set url = http://localhost:8081/api/(trips/days/[0-9]+/destinations|users/profile)
+Job alertFilter set urlRegex = true
+Job alertFilter set parameter = itemType|username
+Job alertFilter set parameterRegex = true
+Job requestor set url = http://localhost:8081/api/trips/my-trips
+Job requestor set method = GET
+Job requestor set url = http://localhost:8081/api/trips/1
+Job requestor set method = GET
+Job requestor set url = http://localhost:8081/api/trips/1/members
+Job requestor set method = GET
+Job requestor set url = http://localhost:8081/api/trips/1/invitations
+Job requestor set method = GET
+Job requestor set url = http://localhost:8081/api/trips/1/share-links
+Job requestor set method = GET
+Job requestor set url = http://localhost:8081/api/trips/user/user_a
+Job requestor set method = GET
+Job requestor set url = http://localhost:8081/api/v1/places/search?q=cafe&destination=Da%20Lat
+Job requestor set method = GET
+Job requestor set url = http://localhost:8081/api/posts?page=0&size=10
+Job requestor set method = GET
+Job requestor set url = http://localhost:8081/api/posts/1
+Job requestor set method = GET
+Job requestor set url = http://localhost:8081/api/users/profile
+Job requestor set method = GET
+Job requestor set url = http://localhost:8081/api/invitations/mine
+Job requestor set method = GET
+Job requestor set url = http://localhost:8081/api/trips
+Job requestor set method = POST
+Job requestor set headers = [Content-Type: application/json]
+Job requestor set data = {"title":"ZAP","destination":"Hue","startDate":"2027-12-01","endDate":"2027-12-02"}
+Job requestor set url = http://localhost:8081/api/trips/days/1/destinations
+Job requestor set method = POST
+Job requestor set headers = [Content-Type: application/json]
+Job requestor set data = {"placeName":"ZAP point","latitude":16.46,"longitude":107.59,"itemType":"OTHER"}
+Job requestor set url = http://localhost:8081/api/trips/1/invitations
+Job requestor set method = POST
+Job requestor set headers = [Content-Type: application/json]
+Job requestor set data = {"emails":["user.e@example.com"],"role":"VIEWER"}
+Job requestor set url = http://localhost:8081/api/reports
+Job requestor set method = POST
+Job requestor set headers = [Content-Type: application/json]
+Job requestor set data = {"targetType":"POST","targetId":1,"reasonCode":"SPAM"}
+Job requestor set url = http://localhost:8081/api/users/profile
+Job requestor set method = PUT
+Job requestor set headers = [Content-Type: application/json]
+Job requestor set data = {"fullName":"Nguoi dung A","username":"user_a"}
+Job passiveScan-wait set maxDuration = 5
+Job activeScan set context = travelplatform-api
+Job activeScan set maxRuleDurationInMins = 2
+Job activeScan set maxScanDurationInMins = 20
+Job passiveScan-wait set maxDuration = 5
+Job report set template = traditional-html
+Job report set reportDir = D:/MY DOCUMENTS/4th_year/TLCN/TravelPlatform-Backend/nfr/zap/reports
+Job report set reportFile = zap-report.html
+Job report set reportTitle = TravelPlatform – OWASP ZAP (TC-NFR-003)
+Job report set template = traditional-json
+Job report set reportDir = D:/MY DOCUMENTS/4th_year/TLCN/TravelPlatform-Backend/nfr/zap/reports
+Job report set reportFile = zap-report.json
+Job replacer set deleteAllRules = true
+Job replacer started
+Existing Replace rules deleted
+Job replacer finished, time taken: 00:00:00
+Job alertFilter started
+Job: alertFilter Added global filter for alertId: 6 new risk: False Positive
+Job alertFilter finished, time taken: 00:00:00
+Job requestor started
+Job requestor requesting URL http://localhost:8081/api/trips/my-trips
+Job requestor requesting URL http://localhost:8081/api/trips/1
+Job requestor requesting URL http://localhost:8081/api/trips/1/members
+Job requestor requesting URL http://localhost:8081/api/trips/1/invitations
+Job requestor requesting URL http://localhost:8081/api/trips/1/share-links
+Job requestor requesting URL http://localhost:8081/api/trips/user/user_a
+Job requestor requesting URL http://localhost:8081/api/v1/places/search?q=cafe&destination=Da%20Lat
+Job requestor requesting URL http://localhost:8081/api/posts?page=0&size=10
+Job requestor requesting URL http://localhost:8081/api/posts/1
+Job requestor requesting URL http://localhost:8081/api/users/profile
+Job requestor requesting URL http://localhost:8081/api/invitations/mine
+Job requestor requesting URL http://localhost:8081/api/trips
+Job requestor requesting URL http://localhost:8081/api/trips/days/1/destinations
+Job requestor requesting URL http://localhost:8081/api/trips/1/invitations
+Job requestor requesting URL http://localhost:8081/api/reports
+Job requestor requesting URL http://localhost:8081/api/users/profile
+Job requestor finished, time taken: 00:00:06
+Job passiveScan-wait started
+Job passiveScan-wait finished, time taken: 00:00:01
+Job activeScan started
+Job activeScan finished, time taken: 00:07:12
+Job passiveScan-wait started
+Job passiveScan-wait finished, time taken: 00:00:00
+Job report started
+Job report generated report D:\MY DOCUMENTS\4th_year\TLCN\TravelPlatform-Backend\nfr\zap\reports\zap-report.html
+Job report finished, time taken: 00:00:01
+Job report started
+Job report generated report D:\MY DOCUMENTS\4th_year\TLCN\TravelPlatform-Backend\nfr\zap\reports\zap-report.json
+Job report finished, time taken: 00:00:00
+Automation plan succeeded!

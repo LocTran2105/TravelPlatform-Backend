@@ -1,0 +1,28 @@
+-------------------------------------------------------------------------------
+Test set: hcmute.edu.vn.backend.service.TripServiceTest
+-------------------------------------------------------------------------------
+Tests run: 32, Failures: 4, Errors: 0, Skipped: 0, Time elapsed: 1.373 s <<< FAILURE! -- in hcmute.edu.vn.backend.service.TripServiceTest
+hcmute.edu.vn.backend.service.TripServiceTest.hugeBudget_isRejected -- Time elapsed: 1.004 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting code to raise a throwable.
+	at hcmute.edu.vn.backend.service.TripServiceTest.hugeBudget_isRejected(TripServiceTest.java:221)
+
+hcmute.edu.vn.backend.service.TripServiceTest.title256_isRejected -- Time elapsed: 0.009 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting code to raise a throwable.
+	at hcmute.edu.vn.backend.service.TripServiceTest.title256_isRejected(TripServiceTest.java:234)
+
+hcmute.edu.vn.backend.service.TripServiceTest.onlyStartDate_isRejected -- Time elapsed: 0.007 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting code to raise a throwable.
+	at hcmute.edu.vn.backend.service.TripServiceTest.onlyStartDate_isRejected(TripServiceTest.java:195)
+
+hcmute.edu.vn.backend.service.TripServiceTest.negativeBudget_isRejected -- Time elapsed: 0.005 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting code to raise a throwable.
+	at hcmute.edu.vn.backend.service.TripServiceTest.negativeBudget_isRejected(TripServiceTest.java:207)
+

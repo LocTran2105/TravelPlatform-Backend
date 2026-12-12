@@ -1,0 +1,75 @@
+Đang chờ backend kiểm thử khởi động ở cổng 8081...
+[seed] bổ sung DEFAULT CURRENT_TIMESTAMP cho 65 cột created_at/updated_at
+[seed] 10 tài khoản cố định đã sẵn sàng trong travelplatform_perf_test
+[seed-perf] 5000 địa điểm
+[prepare-trips] 20 chuyến đi × 3 ngày × 4 điểm đến cho user_a
+== TC-NFR-001: Hiệu năng (10 người dùng × 30 vòng) ==
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+Creating summariser <summary>
+Created the tree successfully using D:/MY DOCUMENTS/4th_year/TLCN/TravelPlatform-Backend/nfr/jmeter/travelplatform-load.jmx
+Starting standalone test @ 2026 Dec 9 14:25:50 ICT (1796801150748)
+Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445
+summary +    868 in 00:00:09 =  101.6/s Avg:    36 Min:    18 Max:   260 Err:     0 (0.00%) Active: 2 Started: 10 Finished: 8
+summary +     34 in 00:00:01 =   56.3/s Avg:    26 Min:    16 Max:    46 Err:     0 (0.00%) Active: 0 Started: 10 Finished: 10
+summary =    902 in 00:00:09 =   98.6/s Avg:    36 Min:    16 Max:   260 Err:     0 (0.00%)
+Tidying up ...    @ 2026 Dec 9 14:26:00 ICT (1796801160623)
+... end of run
+== TC-NFR-002: Tải (50 luồng, ramp-up 30 s, 300 s) ==
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+Creating summariser <summary>
+Created the tree successfully using D:/MY DOCUMENTS/4th_year/TLCN/TravelPlatform-Backend/nfr/jmeter/travelplatform-load.jmx
+Starting standalone test @ 2026 Dec 9 14:26:17 ICT (1796801177931)
+Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445
+summary +    335 in 00:00:11 =   29.3/s Avg:    24 Min:    11 Max:   282 Err:     0 (0.00%) Active: 16 Started: 16 Finished: 0
+summary +   4996 in 00:00:30 =  166.7/s Avg:    24 Min:     7 Max:   138 Err:     0 (0.00%) Active: 50 Started: 50 Finished: 0
+summary =   5331 in 00:00:41 =  128.7/s Avg:    24 Min:     7 Max:   282 Err:     0 (0.00%)
+summary +   6384 in 00:00:30 =  213.0/s Avg:    26 Min:     8 Max:   153 Err:     0 (0.00%) Active: 50 Started: 50 Finished: 0
+summary =  11715 in 00:01:11 =  164.1/s Avg:    25 Min:     7 Max:   282 Err:     0 (0.00%)
+summary +   6429 in 00:00:30 =  214.3/s Avg:    25 Min:     8 Max:   136 Err:     0 (0.00%) Active: 50 Started: 50 Finished: 0
+summary =  18144 in 00:01:41 =  179.0/s Avg:    25 Min:     7 Max:   282 Err:     0 (0.00%)
+summary +   6422 in 00:00:30 =  214.0/s Avg:    26 Min:     7 Max:   166 Err:     0 (0.00%) Active: 50 Started: 50 Finished: 0
+summary =  24566 in 00:02:11 =  187.0/s Avg:    25 Min:     7 Max:   282 Err:     0 (0.00%)
+summary +   6441 in 00:00:30 =  214.7/s Avg:    24 Min:     7 Max:   160 Err:     0 (0.00%) Active: 50 Started: 50 Finished: 0
+summary =  31007 in 00:02:41 =  192.1/s Avg:    25 Min:     7 Max:   282 Err:     0 (0.00%)
+summary +   6445 in 00:00:30 =  214.8/s Avg:    25 Min:     7 Max:   129 Err:     0 (0.00%) Active: 50 Started: 50 Finished: 0
+summary =  37452 in 00:03:11 =  195.7/s Avg:    25 Min:     7 Max:   282 Err:     0 (0.00%)
+summary +   6453 in 00:00:30 =  215.1/s Avg:    25 Min:     7 Max:   134 Err:     0 (0.00%) Active: 50 Started: 50 Finished: 0
+summary =  43905 in 00:03:41 =  198.3/s Avg:    25 Min:     7 Max:   282 Err:     0 (0.00%)
+summary +   6395 in 00:00:30 =  213.2/s Avg:    26 Min:     7 Max:   176 Err:     0 (0.00%) Active: 50 Started: 50 Finished: 0
+summary =  50300 in 00:04:11 =  200.1/s Avg:    25 Min:     7 Max:   282 Err:     0 (0.00%)
+summary +   6416 in 00:00:30 =  213.9/s Avg:    25 Min:     6 Max:   179 Err:     0 (0.00%) Active: 50 Started: 50 Finished: 0
+summary =  56716 in 00:04:41 =  201.6/s Avg:    25 Min:     6 Max:   282 Err:     0 (0.00%)
+summary +   4432 in 00:00:21 =  213.1/s Avg:    26 Min:     7 Max:   135 Err:     0 (0.00%) Active: 0 Started: 50 Finished: 50
+summary =  61148 in 00:05:02 =  202.3/s Avg:    25 Min:     6 Max:   282 Err:     0 (0.00%)
+Tidying up ...    @ 2026 Dec 9 14:31:20 ICT (1796801480803)
+... end of run
+
+### TC-NFR-001 – perf.jtl (tiêu chí: p95 mỗi API < 500 ms)
+
+| API | Mẫu | Lỗi | Lỗi % | TB (ms) | p95 (ms) | p99 (ms) | Max (ms) | Throughput (req/s) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| GET my-trips | 300 | 0 | 0.00 | 27 | 37 | 42 | 47 | 42.1 |
+| GET chi tiết chuyến đi | 300 | 0 | 0.00 | 30 | 40 | 51 | 55 | 42.2 |
+| GET tìm địa điểm | 300 | 0 | 0.00 | 51 | 69 | 90 | 187 | 42.1 |
+| TỔNG | 900 | 0 | 0.00 | 36 | 62 | 72 | 187 | 125.3 |
+
+Kết luận TC-NFR-001: ĐẠT
+
+### TC-NFR-002 – load.jtl (tiêu chí: tỉ lệ lỗi < 1%)
+
+| API | Mẫu | Lỗi | Lỗi % | TB (ms) | p95 (ms) | p99 (ms) | Max (ms) | Throughput (req/s) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Tải – GET my-trips | 15305 | 0 | 0.00 | 19 | 33 | 46 | 117 | 51.1 |
+| Tải – GET chi tiết chuyến đi | 15293 | 0 | 0.00 | 22 | 36 | 49 | 107 | 51.1 |
+| Tải – GET tìm địa điểm | 15280 | 0 | 0.00 | 46 | 83 | 106 | 179 | 51.0 |
+| Tải – GET bảng tin cộng đồng | 15268 | 0 | 0.00 | 15 | 27 | 40 | 102 | 51.0 |
+| TỔNG | 61146 | 0 | 0.00 | 26 | 59 | 87 | 179 | 203.9 |
+
+Kết luận TC-NFR-002: ĐẠT
+exit=0

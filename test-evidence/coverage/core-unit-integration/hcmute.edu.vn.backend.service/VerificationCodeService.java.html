@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VerificationCodeService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Backend</a> &gt; <a href="index.source.html" class="el_package">hcmute.edu.vn.backend.service</a> &gt; <span class="el_source">VerificationCodeService.java</span></div><h1>VerificationCodeService.java</h1><pre class="source lang-java linenums">package hcmute.edu.vn.backend.service;
+
+import hcmute.edu.vn.backend.dto.EmailVerificationDtos.CodeDeliveryResponse;
+import hcmute.edu.vn.backend.dto.EmailVerificationDtos.CodeSentResponse;
+import hcmute.edu.vn.backend.entity.EmailVerificationCode;
+import hcmute.edu.vn.backend.entity.User;
+import hcmute.edu.vn.backend.repository.EmailVerificationCodeRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mail.MailAuthenticationException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import java.security.SecureRandom;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
+
+/**
+ * Mã xác nhận 6 số gửi qua email, dùng chung cho đăng ký và đổi mật khẩu.
+ * - Hết hạn sau {@value #CODE_TTL_MINUTES} phút, gửi lại cách nhau tối thiểu {@value #RESEND_COOLDOWN_SECONDS} giây.
+ * - Sai {@value #MAX_ATTEMPTS} lần thì mã bị vô hiệu, phải gửi mã mới.
+ * - Chỉ lưu BCrypt của mã; mã gốc chỉ có trong email.
+ * - Email gửi ở luồng riêng (SMTP mất vài giây) nên API trả lời ngay; kết quả gửi xem qua deliveryStatus.
+ *
+ * Lưu ý giao dịch: các lỗi ở đây là checked Exception nên nếu hàm gọi có @Transactional (mặc định)
+ * thì số lần nhập sai vẫn được lưu lại trước khi báo lỗi.
+ */
+@Service
+public class VerificationCodeService {
+
+    public static final int CODE_TTL_MINUTES = 10;
+    public static final int RESEND_COOLDOWN_SECONDS = 60;
+    public static final int MAX_ATTEMPTS = 5;
+
+    private static final String SENDING = &quot;SENDING&quot;;
+    private static final String SENT = &quot;SENT&quot;;
+    private static final String FAILED = &quot;FAILED&quot;;
+    private static final String UNKNOWN = &quot;UNKNOWN&quot;;
+
+<span class="fc" id="L46">    private static final Logger log = LoggerFactory.getLogger(VerificationCodeService.class);</span>
+
+    private final EmailVerificationCodeRepository codeRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final MailService mailService;
+    private final Executor mailExecutor;
+<span class="fc" id="L52">    private final SecureRandom random = new SecureRandom();</span>
+
+    /** Kết quả gửi theo deliveryId; chỉ cần trong lúc người dùng đang chờ nên giữ trong bộ nhớ. */
+<span class="fc" id="L55">    private final Map&lt;String, Delivery&gt; deliveries = new ConcurrentHashMap&lt;&gt;();</span>
+
+<span class="fc" id="L57">    private record Delivery(String status, String email, LocalDateTime createdAt) {}</span>
+
+    @Autowired
+    public VerificationCodeService(EmailVerificationCodeRepository codeRepository,
+                                   PasswordEncoder passwordEncoder,
+                                   MailService mailService) {
+        // Luồng riêng, không dùng chung với email mời / thông báo để mã không phải xếp hàng sau chúng
+<span class="fc" id="L64">        this(codeRepository, passwordEncoder, mailService, Executors.newFixedThreadPool(4, r -&gt; {</span>
+<span class="fc" id="L65">            Thread t = new Thread(r, &quot;otp-mail-sender&quot;);</span>
+<span class="fc" id="L66">            t.setDaemon(true);</span>
+<span class="fc" id="L67">            return t;</span>
+        }));
+<span class="fc" id="L69">    }</span>
+
+    VerificationCodeService(EmailVerificationCodeRepository codeRepository,
+                            PasswordEncoder passwordEncoder,
+                            MailService mailService,
+<span class="fc" id="L74">                            Executor mailExecutor) {</span>
+<span class="fc" id="L75">        this.codeRepository = codeRepository;</span>
+<span class="fc" id="L76">        this.passwordEncoder = passwordEncoder;</span>
+<span class="fc" id="L77">        this.mailService = mailService;</span>
+<span class="fc" id="L78">        this.mailExecutor = mailExecutor;</span>
+<span class="fc" id="L79">    }</span>
+
+    /**
+     * Tạo mã mới (thay mã cũ nếu có) và gửi email ở luồng nền. Gửi thất bại thì xóa mã vừa tạo
+     * (không tính thời gian chờ) và deliveryStatus trả FAILED để giao diện báo người dùng gửi lại.
+     * Không gọi trong một giao dịch đang mở: luồng gửi mail phải thấy được mã đã lưu.
+     *
+     * @param pendingPasswordHash chỉ dùng cho CHANGE_PASSWORD: mật khẩu mới đã băm, áp dụng khi nhập đúng mã
+     */
+    public CodeSentResponse sendCode(User user, String purpose, String pendingPasswordHash) throws Exception {
+<span class="fc" id="L89">        LocalDateTime now = LocalDateTime.now();</span>
+<span class="fc" id="L90">        EmailVerificationCode record = codeRepository.findByUserIdAndPurpose(user.getId(), purpose)</span>
+<span class="fc" id="L91">                .orElseGet(EmailVerificationCode::new);</span>
+
+<span class="fc" id="L93">        long wait = secondsUntilResend(record, now);</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        if (wait &gt; 0) {</span>
+<span class="fc" id="L95">            throw new Exception(&quot;Mã xác nhận vừa được gửi. Vui lòng đợi &quot; + wait + &quot; giây rồi gửi lại.&quot;);</span>
+        }
+
+<span class="fc" id="L98">        String code = String.format(&quot;%06d&quot;, random.nextInt(1_000_000));</span>
+<span class="fc" id="L99">        record.setUserId(user.getId());</span>
+<span class="fc" id="L100">        record.setPurpose(purpose);</span>
+<span class="fc" id="L101">        record.setCodeHash(passwordEncoder.encode(code));</span>
+<span class="fc" id="L102">        record.setPendingPasswordHash(pendingPasswordHash);</span>
+<span class="fc" id="L103">        record.setAttempts(0);</span>
+<span class="fc" id="L104">        record.setSentAt(now);</span>
+<span class="fc" id="L105">        record.setExpiresAt(now.plusMinutes(CODE_TTL_MINUTES));</span>
+<span class="fc" id="L106">        String codeHash = record.getCodeHash();</span>
+<span class="fc" id="L107">        codeRepository.save(record);</span>
+
+<span class="fc" id="L109">        Long userId = user.getId();</span>
+<span class="fc" id="L110">        MailService.VerificationCodeMail mail = new MailService.VerificationCodeMail(</span>
+<span class="fc" id="L111">                user.getEmail(), user.getFullName(), code,</span>
+<span class="fc" id="L112">                EmailVerificationCode.CHANGE_PASSWORD.equals(purpose), CODE_TTL_MINUTES);</span>
+<span class="fc" id="L113">        String deliveryId = UUID.randomUUID().toString();</span>
+<span class="fc" id="L114">        deliveries.values().removeIf(d -&gt; d.createdAt().isBefore(now.minusMinutes(CODE_TTL_MINUTES)));</span>
+<span class="fc" id="L115">        deliveries.put(deliveryId, new Delivery(SENDING, mail.toEmail(), now));</span>
+<span class="fc" id="L116">        mailExecutor.execute(() -&gt; deliver(deliveryId, mail, userId, purpose, codeHash, now));</span>
+
+<span class="fc" id="L118">        return new CodeSentResponse(&quot;Đang gửi mã xác nhận tới &quot; + user.getEmail() + &quot;.&quot;,</span>
+<span class="fc" id="L119">                user.getEmail(), CODE_TTL_MINUTES, RESEND_COOLDOWN_SECONDS, deliveryId);</span>
+    }
+
+    /** Email của lần gửi này đã đi chưa (SENDING / SENT / FAILED / UNKNOWN). */
+    public CodeDeliveryResponse deliveryStatus(String deliveryId) {
+<span class="fc" id="L124">        Delivery delivery = deliveries.get(deliveryId);</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">        if (delivery == null) return new CodeDeliveryResponse(UNKNOWN, null);</span>
+<span class="fc bfc" id="L126" title="All 3 branches covered.">        return new CodeDeliveryResponse(delivery.status(), switch (delivery.status()) {</span>
+<span class="fc" id="L127">            case SENT -&gt; &quot;Đã gửi mã xác nhận tới &quot; + delivery.email() + &quot;.&quot;;</span>
+<span class="fc" id="L128">            case FAILED -&gt; &quot;Không gửi được email xác nhận. Vui lòng kiểm tra địa chỉ email hoặc thử lại sau ít phút.&quot;;</span>
+<span class="fc" id="L129">            default -&gt; &quot;Đang gửi mã xác nhận tới &quot; + delivery.email() + &quot;.&quot;;</span>
+        });
+    }
+
+    private void deliver(String deliveryId, MailService.VerificationCodeMail mail, Long userId, String purpose,
+                         String codeHash, LocalDateTime createdAt) {
+<span class="fc" id="L135">        String status = FAILED;</span>
+        try {
+<span class="fc" id="L137">            sendWithRetry(mail);</span>
+<span class="fc" id="L138">            status = SENT;</span>
+<span class="fc" id="L139">        } catch (Exception e) {</span>
+<span class="fc" id="L140">            log.error(&quot;Không gửi được email mã xác nhận {} (user id {}): {}&quot;, purpose, userId, e.getMessage());</span>
+            try {
+                // Chỉ xóa đúng mã của lần gửi này, không đụng mã mới hơn
+<span class="fc" id="L143">                codeRepository.findByUserIdAndPurpose(userId, purpose)</span>
+<span class="fc" id="L144">                        .filter(current -&gt; codeHash.equals(current.getCodeHash()))</span>
+<span class="fc" id="L145">                        .ifPresent(codeRepository::delete);</span>
+<span class="nc" id="L146">            } catch (Exception cleanupError) {</span>
+<span class="nc" id="L147">                log.error(&quot;Không xóa được mã xác nhận gửi lỗi (user id {}): {}&quot;, userId, cleanupError.getMessage());</span>
+<span class="fc" id="L148">            }</span>
+        } finally {
+<span class="fc" id="L150">            deliveries.put(deliveryId, new Delivery(status, mail.toEmail(), createdAt));</span>
+        }
+<span class="fc" id="L152">    }</span>
+
+    /** Mạng chập chờn thì thử lại một lần; sai tài khoản SMTP thì thử lại cũng vô ích. */
+    private void sendWithRetry(MailService.VerificationCodeMail mail) throws Exception {
+        try {
+<span class="fc" id="L157">            mailService.sendVerificationCode(mail);</span>
+<span class="fc" id="L158">        } catch (MailAuthenticationException e) {</span>
+<span class="fc" id="L159">            throw e;</span>
+<span class="fc" id="L160">        } catch (Exception e) {</span>
+<span class="fc" id="L161">            log.warn(&quot;Gửi email mã xác nhận lỗi, thử lại một lần: {}&quot;, e.getMessage());</span>
+<span class="fc" id="L162">            mailService.sendVerificationCode(mail);</span>
+<span class="fc" id="L163">        }</span>
+<span class="fc" id="L164">    }</span>
+
+    /** Mã đang chờ xác nhận (nếu có), vd. để gửi lại mã đổi mật khẩu với cùng mật khẩu mới. */
+    public EmailVerificationCode findPending(Long userId, String purpose) {
+<span class="nc" id="L168">        return codeRepository.findByUserIdAndPurpose(userId, purpose).orElse(null);</span>
+    }
+
+    /**
+     * Kiểm tra mã. Đúng thì xóa mã (chỉ dùng được một lần) và trả về bản ghi để lấy dữ liệu chờ
+     * (vd. mật khẩu mới). Sai thì tăng số lần sai rồi báo lỗi.
+     */
+    public EmailVerificationCode consume(Long userId, String purpose, String rawCode) throws Exception {
+<span class="pc bpc" id="L176" title="1 of 2 branches missed.">        String code = rawCode == null ? &quot;&quot; : rawCode.replaceAll(&quot;\\s+&quot;, &quot;&quot;);</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">        if (!code.matches(&quot;\\d{6}&quot;)) {</span>
+<span class="fc" id="L178">            throw new Exception(&quot;Mã xác nhận gồm 6 chữ số.&quot;);</span>
+        }
+
+<span class="fc" id="L181">        EmailVerificationCode record = codeRepository.findByUserIdAndPurpose(userId, purpose)</span>
+<span class="fc" id="L182">                .orElseThrow(() -&gt; new Exception(&quot;Không có mã xác nhận nào đang chờ. Vui lòng gửi mã mới.&quot;));</span>
+
+<span class="fc bfc" id="L184" title="All 2 branches covered.">        if (record.getExpiresAt().isBefore(LocalDateTime.now())) {</span>
+<span class="fc" id="L185">            throw new Exception(&quot;Mã xác nhận đã hết hạn. Vui lòng gửi mã mới.&quot;);</span>
+        }
+<span class="fc bfc" id="L187" title="All 2 branches covered.">        if (record.getAttempts() &gt;= MAX_ATTEMPTS) {</span>
+<span class="fc" id="L188">            throw new Exception(&quot;Bạn đã nhập sai quá nhiều lần. Vui lòng gửi mã mới.&quot;);</span>
+        }
+<span class="fc bfc" id="L190" title="All 2 branches covered.">        if (!passwordEncoder.matches(code, record.getCodeHash())) {</span>
+<span class="fc" id="L191">            record.setAttempts(record.getAttempts() + 1);</span>
+<span class="fc" id="L192">            codeRepository.save(record);</span>
+<span class="fc" id="L193">            int left = MAX_ATTEMPTS - record.getAttempts();</span>
+<span class="fc bfc" id="L194" title="All 2 branches covered.">            throw new Exception(left &gt; 0</span>
+<span class="fc" id="L195">                    ? &quot;Mã xác nhận không đúng. Bạn còn &quot; + left + &quot; lần thử.&quot;</span>
+<span class="fc" id="L196">                    : &quot;Bạn đã nhập sai quá nhiều lần. Vui lòng gửi mã mới.&quot;);</span>
+        }
+
+<span class="fc" id="L199">        codeRepository.delete(record);</span>
+<span class="fc" id="L200">        return record;</span>
+    }
+
+    private static long secondsUntilResend(EmailVerificationCode record, LocalDateTime now) {
+<span class="fc bfc" id="L204" title="All 2 branches covered.">        if (record.getSentAt() == null) return 0;</span>
+<span class="fc" id="L205">        long elapsed = Duration.between(record.getSentAt(), now).getSeconds();</span>
+<span class="fc" id="L206">        return Math.max(0, RESEND_COOLDOWN_SECONDS - elapsed);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

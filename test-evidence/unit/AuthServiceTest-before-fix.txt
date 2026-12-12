@@ -1,0 +1,46 @@
+-------------------------------------------------------------------------------
+Test set: hcmute.edu.vn.backend.service.AuthServiceTest
+-------------------------------------------------------------------------------
+Tests run: 7, Failures: 7, Errors: 0, Skipped: 0, Time elapsed: 2.831 s <<< FAILURE! -- in hcmute.edu.vn.backend.service.AuthServiceTest
+hcmute.edu.vn.backend.service.AuthServiceTest.tooLongEmail_isRejected(int)[1] -- Time elapsed: 2.477 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting code to raise a throwable.
+	at hcmute.edu.vn.backend.service.AuthServiceTest.tooLongEmail_isRejected(AuthServiceTest.java:63)
+
+hcmute.edu.vn.backend.service.AuthServiceTest.invalidEmail_isRejected(String)[1] -- Time elapsed: 0.013 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting code to raise a throwable.
+	at hcmute.edu.vn.backend.service.AuthServiceTest.invalidEmail_isRejected(AuthServiceTest.java:50)
+
+hcmute.edu.vn.backend.service.AuthServiceTest.invalidEmail_isRejected(String)[2] -- Time elapsed: 0.011 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting code to raise a throwable.
+	at hcmute.edu.vn.backend.service.AuthServiceTest.invalidEmail_isRejected(AuthServiceTest.java:50)
+
+hcmute.edu.vn.backend.service.AuthServiceTest.invalidEmail_isRejected(String)[3] -- Time elapsed: 0.011 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting code to raise a throwable.
+	at hcmute.edu.vn.backend.service.AuthServiceTest.invalidEmail_isRejected(AuthServiceTest.java:50)
+
+hcmute.edu.vn.backend.service.AuthServiceTest.invalidEmail_isRejected(String)[4] -- Time elapsed: 0.008 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting code to raise a throwable.
+	at hcmute.edu.vn.backend.service.AuthServiceTest.invalidEmail_isRejected(AuthServiceTest.java:50)
+
+hcmute.edu.vn.backend.service.AuthServiceTest.invalidEmail_isRejected(String)[5] -- Time elapsed: 0.010 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting code to raise a throwable.
+	at hcmute.edu.vn.backend.service.AuthServiceTest.invalidEmail_isRejected(AuthServiceTest.java:50)
+
+hcmute.edu.vn.backend.service.AuthServiceTest.invalidEmail_isRejected(String)[6] -- Time elapsed: 0.010 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting code to raise a throwable.
+	at hcmute.edu.vn.backend.service.AuthServiceTest.invalidEmail_isRejected(AuthServiceTest.java:50)
+

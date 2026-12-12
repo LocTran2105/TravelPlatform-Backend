@@ -1,0 +1,28 @@
+[INFO]  T E S T S
+[INFO] Running hcmute.edu.vn.backend.service.TripDestinationServiceTest
+[INFO] Running AC-ITIN-04 – ràng bu?c d? li?u
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 2.741 s <<< FAILURE! -- in AC-ITIN-04 – ràng bu?c d? li?u
+[ERROR] hcmute.edu.vn.backend.service.TripDestinationServiceTest.placeName256_isRejected -- Time elapsed: 2.690 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting code to raise a throwable.
+	at hcmute.edu.vn.backend.service.TripDestinationServiceTest$Constraints.placeName256_isRejected(TripDestinationServiceTest.java:289)
+
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.775 s -- in hcmute.edu.vn.backend.service.TripDestinationServiceTest
+[INFO] Running hcmute.edu.vn.backend.service.TripServiceTest
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.946 s <<< FAILURE! -- in hcmute.edu.vn.backend.service.TripServiceTest
+[ERROR] hcmute.edu.vn.backend.service.TripServiceTest.destination256_isRejected -- Time elapsed: 0.904 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting code to raise a throwable.
+	at hcmute.edu.vn.backend.service.TripServiceTest.destination256_isRejected(TripServiceTest.java:246)
+
+[INFO] Results:
+[ERROR] Failures: 
+[ERROR]   TripDestinationServiceTest.placeName256_isRejected 
+Expecting code to raise a throwable.
+[ERROR]   TripServiceTest.destination256_isRejected:246 
+Expecting code to raise a throwable.
+[ERROR] Tests run: 3, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

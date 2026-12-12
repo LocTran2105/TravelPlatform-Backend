@@ -1,0 +1,1131 @@
+Đang chờ backend kiểm thử khởi động ở cổng 8081...
+[seed] bổ sung DEFAULT CURRENT_TIMESTAMP cho 65 cột created_at/updated_at
+[seed] 10 tài khoản cố định đã sẵn sàng trong travelplatform_api_test
+Đã sinh collection: 162 test case API
+(node:19308) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+TravelPlatform – Kiểm thử API mô-đun cốt lõi
+
+□ 0. Chuẩn bị
+└ [Chuẩn bị] Xóa hộp thư giả lập
+  DELETE http://localhost:1080/messages [204 No Content, 111B, 62ms]
+  √  [Chuẩn bị]: HTTP 204
+
+└ [Chuẩn bị] Đăng nhập user.a@example.com
+  POST http://localhost:8081/api/auth/login [200 OK, 673B, 789ms]
+  √  [Chuẩn bị]: HTTP 200
+
+└ [Chuẩn bị] Đăng nhập user.b@example.com
+  POST http://localhost:8081/api/auth/login [200 OK, 673B, 127ms]
+  √  [Chuẩn bị]: HTTP 200
+
+└ [Chuẩn bị] Đăng nhập user.c@example.com
+  POST http://localhost:8081/api/auth/login [200 OK, 673B, 107ms]
+  √  [Chuẩn bị]: HTTP 200
+
+└ [Chuẩn bị] Đăng nhập user.d@example.com
+  POST http://localhost:8081/api/auth/login [200 OK, 673B, 87ms]
+  √  [Chuẩn bị]: HTTP 200
+
+└ [Chuẩn bị] Đăng nhập user.e@example.com
+  POST http://localhost:8081/api/auth/login [200 OK, 673B, 83ms]
+  √  [Chuẩn bị]: HTTP 200
+
+└ [Chuẩn bị] Đăng nhập mod.1@example.com
+  POST http://localhost:8081/api/auth/login [200 OK, 677B, 73ms]
+  √  [Chuẩn bị]: HTTP 200
+
+└ [Chuẩn bị] Đăng nhập mod.2@example.com
+  POST http://localhost:8081/api/auth/login [200 OK, 677B, 69ms]
+  √  [Chuẩn bị]: HTTP 200
+
+└ [Chuẩn bị] Đăng nhập admin.1@example.com
+  POST http://localhost:8081/api/auth/login [200 OK, 675B, 94ms]
+  √  [Chuẩn bị]: HTTP 200
+
+└ [Chuẩn bị] Lấy id tài khoản bị khóa
+  GET http://localhost:8081/api/users/locked_1 [200 OK, 543B, 23ms]
+  √  [Chuẩn bị]: HTTP 200
+
+□ AUTH / 1. Đăng ký
+└ TC-AUTH-001: Đăng ký qua API với dữ liệu hợp lệ
+  POST http://localhost:8081/api/auth/register [200 OK, 671B, 262ms]
+  √  TC-AUTH-001: HTTP 200
+  √  TC-AUTH-001: trả message, email, expiresInMinutes, resendAfterSeconds
+  √  TC-AUTH-001: không chứa mật khẩu
+  √  TC-AUTH-001: phản hồi dưới 3 giây (hồi quy BUG-1)
+
+└ TC-AUTH-003: Đăng ký thiếu email
+  POST http://localhost:8081/api/auth/register [400 Bad Request, 432B, 12ms]
+  √  TC-AUTH-003: HTTP 400
+  √  TC-AUTH-003: phản hồi chứa "Lỗi: Vui lòng nhập email"
+
+└ TC-AUTH-004: Đăng ký với email có dấu chấm và dấu cộng
+  POST http://localhost:8081/api/auth/register [200 OK, 661B, 223ms]
+  √  TC-AUTH-004: HTTP 200
+
+└ TC-AUTH-005: Đăng ký bằng email đã xác minh
+  POST http://localhost:8081/api/auth/register [400 Bad Request, 441B, 8ms]
+  √  TC-AUTH-005: HTTP 400
+  √  TC-AUTH-005: phản hồi chứa "Lỗi: Email đã được sử dụng"
+
+└ TC-AUTH-010: Đăng ký với mật khẩu rỗng
+  POST http://localhost:8081/api/auth/register [400 Bad Request, 439B, 7ms]
+  √  TC-AUTH-010: HTTP 400
+
+□ AUTH / 2. Đăng nhập
+└ TC-AUTH-016: Đăng nhập qua API với thông tin đúng
+  POST http://localhost:8081/api/auth/login [200 OK, 673B, 102ms]
+  √  TC-AUTH-016: HTTP 200
+  √  TC-AUTH-016: có token, id, email, fullName, role
+  √  TC-AUTH-016: không có mật khẩu
+
+└ TC-AUTH-018: Đăng nhập sai mật khẩu
+  POST http://localhost:8081/api/auth/login [400 Bad Request, 454B, 85ms]
+  √  TC-AUTH-018: HTTP 400
+  √  TC-AUTH-018: phản hồi chứa "Lỗi: Email hoặc mật khẩu không chính xác"
+
+└ TC-AUTH-019: Đăng nhập bằng email chưa đăng ký
+  POST http://localhost:8081/api/auth/login [400 Bad Request, 454B, 7ms]
+  √  TC-AUTH-019: HTTP 400
+  √  TC-AUTH-019: cùng thông báo với TC-AUTH-018
+
+└ TC-AUTH-020: Nhập sai rồi nhập đúng thì đăng nhập được
+  POST http://localhost:8081/api/auth/login [400 Bad Request, 454B, 81ms]
+  POST http://localhost:8081/api/auth/login [200 OK, 673B, 91ms]
+  √  TC-AUTH-020: HTTP 200
+  √  TC-AUTH-020: có token
+
+└ TC-AUTH-035: Đăng nhập để trống mật khẩu
+  POST http://localhost:8081/api/auth/login [400 Bad Request, 454B, 12ms]
+  √  TC-AUTH-035: HTTP 400
+  √  TC-AUTH-035: phản hồi không chứa "token"
+
+□ AUTH / 3. Tài khoản bị khóa
+└ TC-AUTH-021: Đăng nhập bằng tài khoản bị khóa
+  POST http://localhost:8081/api/auth/login [400 Bad Request, 496B, 93ms]
+  √  TC-AUTH-021: HTTP 400
+  √  TC-AUTH-021: phản hồi chứa "Tài khoản của bạn đã bị khóa. Lý do: Vi phạm quy định cộng đồng"
+  √  TC-AUTH-021: phản hồi không chứa "token"
+
+└ [Chuẩn bị] Admin mở khóa locked_1
+  PATCH http://localhost:8081/api/admin/users/9/status [200 OK, 699B, 177ms]
+  √  [Chuẩn bị]: HTTP 200
+
+└ TC-AUTH-022: Tài khoản được mở khóa đăng nhập lại
+  POST http://localhost:8081/api/auth/login [200 OK, 685B, 98ms]
+  √  TC-AUTH-022: HTTP 200
+  √  TC-AUTH-022: có token
+
+└ [Chuẩn bị] Admin khóa lại locked_1 kèm lý do
+  PATCH http://localhost:8081/api/admin/users/9/status [200 OK, 736B, 28ms]
+  √  [Chuẩn bị]: HTTP 200
+
+└ TC-AUTH-037: Dùng token cũ sau khi tài khoản bị khóa
+  GET http://localhost:8081/api/users/profile [403 Forbidden, 541B, 12ms]
+  √  TC-AUTH-037: HTTP 403
+  √  TC-AUTH-037: code ACCOUNT_LOCKED
+  √  TC-AUTH-037: phản hồi chứa "Spam lặp lại"
+
+□ AUTH / 4. Xác thực JWT
+└ TC-AUTH-026: Gọi API cần đăng nhập với token hợp lệ
+  GET http://localhost:8081/api/users/profile [200 OK, 567B, 19ms]
+  √  TC-AUTH-026: HTTP 200
+  √  TC-AUTH-026: hồ sơ của user_a
+
+└ TC-AUTH-027: Gọi API cần đăng nhập không có token
+  GET http://localhost:8081/api/users/profile [401 Unauthorized, 392B, 3ms]
+  √  TC-AUTH-027: HTTP 401
+
+└ TC-AUTH-028: Token bị sửa chữ ký
+  GET http://localhost:8081/api/users/profile [401 Unauthorized, 501B, 6ms]
+  √  TC-AUTH-028: HTTP 401
+  √  TC-AUTH-028: phản hồi chứa "Token không hợp lệ hoặc đã hết hạn."
+
+□ AUTH / 5. Hồ sơ
+└ TC-AUTH-011: Đổi username hợp lệ trong hồ sơ
+  PUT http://localhost:8081/api/users/profile [200 OK, 459B, 19ms]
+  √  TC-AUTH-011: HTTP 200
+  GET http://localhost:8081/api/users/profile [200 OK, 569B, 11ms]
+  √  TC-AUTH-011: GET hồ sơ thấy username mới
+
+└ TC-AUTH-012: Đổi username có khoảng trắng
+  PUT http://localhost:8081/api/users/profile [400 Bad Request, 540B, 13ms]
+  √  TC-AUTH-012: HTTP 400
+  GET http://localhost:8081/api/users/profile [200 OK, 569B, 17ms]
+  √  TC-AUTH-012: username không đổi
+
+└ TC-AUTH-013: Đổi username trùng người khác nhưng khác hoa thường
+  PUT http://localhost:8081/api/users/profile [400 Bad Request, 446B, 13ms]
+  √  TC-AUTH-013: HTTP 400
+  √  TC-AUTH-013: phản hồi chứa "Username này đã có người sử dụng"
+
+└ TC-AUTH-014: Username ngắn hơn tối thiểu 1 ký tự
+  PUT http://localhost:8081/api/users/profile [400 Bad Request, 540B, 14ms]
+  √  TC-AUTH-014: HTTP 400
+
+└ TC-AUTH-015: Username dài hơn tối đa 1 ký tự
+  PUT http://localhost:8081/api/users/profile [400 Bad Request, 540B, 13ms]
+  √  TC-AUTH-015: HTTP 400
+
+└ TC-AUTH-032: Sửa họ tên của chính mình
+  PUT http://localhost:8081/api/users/profile [200 OK, 459B, 20ms]
+  √  TC-AUTH-032: HTTP 200
+  √  TC-AUTH-032: phản hồi chứa "Cập nhật thông tin thành công"
+  GET http://localhost:8081/api/users/profile [200 OK, 582B, 15ms]
+  √  TC-AUTH-032: GET hồ sơ thấy tên mới
+
+└ TC-AUTH-033: Sửa hồ sơ khi không có token
+  PUT http://localhost:8081/api/users/profile [401 Unauthorized, 392B, 3ms]
+  √  TC-AUTH-033: HTTP 401
+
+└ TC-AUTH-034: Hồ sơ trả về không lộ dữ liệu nhạy cảm
+  GET http://localhost:8081/api/users/profile [200 OK, 582B, 10ms]
+  √  TC-AUTH-034: HTTP 200
+  √  TC-AUTH-034: hồ sơ của mình không có mật khẩu
+  GET http://localhost:8081/api/users/user_b [200 OK, 534B, 22ms]
+  √  TC-AUTH-034: hồ sơ user_b: 200
+  √  TC-AUTH-034: hồ sơ user_b không có email
+
+□ AUTH / 6. Xác minh email
+└ [Chuẩn bị] Đăng ký tài khoản chưa xác minh
+  POST http://localhost:8081/api/auth/register [200 OK, 675B, 142ms]
+  √  [Chuẩn bị]: HTTP 200
+
+└ TC-AUTH-038: Đăng nhập tài khoản chưa xác minh email
+  POST http://localhost:8081/api/auth/login [403 Forbidden, 648B, 83ms]
+  √  TC-AUTH-038: HTTP 403
+  √  TC-AUTH-038: có code và email để chuyển sang nhập mã
+  √  TC-AUTH-038: phản hồi không chứa "token"
+
+└ TC-AUTH-040: Nhập sai mã xác minh
+  POST http://localhost:8081/api/auth/verify-email [400 Bad Request, 459B, 111ms]
+  √  TC-AUTH-040: HTTP 400
+  POST http://localhost:8081/api/auth/login [403 Forbidden, 648B, 69ms]
+  √  TC-AUTH-040: tài khoản vẫn chưa xác minh
+
+└ TC-AUTH-041: Gửi lại mã khi chưa đủ 60 giây
+  POST http://localhost:8081/api/auth/resend-verification [400 Bad Request, 485B, 12ms]
+  √  TC-AUTH-041: HTTP 400
+  √  TC-AUTH-041: phản hồi chứa "giây rồi gửi lại"
+
+└ TC-AUTH-042: Gửi lại mã cho email đã xác minh
+  POST http://localhost:8081/api/auth/resend-verification [400 Bad Request, 474B, 11ms]
+  √  TC-AUTH-042: HTTP 400
+  √  TC-AUTH-042: phản hồi chứa "Email này đã được xác minh"
+
+□ AUTH / 7. Quên mật khẩu
+└ TC-AUTH-043: Quên mật khẩu với email đã đăng ký
+  POST http://localhost:8081/api/auth/forgot-password?email=user.a@example.com [200 OK, 531B, 1662ms]
+  √  TC-AUTH-043: HTTP 200
+  √  TC-AUTH-043: phản hồi chứa "Nếu email đã đăng ký"
+  GET http://localhost:1080/messages?to=user.a%40example.com [200 OK, 669B, 4ms]
+  √  TC-AUTH-043: email đặt lại được gửi (có link reset-password?token=)
+
+└ TC-AUTH-044: Quên mật khẩu với email chưa đăng ký
+  POST http://localhost:8081/api/auth/forgot-password?email=ghost.1796983058765@test.com [200 OK, 531B, 7ms]
+  √  TC-AUTH-044: HTTP 200
+  √  TC-AUTH-044: cùng câu với TC-AUTH-043
+
+└ TC-AUTH-045: Đặt lại mật khẩu với token không hợp lệ
+  POST http://localhost:8081/api/auth/reset-password?token=token-khong-hop-le [400 Bad Request, 452B, 16ms]
+  √  TC-AUTH-045: HTTP 400
+  √  TC-AUTH-045: phản hồi chứa "Token không hợp lệ hoặc không tồn tại"
+
+□ AUTH / 8. Đổi mật khẩu
+└ TC-AUTH-049: Yêu cầu đổi mật khẩu với mật khẩu cũ sai
+  POST http://localhost:8081/api/users/change-password/request [400 Bad Request, 447B, 72ms]
+  √  TC-AUTH-049: HTTP 400
+  √  TC-AUTH-049: phản hồi chứa "Mật khẩu hiện tại không chính xác"
+
+└ TC-AUTH-050: Mật khẩu mới chỉ 7 ký tự
+  POST http://localhost:8081/api/users/change-password/request [400 Bad Request, 444B, 94ms]
+  √  TC-AUTH-050: HTTP 400
+
+└ [Chuẩn bị] Gửi yêu cầu đổi mật khẩu hợp lệ (user_e)
+  POST http://localhost:8081/api/users/change-password/request [200 OK, 645B, 271ms]
+  √  [Chuẩn bị]: HTTP 200
+
+└ TC-AUTH-051: Xác nhận đổi mật khẩu với mã sai
+  POST http://localhost:8081/api/users/change-password/confirm [400 Bad Request, 459B, 126ms]
+  √  TC-AUTH-051: HTTP 400
+  POST http://localhost:8081/api/auth/login [200 OK, 673B, 83ms]
+  √  TC-AUTH-051: mật khẩu không đổi (đăng nhập bằng mật khẩu cũ được)
+
+□ AUTH / 9. Google
+└ TC-AUTH-053: Đăng nhập Google với token không hợp lệ
+  POST http://localhost:8081/api/auth/google [400 Bad Request, 468B, 110ms]
+  √  TC-AUTH-053: HTTP 400
+  √  TC-AUTH-053: phản hồi chứa "Lỗi xác thực"
+
+□ TRIP / 1. Tạo chuyến đi
+└ TC-TRIP-001: Tạo chuyến đi hợp lệ qua API
+  POST http://localhost:8081/api/trips [200 OK, 1.58kB, 108ms]
+  √  TC-TRIP-001: HTTP 200
+  √  TC-TRIP-001: title đúng, memberCount = 1
+  √  TC-TRIP-001: tripDays có 3 ngày 10–12/01/2027
+
+└ TC-TRIP-003: Tạo chuyến đi khi chưa đăng nhập
+  POST http://localhost:8081/api/trips [401 Unauthorized, 392B, 3ms]
+  √  TC-TRIP-003: HTTP 401
+
+└ TC-TRIP-007: Gửi isPublic = true nhưng không gửi visibility
+  POST http://localhost:8081/api/trips [200 OK, 1.51kB, 21ms]
+  √  TC-TRIP-007: HTTP 200
+  √  TC-TRIP-007: visibility = PRIVATE, isPublic = false
+
+└ TC-TRIP-013: Chỉ chọn ngày bắt đầu
+  POST http://localhost:8081/api/trips [400 Bad Request, 472B, 10ms]
+  √  TC-TRIP-013: HTTP 400
+  √  TC-TRIP-013: phản hồi chứa "Vui lòng chọn cả ngày bắt đầu và ngày kết thúc"
+
+└ TC-TRIP-014: Ngân sách âm
+  POST http://localhost:8081/api/trips [400 Bad Request, 455B, 12ms]
+  √  TC-TRIP-014: HTTP 400
+  √  TC-TRIP-014: phản hồi chứa "Ngân sách phải lớn hơn hoặc bằng 0"
+
+└ TC-TRIP-015: Ngân sách vượt 1.000.000.000.000
+  POST http://localhost:8081/api/trips [400 Bad Request, 432B, 12ms]
+  √  TC-TRIP-015: HTTP 400
+  √  TC-TRIP-015: phản hồi chứa "Ngân sách quá lớn"
+
+└ TC-TRIP-016: Tên chuyến đi 256 ký tự
+  POST http://localhost:8081/api/trips [400 Bad Request, 455B, 11ms]
+  √  TC-TRIP-016: HTTP 400
+  √  TC-TRIP-016: phản hồi chứa "Tên chuyến đi dài tối đa 255 ký tự"
+
+└ TC-TRIP-036: Điểm đến 256 ký tự (hồi quy BUG-9)
+  POST http://localhost:8081/api/trips [400 Bad Request, 452B, 13ms]
+  √  TC-TRIP-036: HTTP 400
+  √  TC-TRIP-036: phản hồi chứa "Điểm đến dài tối đa 255 ký tự"
+  √  TC-TRIP-036: phản hồi không chứa "Data too long"
+  √  TC-TRIP-036: phản hồi không chứa "SQL"
+
+└ TC-TRIP-017: Email bạn đồng hành sai định dạng
+  GET http://localhost:8081/api/trips/my-trips [200 OK, 1.07kB, 88ms]
+  POST http://localhost:8081/api/trips [400 Bad Request, 439B, 21ms]
+  √  TC-TRIP-017: HTTP 400
+  GET http://localhost:8081/api/trips/my-trips [200 OK, 1.07kB, 24ms]
+  √  TC-TRIP-017: không tạo chuyến đi
+
+└ TC-TRIP-018: Mời bạn đồng hành bằng email hợp lệ
+  POST http://localhost:8081/api/trips [200 OK, 1.51kB, 89ms]
+  √  TC-TRIP-018: HTTP 200
+  √  TC-TRIP-018: memberCount = 1 (user_b chỉ nhận lời mời)
+
+└ [Chuẩn bị] user_b tạo T2 (PRIVATE)
+  POST http://localhost:8081/api/trips [200 OK, 1.46kB, 19ms]
+  √  [Chuẩn bị]: HTTP 200
+
+└ [Chuẩn bị] user_b lấy liên kết chia sẻ T2
+  GET http://localhost:8081/api/trips/4/share-links [200 OK, 544B, 40ms]
+  √  [Chuẩn bị]: HTTP 200
+
+└ [Chuẩn bị] user_a tham gia T2 với vai trò EDITOR
+  POST http://localhost:8081/api/share/join [200 OK, 469B, 48ms]
+  √  [Chuẩn bị]: HTTP 200
+
+└ [Chuẩn bị] user_b tạo T3 (PRIVATE)
+  POST http://localhost:8081/api/trips [200 OK, 1.47kB, 20ms]
+  √  [Chuẩn bị]: HTTP 200
+
+└ [Chuẩn bị] user_b tạo T4 (PUBLIC)
+  POST http://localhost:8081/api/trips [200 OK, 1.47kB, 19ms]
+  √  [Chuẩn bị]: HTTP 200
+
+□ TRIP / 2. Chuyến đi của tôi
+└ TC-TRIP-019: Danh sách gồm chuyến sở hữu và chuyến tham gia
+  GET http://localhost:8081/api/trips/my-trips [200 OK, 1.7kB, 18ms]
+  √  TC-TRIP-019: HTTP 200
+  √  TC-TRIP-019: có T1 với myRole OWNER
+  √  TC-TRIP-019: có T2 với myRole EDITOR
+  √  TC-TRIP-019: mỗi chuyến có placeCount
+
+└ TC-TRIP-020: Không thấy chuyến của người khác mà mình không tham gia
+  GET http://localhost:8081/api/trips/my-trips [200 OK, 1.7kB, 15ms]
+  √  TC-TRIP-020: HTTP 200
+  √  TC-TRIP-020: không có T3
+
+□ TRIP / 3. Chi tiết chuyến đi
+└ TC-TRIP-021: Chủ xem chi tiết chuyến đi
+  GET http://localhost:8081/api/trips/1 [200 OK, 1.6kB, 33ms]
+  √  TC-TRIP-021: HTTP 200
+  √  TC-TRIP-021: tripDays theo thứ tự dayNumber
+
+└ TC-TRIP-022: Xem chuyến đi không tồn tại
+  GET http://localhost:8081/api/trips/999999 [404 Not Found, 461B, 11ms]
+  √  TC-TRIP-022: HTTP 404
+  √  TC-TRIP-022: phản hồi chứa "Không tìm thấy chuyến đi"
+
+└ TC-TRIP-023: Người lạ xem chuyến đi PRIVATE
+  GET http://localhost:8081/api/trips/5 [403 Forbidden, 476B, 15ms]
+  √  TC-TRIP-023: HTTP 403
+  √  TC-TRIP-023: phản hồi chứa "Bạn không có quyền xem chuyến đi này"
+
+□ TRIP / 4. Xóa chuyến đi
+└ TC-TRIP-025: Chủ xóa chuyến đi
+  POST http://localhost:8081/api/trips [200 OK, 1.43kB, 17ms]
+  DELETE http://localhost:8081/api/trips/7 [200 OK, 445B, 52ms]
+  √  TC-TRIP-025: HTTP 200
+  √  TC-TRIP-025: phản hồi chứa "Đã xóa chuyến đi"
+  GET http://localhost:8081/api/trips/7 [404 Not Found, 461B, 11ms]
+  √  TC-TRIP-025: GET lại trả 404
+
+└ TC-TRIP-026: Thành viên không phải chủ xóa chuyến đi
+  DELETE http://localhost:8081/api/trips/4 [400 Bad Request, 475B, 13ms]
+  √  TC-TRIP-026: HTTP 400
+  √  TC-TRIP-026: phản hồi chứa "Chỉ chủ chuyến đi mới có quyền xóa chuyến đi này"
+  GET http://localhost:8081/api/trips/4 [200 OK, 1.78kB, 18ms]
+  √  TC-TRIP-026: T2 vẫn còn
+
+□ TRIP / 5. Quyền hiển thị
+└ TC-TRIP-028: Chủ đổi PRIVATE → PUBLIC
+  PATCH http://localhost:8081/api/trips/1/visibility [200 OK, 446B, 18ms]
+  √  TC-TRIP-028: HTTP 200
+  √  TC-TRIP-028: visibility = PUBLIC
+  GET http://localhost:8081/api/trips/1 [200 OK, 1.6kB, 24ms]
+  √  TC-TRIP-028: isPublic = true, publicStatus = APPROVED
+
+└ TC-TRIP-029: Giá trị quyền hiển thị không hợp lệ
+  PATCH http://localhost:8081/api/trips/1/visibility [400 Bad Request, 448B, 9ms]
+  √  TC-TRIP-029: HTTP 400
+  √  TC-TRIP-029: phản hồi chứa "Quyền hiển thị không hợp lệ"
+  GET http://localhost:8081/api/trips/1 [200 OK, 1.6kB, 31ms]
+  √  TC-TRIP-029: quyền hiển thị không đổi
+
+└ TC-TRIP-030: Người không phải chủ đổi quyền hiển thị
+  PATCH http://localhost:8081/api/trips/4/visibility [400 Bad Request, 480B, 12ms]
+  √  TC-TRIP-030: HTTP 400
+  √  TC-TRIP-030: phản hồi chứa "Chỉ chủ chuyến đi mới có quyền đổi quyền hiển thị"
+
+└ TC-TRIP-033: Đổi PUBLIC → PRIVATE thì người lạ bị chặn
+  GET http://localhost:8081/api/trips/1 [200 OK, 1.6kB, 19ms]
+  PATCH http://localhost:8081/api/trips/1/visibility [200 OK, 447B, 29ms]
+  √  TC-TRIP-033: HTTP 200
+  √  TC-TRIP-033: trước khi đổi user_b xem được (200)
+  GET http://localhost:8081/api/trips/1 [403 Forbidden, 476B, 17ms]
+  √  TC-TRIP-033: sau khi đổi user_b bị chặn 403
+
+└ TC-TRIP-034: Trang cá nhân chỉ hiện chuyến được phép xem
+  GET http://localhost:8081/api/trips/user/user_b [200 OK, 637B, 49ms]
+  √  TC-TRIP-034: HTTP 200
+  √  TC-TRIP-034: người lạ (user_d) chỉ thấy chuyến PUBLIC (T4)
+  GET http://localhost:8081/api/trips/user/user_b   GET http://localhost:8081/api/trips/user/user_b [200 OK, 637B, 33ms]
+  √  TC-TRIP-034: khách chỉ thấy T4
+[200 OK, 841B, 58ms]
+  √  TC-TRIP-034: thành viên T2 (user_a) thấy T4 và T2, không thấy T3
+
+□ ITIN / 1. Kéo dài chuyến đi
+└ [Chuẩn bị] user_a tạo chuyến T (10–12/01/2027)
+  POST http://localhost:8081/api/trips [200 OK, 1.58kB, 36ms]
+  √  [Chuẩn bị]: HTTP 200
+
+└ [Chuẩn bị] Lấy liên kết chia sẻ của T
+  GET http://localhost:8081/api/trips/8/share-links [200 OK, 544B, 21ms]
+  √  [Chuẩn bị]: HTTP 200
+
+└ [Chuẩn bị] user_c tham gia T với vai trò VIEWER
+  POST http://localhost:8081/api/share/join [200 OK, 469B, 25ms]
+  √  [Chuẩn bị]: HTTP 200
+  √  [Chuẩn bị]: VIEWER
+
+└ TC-ITIN-014: Thêm điểm đến tự nhập
+  POST http://localhost:8081/api/trips/days/15/destinations [200 OK, 703B, 51ms]
+  √  TC-ITIN-014: HTTP 200
+  √  TC-ITIN-014: placeName đúng, orderIndex = 0
+  POST http://localhost:8081/api/trips/days/15/destinations [200 OK, 700B, 36ms]
+  √  TC-ITIN-014: điểm thêm sau có orderIndex = 1
+
+└ TC-ITIN-001: Kéo dài chuyến 3 ngày thành 4 ngày
+  PUT http://localhost:8081/api/trips/8 [200 OK, 457B, 50ms]
+  √  TC-ITIN-001: HTTP 200
+  GET http://localhost:8081/api/trips/8 [200 OK, 2.56kB, 35ms]
+  √  TC-ITIN-001: 4 ngày dayNumber 1–4
+  √  TC-ITIN-001: ngày 4 = 2027-01-13 và trống
+  √  TC-ITIN-001: điểm đến ngày 1 vẫn còn
+
+└ [Chuẩn bị] user_a tạo chuyến T2i (01–03/05/2027, chưa có điểm đến)
+  POST http://localhost:8081/api/trips [200 OK, 1.58kB, 29ms]
+  √  [Chuẩn bị]: HTTP 200
+
+└ TC-ITIN-002: Kéo dài tới đúng 60 ngày
+  PUT http://localhost:8081/api/trips/9 [200 OK, 459B, 106ms]
+  √  TC-ITIN-002: HTTP 200
+  GET http://localhost:8081/api/trips/9 [200 OK, 5.36kB, 83ms]
+  √  TC-ITIN-002: đúng 60 ngày
+
+└ TC-ITIN-003: Kéo dài tới 61 ngày
+  PUT http://localhost:8081/api/trips/9 [400 Bad Request, 440B, 14ms]
+  √  TC-ITIN-003: HTTP 400
+  √  TC-ITIN-003: phản hồi chứa "Chuyến đi dài tối đa 60 ngày."
+  GET http://localhost:8081/api/trips/9 [200 OK, 5.36kB, 68ms]
+  √  TC-ITIN-003: số ngày không đổi (60)
+
+└ TC-ITIN-004: Rút ngắn khi ngày bị bỏ còn điểm đến
+  POST http://localhost:8081/api/trips/days/18/destinations [200 OK, 704B, 25ms]
+  PUT http://localhost:8081/api/trips/8 [400 Bad Request, 528B, 17ms]
+  √  TC-ITIN-004: HTTP 400
+  √  TC-ITIN-004: phản hồi chứa "vẫn còn địa điểm"
+  GET http://localhost:8081/api/trips/8 [200 OK, 2.87kB, 27ms]
+  √  TC-ITIN-004: số ngày không đổi (4)
+
+└ TC-ITIN-005: VIEWER kéo dài chuyến đi
+  PUT http://localhost:8081/api/trips/8 [403 Forbidden, 504B, 20ms]
+  √  TC-ITIN-005: HTTP 403
+  GET http://localhost:8081/api/trips/8 [200 OK, 2.87kB, 23ms]
+  √  TC-ITIN-005: số ngày không đổi (4)
+
+□ ITIN / 2. API thêm ngày
+└ [Chuẩn bị] user_a tạo chuyến T3i (10–12/01/2027)
+  POST http://localhost:8081/api/trips [200 OK, 1.58kB, 28ms]
+  √  [Chuẩn bị]: HTTP 200
+
+└ TC-ITIN-007: OWNER thêm ngày kế tiếp qua API
+  POST http://localhost:8081/api/trips/10/days?dayNumber=4&dayDate=2027-01-13 [200 OK, 489B, 37ms]
+  √  TC-ITIN-007: HTTP 200
+  √  TC-ITIN-007: dayNumber = 4
+  GET http://localhost:8081/api/trips/10 [200 OK, 1.66kB, 18ms]
+  √  TC-ITIN-007: chi tiết có 4 ngày
+
+└ TC-ITIN-008: VIEWER thêm ngày
+  POST http://localhost:8081/api/trips/8/days?dayNumber=5 [403 Forbidden, 504B, 15ms]
+  √  TC-ITIN-008: HTTP 403
+  √  TC-ITIN-008: phản hồi chứa "Bạn chỉ có quyền xem chuyến đi này"
+
+└ TC-ITIN-009: Người ngoài thêm ngày
+  POST http://localhost:8081/api/trips/8/days?dayNumber=5 [403 Forbidden, 486B, 13ms]
+  √  TC-ITIN-009: HTTP 403
+  √  TC-ITIN-009: phản hồi chứa "Bạn không phải thành viên"
+
+└ TC-ITIN-010: Thêm ngày vào chuyến không tồn tại
+  POST http://localhost:8081/api/trips/999999/days?dayNumber=1 [404 Not Found, 461B, 10ms]
+  √  TC-ITIN-010: HTTP 404
+  √  TC-ITIN-010: phản hồi chứa "Không tìm thấy chuyến đi"
+
+□ ITIN / 3. Thêm điểm đến
+└ TC-ITIN-016: Thiếu tên điểm đến
+  POST http://localhost:8081/api/trips/days/16/destinations [400 Bad Request, 459B, 13ms]
+  √  TC-ITIN-016: HTTP 400
+  √  TC-ITIN-016: phản hồi chứa "Tên địa điểm không được để trống"
+
+└ TC-ITIN-017: VIEWER thêm điểm đến
+  POST http://localhost:8081/api/trips/days/16/destinations [403 Forbidden, 504B, 18ms]
+  √  TC-ITIN-017: HTTP 403
+  GET http://localhost:8081/api/trips/8 [200 OK, 2.87kB, 15ms]
+  √  TC-ITIN-017: không tạo điểm đến
+
+└ TC-ITIN-018: Thêm vào ngày không tồn tại
+  POST http://localhost:8081/api/trips/days/999999/destinations [404 Not Found, 474B, 13ms]
+  √  TC-ITIN-018: HTTP 404
+  √  TC-ITIN-018: phản hồi chứa "Không tìm thấy ngày trong lịch trình"
+
+└ TC-ITIN-019: Thêm điểm đến khi chưa đăng nhập
+  POST http://localhost:8081/api/trips/days/16/destinations [401 Unauthorized, 392B, 4ms]
+  √  TC-ITIN-019: HTTP 401
+
+└ TC-ITIN-024: Chỉ nhập vĩ độ
+  POST http://localhost:8081/api/trips/days/16/destinations [400 Bad Request, 466B, 12ms]
+  √  TC-ITIN-024: HTTP 400
+  √  TC-ITIN-024: phản hồi chứa "Latitude và longitude phải được nhập cùng nhau"
+
+└ TC-ITIN-049: Loại địa điểm dài 31 ký tự (hồi quy BUG-8, phát hiện bởi ZAP)
+  POST http://localhost:8081/api/trips/days/16/destinations [400 Bad Request, 449B, 14ms]
+  √  TC-ITIN-049: HTTP 400
+  √  TC-ITIN-049: phản hồi chứa "Loại địa điểm không hợp lệ"
+  √  TC-ITIN-049: phản hồi không chứa "Data too long"
+  √  TC-ITIN-049: phản hồi không chứa "SQL"
+
+└ TC-ITIN-051: Tên địa điểm tự nhập 256 ký tự (hồi quy BUG-9)
+  POST http://localhost:8081/api/trips/days/16/destinations [400 Bad Request, 457B, 14ms]
+  √  TC-ITIN-051: HTTP 400
+  √  TC-ITIN-051: phản hồi chứa "Tên địa điểm dài tối đa 255 ký tự"
+  √  TC-ITIN-051: phản hồi không chứa "Data too long"
+  √  TC-ITIN-051: phản hồi không chứa "SQL"
+
+└ TC-ITIN-025: Giờ kết thúc bằng giờ bắt đầu
+  POST http://localhost:8081/api/trips/days/16/destinations [400 Bad Request, 457B, 29ms]
+  √  TC-ITIN-025: HTTP 400
+  √  TC-ITIN-025: phản hồi chứa "Giờ kết thúc phải sau giờ bắt đầu"
+
+└ TC-ITIN-028: Chi phí âm
+  POST http://localhost:8081/api/trips/days/16/destinations [400 Bad Request, 449B, 12ms]
+  √  TC-ITIN-028: HTTP 400
+  √  TC-ITIN-028: phản hồi chứa "Chi phí ước tính không hợp lệ"
+
+□ ITIN / 4. Sửa và xóa điểm đến
+└ TC-ITIN-032: Sửa ghi chú điểm đến
+  PATCH http://localhost:8081/api/trips/days/destinations/1 [200 OK, 448B, 28ms]
+  √  TC-ITIN-032: HTTP 200
+  √  TC-ITIN-032: phản hồi chứa "Cập nhật thành công"
+  GET http://localhost:8081/api/trips/8 [200 OK, 2.88kB, 16ms]
+  √  TC-ITIN-032: chi tiết thấy note mới
+
+└ TC-ITIN-033: Sửa khung giờ
+  PATCH http://localhost:8081/api/trips/days/destinations/1 [200 OK, 448B, 21ms]
+  √  TC-ITIN-033: HTTP 200
+  GET http://localhost:8081/api/trips/8 [200 OK, 2.89kB, 16ms]
+  √  TC-ITIN-033: timeRange = 08:00 - 10:00
+
+└ TC-ITIN-036: Sửa trường không hỗ trợ
+  PATCH http://localhost:8081/api/trips/days/destinations/1 [400 Bad Request, 449B, 14ms]
+  √  TC-ITIN-036: HTTP 400
+  √  TC-ITIN-036: phản hồi chứa "Trường cần cập nhật không hợp lệ"
+
+└ TC-ITIN-038: VIEWER sửa điểm đến
+  PATCH http://localhost:8081/api/trips/days/destinations/1 [403 Forbidden, 504B, 16ms]
+  √  TC-ITIN-038: HTTP 403
+  GET http://localhost:8081/api/trips/8 [200 OK, 2.89kB, 18ms]
+  √  TC-ITIN-038: note không đổi
+
+└ TC-ITIN-040: VIEWER xóa điểm đến
+  DELETE http://localhost:8081/api/trips/days/destinations/3 [403 Forbidden, 504B, 15ms]
+  √  TC-ITIN-040: HTTP 403
+  GET http://localhost:8081/api/trips/8 [200 OK, 2.89kB, 24ms]
+  √  TC-ITIN-040: điểm đến vẫn còn
+
+└ TC-ITIN-039: Xóa điểm đến
+  DELETE http://localhost:8081/api/trips/days/destinations/3 [200 OK, 468B, 24ms]
+  √  TC-ITIN-039: HTTP 200
+  √  TC-ITIN-039: phản hồi chứa "Đã xóa địa điểm khỏi lịch trình"
+  GET http://localhost:8081/api/trips/8 [200 OK, 2.58kB, 21ms]
+  √  TC-ITIN-039: chi tiết không còn điểm đến
+
+□ ITIN / 5. Sắp xếp lịch trình
+└ TC-ITIN-042: Đổi thứ tự trong ngày
+  PUT http://localhost:8081/api/trips/days/order [200 OK, 457B, 36ms]
+  √  TC-ITIN-042: HTTP 200
+  GET http://localhost:8081/api/trips/8 [200 OK, 2.58kB, 24ms]
+  √  TC-ITIN-042: ngày 1: B trước A
+
+└ TC-ITIN-043: Chuyển điểm đến sang ngày khác
+  PUT http://localhost:8081/api/trips/days/order [200 OK, 457B, 33ms]
+  √  TC-ITIN-043: HTTP 200
+  GET http://localhost:8081/api/trips/8 [200 OK, 2.58kB, 30ms]
+  √  TC-ITIN-043: A thuộc ngày 2
+  √  TC-ITIN-043: B ở ngày 1
+
+└ TC-ITIN-045: Danh sách trùng id
+  PUT http://localhost:8081/api/trips/days/order [400 Bad Request, 465B, 10ms]
+  √  TC-ITIN-045: HTTP 400
+  √  TC-ITIN-045: phản hồi chứa "Danh sách địa điểm bị trùng"
+  GET http://localhost:8081/api/trips/8 [200 OK, 2.58kB, 13ms]
+  √  TC-ITIN-045: thứ tự không đổi
+
+└ TC-ITIN-046: Ngày thuộc chuyến khác
+  PUT http://localhost:8081/api/trips/days/order [400 Bad Request, 453B, 15ms]
+  √  TC-ITIN-046: HTTP 400
+  √  TC-ITIN-046: phản hồi chứa "Các ngày không thuộc cùng một chuyến đi"
+
+└ TC-ITIN-047: VIEWER sắp xếp lịch trình
+  PUT http://localhost:8081/api/trips/days/order [403 Forbidden, 504B, 14ms]
+  √  TC-ITIN-047: HTTP 403
+  GET http://localhost:8081/api/trips/8 [200 OK, 2.58kB, 14ms]
+  √  TC-ITIN-047: thứ tự không đổi
+
+□ MEM / 1. Mời thành viên
+└ [Chuẩn bị] user_a tạo chuyến M (PRIVATE)
+  POST http://localhost:8081/api/trips [200 OK, 1.52kB, 19ms]
+  √  [Chuẩn bị]: HTTP 200
+
+└ TC-MEM-001: Chủ mời thành viên bằng email
+  POST http://localhost:8081/api/trips/11/invitations [200 OK, 669B, 29ms]
+  √  TC-MEM-001: HTTP 200
+  √  TC-MEM-001: invited[0] PENDING, EDITOR
+  GET http://localhost:8081/api/trips/11 [200 OK, 1.54kB, 18ms]
+  √  TC-MEM-001: memberCount của M vẫn = 1
+
+└ TC-MEM-002: Mời lại người đang có lời mời chờ
+  POST http://localhost:8081/api/trips/11/invitations [200 OK, 470B, 21ms]
+  √  TC-MEM-002: HTTP 200
+  √  TC-MEM-002: skipped chứa email user_b, không tạo lời mời mới
+
+└ TC-MEM-003: Email mời sai định dạng
+  POST http://localhost:8081/api/trips/11/invitations [400 Bad Request, 432B, 11ms]
+  √  TC-MEM-003: HTTP 400
+  √  TC-MEM-003: phản hồi chứa "Email không hợp lệ: abc@"
+
+└ TC-MEM-004: Vai trò mời không hợp lệ
+  POST http://localhost:8081/api/trips/11/invitations [400 Bad Request, 458B, 12ms]
+  √  TC-MEM-004: HTTP 400
+  √  TC-MEM-004: phản hồi chứa "Quyền không hợp lệ (chỉ EDITOR hoặc VIEWER)."
+
+└ TC-MEM-005: Danh sách mời rỗng
+  POST http://localhost:8081/api/trips/11/invitations [400 Bad Request, 477B, 11ms]
+  √  TC-MEM-005: HTTP 400
+  √  TC-MEM-005: phản hồi chứa "Vui lòng chọn ít nhất một người"
+
+└ [Chuẩn bị] Mời user_c (VIEWER), user_d, user_e (EDITOR)
+  POST http://localhost:8081/api/trips/11/invitations [200 OK, 669B, 23ms]
+  POST http://localhost:8081/api/trips/11/invitations [200 OK, 889B, 28ms]
+  √  [Chuẩn bị]: HTTP 200
+
+□ MEM / 2. Quản lý lời mời
+└ TC-MEM-010: Chủ xem lời mời đang chờ
+  GET http://localhost:8081/api/trips/11/invitations [200 OK, 1.3kB, 16ms]
+  √  TC-MEM-010: HTTP 200
+  √  TC-MEM-010: có email và trạng thái PENDING
+
+└ TC-MEM-011: Người ngoài xem lời mời của chuyến đi
+  GET http://localhost:8081/api/trips/11/invitations [403 Forbidden, 495B, 24ms]
+  √  TC-MEM-011: HTTP 403
+
+└ TC-MEM-013: Gửi lại lời mời ngay sau khi mời
+  POST http://localhost:8081/api/trips/11/invitations/2/resend [429 Too Many Requests, 482B, 25ms]
+  √  TC-MEM-013: HTTP 429
+  √  TC-MEM-013: phản hồi chứa "giây rồi gửi lại."
+
+□ MEM / 3. Phản hồi lời mời
+└ TC-MEM-016: Xem lời mời gửi đến mình
+  GET http://localhost:8081/api/invitations/mine [200 OK, 931B, 19ms]
+  √  TC-MEM-016: HTTP 200
+  √  TC-MEM-016: có lời mời của M, role EDITOR
+
+└ TC-MEM-022: Xem trước lời mời bằng token khi chưa đăng nhập
+  GET http://localhost:1080/messages?to=user.b%40example.com [200 OK, 4.26kB, 4ms]
+  GET http://localhost:1080/messages?to=user.b%40example.com [200 OK, 4.26kB, 1ms]
+  GET http://localhost:1080/messages?to=user.b%40example.com [200 OK, 8.35kB, 2ms]
+  GET http://localhost:8081/api/invitations/preview/ZeKfenNlfVxzmlRFVNbVZrtQiU5fckAQJEnGOG-V8LM [200 OK, 710B, 17ms]
+  √  TC-MEM-022: HTTP 200
+  √  TC-MEM-022: có tên chuyến đi, vai trò
+  √  TC-MEM-022: email dạng u***@example.com
+
+└ TC-MEM-023: Xem trước lời mời với token không tồn tại
+  GET http://localhost:8081/api/invitations/preview/khong-ton-tai [404 Not Found, 488B, 8ms]
+  √  TC-MEM-023: HTTP 404
+
+└ TC-MEM-017: Chấp nhận lời mời EDITOR
+  POST http://localhost:8081/api/invitations/2/accept [200 OK, 456B, 33ms]
+  √  TC-MEM-017: HTTP 200
+  √  TC-MEM-017: tripId = M, ACCEPTED
+  GET http://localhost:8081/api/trips/11   GET http://localhost:8081/api/trips/11 [200 OK, 1.81kB, 19ms]
+  √  TC-MEM-017: memberCount = 2
+[200 OK, 1.81kB, 22ms]
+  √  TC-MEM-017: user_b xem được chi tiết M
+
+└ TC-MEM-018: Chấp nhận lời mời VIEWER
+  POST http://localhost:8081/api/invitations/3/accept [200 OK, 456B, 36ms]
+  √  TC-MEM-018: HTTP 200
+  GET http://localhost:8081/api/trips/my-trips   GET http://localhost:8081/api/trips/11 [200 OK, 1.08kB, 28ms]
+  √  TC-MEM-018: my-trips của user_c có M với myRole VIEWER
+[200 OK, 2.09kB, 31ms]
+  √  TC-MEM-018: memberCount không tăng (vẫn 2)
+
+└ TC-MEM-019: Từ chối lời mời
+  POST http://localhost:8081/api/invitations/5/decline [200 OK, 458B, 16ms]
+  √  TC-MEM-019: HTTP 200
+  √  TC-MEM-019: status DECLINED
+  GET http://localhost:8081/api/trips/11 [403 Forbidden, 476B, 19ms]
+  √  TC-MEM-019: user_e xem M (PRIVATE) bị 403
+
+└ TC-MEM-020: Chấp nhận lời mời đã từ chối
+  POST http://localhost:8081/api/invitations/5/accept [410 Gone, 520B, 12ms]
+  √  TC-MEM-020: HTTP 410
+  √  TC-MEM-020: phản hồi chứa "Bạn đã từ chối lời mời này"
+
+└ TC-MEM-021: Chấp nhận lời mời gửi cho người khác
+  POST http://localhost:8081/api/invitations/5/accept [404 Not Found, 461B, 9ms]
+  √  TC-MEM-021: HTTP 404
+  √  TC-MEM-021: phản hồi chứa "Lời mời không tồn tại."
+
+└ TC-MEM-015: Người không phải chủ thu hồi lời mời
+  DELETE http://localhost:8081/api/trips/11/invitations/4 [403 Forbidden, 493B, 10ms]
+  √  TC-MEM-015: HTTP 403
+  GET http://localhost:8081/api/trips/11/invitations [200 OK, 642B, 10ms]
+  √  TC-MEM-015: lời mời vẫn PENDING
+
+└ TC-MEM-012: Thu hồi lời mời rồi người được mời chấp nhận
+  DELETE http://localhost:8081/api/trips/11/invitations/4 [204 No Content, 371B, 15ms]
+  √  TC-MEM-012: HTTP 204
+  POST http://localhost:8081/api/invitations/4/accept [410 Gone, 462B, 11ms]
+  √  TC-MEM-012: chấp nhận bị 410
+  √  TC-MEM-012: "Lời mời này đã bị thu hồi."
+  GET http://localhost:8081/api/trips/11 [403 Forbidden, 476B, 18ms]
+  √  TC-MEM-012: user_d không là thành viên
+
+└ TC-MEM-009: EDITOR (không phải chủ) mời người khác
+  POST http://localhost:8081/api/trips/11/invitations [403 Forbidden, 493B, 11ms]
+  √  TC-MEM-009: HTTP 403
+  √  TC-MEM-009: phản hồi chứa "Chỉ chủ chuyến đi mới được quản lý lời mời."
+
+□ MEM / 4. Liên kết chia sẻ
+└ [Chuẩn bị] user_a tạo chuyến S
+  POST http://localhost:8081/api/trips [200 OK, 1.52kB, 20ms]
+  √  [Chuẩn bị]: HTTP 200
+
+└ TC-MEM-027: Chủ lấy liên kết chia sẻ
+  GET http://localhost:8081/api/trips/12/share-links [200 OK, 544B, 23ms]
+  √  TC-MEM-027: HTTP 200
+  √  TC-MEM-027: editorToken ≠ viewerToken
+  GET http://localhost:8081/api/trips/12/share-links [200 OK, 544B, 14ms]
+  √  TC-MEM-027: lần 2 trả đúng 2 token cũ
+
+└ TC-MEM-028: Tạo lại liên kết VIEWER
+  POST http://localhost:8081/api/trips/12/share-links/viewer/reset [200 OK, 544B, 20ms]
+  √  TC-MEM-028: HTTP 200
+  √  TC-MEM-028: viewerToken mới, editorToken giữ nguyên
+  GET http://localhost:8081/api/share/preview/YCTrpJ-nB_IOTHYP5k-MwuDzAVh2jsYR_dl48SXd46s [404 Not Found, 497B, 6ms]
+  √  TC-MEM-028: xem trước token cũ → 404
+
+└ TC-MEM-029: Thành viên lấy liên kết chia sẻ
+  GET http://localhost:8081/api/trips/11/share-links [403 Forbidden, 499B, 10ms]
+  √  TC-MEM-029: HTTP 403
+  √  TC-MEM-029: phản hồi chứa "Chỉ chủ chuyến đi"
+
+└ TC-MEM-030: Tạo lại liên kết với vai trò không hợp lệ
+  POST http://localhost:8081/api/trips/12/share-links/ADMIN/reset [400 Bad Request, 458B, 11ms]
+  √  TC-MEM-030: HTTP 400
+  √  TC-MEM-030: phản hồi chứa "Quyền không hợp lệ"
+
+└ TC-MEM-031: Lấy liên kết khi chưa đăng nhập
+  GET http://localhost:8081/api/trips/12/share-links [401 Unauthorized, 392B, 3ms]
+  √  TC-MEM-031: HTTP 401
+
+□ MEM / 5. Tham gia qua liên kết
+└ TC-MEM-032: Xem trước liên kết chia sẻ không cần đăng nhập
+  GET http://localhost:8081/api/share/preview/B5QslEZQ_Mq5CUK7QilD2tOgJcAafDwp8PzJDnVhXRU [200 OK, 597B, 8ms]
+  √  TC-MEM-032: HTTP 200
+  √  TC-MEM-032: title của S, role VIEWER, tên chủ chuyến đi
+
+└ TC-MEM-033: Tham gia bằng liên kết VIEWER
+  POST http://localhost:8081/api/share/join [200 OK, 470B, 26ms]
+  √  TC-MEM-033: HTTP 200
+  √  TC-MEM-033: JOINED, VIEWER
+  GET http://localhost:8081/api/trips/12 [200 OK, 1.82kB, 19ms]
+  √  TC-MEM-033: user_c GET chi tiết S → 200
+
+└ TC-MEM-034: Người tham gia chỉ xem sửa thông tin chuyến đi
+  PUT http://localhost:8081/api/trips/12 [403 Forbidden, 504B, 17ms]
+  √  TC-MEM-034: HTTP 403
+  √  TC-MEM-034: phản hồi chứa "Bạn chỉ có quyền xem"
+  GET http://localhost:8081/api/trips/12 [200 OK, 1.82kB, 17ms]
+  √  TC-MEM-034: tên không đổi
+
+└ TC-MEM-035: Tham gia lại bằng cùng liên kết
+  POST http://localhost:8081/api/share/join [200 OK, 471B, 15ms]
+  √  TC-MEM-035: HTTP 200
+  √  TC-MEM-035: status = ALREADY
+  GET http://localhost:8081/api/trips/12/members [200 OK, 681B, 26ms]
+  √  TC-MEM-035: không có dòng trùng
+
+└ TC-MEM-036: VIEWER dùng liên kết EDITOR được nâng quyền
+  POST http://localhost:8081/api/share/join [200 OK, 471B, 18ms]
+  √  TC-MEM-036: HTTP 200
+  √  TC-MEM-036: role = EDITOR
+  PUT http://localhost:8081/api/trips/12 [200 OK, 467B, 12ms]
+  √  TC-MEM-036: user_c sửa được thông tin S
+
+└ TC-MEM-037: EDITOR dùng liên kết VIEWER không bị hạ quyền
+  POST http://localhost:8081/api/share/join [200 OK, 471B, 12ms]
+  √  TC-MEM-037: HTTP 200
+  √  TC-MEM-037: ALREADY, role vẫn EDITOR
+
+└ TC-MEM-038: Tham gia khi chưa đăng nhập
+  POST http://localhost:8081/api/share/join [401 Unauthorized, 392B, 4ms]
+  √  TC-MEM-038: HTTP 401
+
+└ TC-MEM-039: Tham gia bằng token sai
+  POST http://localhost:8081/api/share/join [404 Not Found, 497B, 11ms]
+  √  TC-MEM-039: HTTP 404
+  √  TC-MEM-039: phản hồi chứa "Link chia sẻ không tồn tại"
+
+□ MEM / 6. Quản lý thành viên
+└ TC-MEM-043: Thành viên xem danh sách thành viên
+  GET http://localhost:8081/api/trips/11/members [200 OK, 802B, 13ms]
+  √  TC-MEM-043: HTTP 200
+  √  TC-MEM-043: phần tử đầu là OWNER (user_a)
+  √  TC-MEM-043: không phần tử nào có trường email
+
+└ TC-MEM-044: Người ngoài xem danh sách thành viên
+  GET http://localhost:8081/api/trips/11/members [403 Forbidden, 487B, 15ms]
+  √  TC-MEM-044: HTTP 403
+
+└ TC-MEM-045: Chủ đổi EDITOR thành VIEWER
+  PATCH http://localhost:8081/api/trips/11/members/14 [200 OK, 543B, 26ms]
+  √  TC-MEM-045: HTTP 200
+  √  TC-MEM-045: role VIEWER
+  PUT http://localhost:8081/api/trips/11 [403 Forbidden, 504B, 15ms]
+  √  TC-MEM-045: user_b sửa → 403
+
+└ TC-MEM-046: Thành viên đổi vai trò người khác
+  PATCH http://localhost:8081/api/trips/11/members/14 [403 Forbidden, 499B, 10ms]
+  √  TC-MEM-046: HTTP 403
+  GET http://localhost:8081/api/trips/11/members [200 OK, 802B, 11ms]
+  √  TC-MEM-046: vai trò không đổi
+
+└ TC-MEM-047: Đổi vai trò thành OWNER
+  PATCH http://localhost:8081/api/trips/11/members/14 [400 Bad Request, 458B, 10ms]
+  √  TC-MEM-047: HTTP 400
+  √  TC-MEM-047: phản hồi chứa "Quyền không hợp lệ"
+
+└ TC-MEM-048: Chủ xóa thành viên
+  GET http://localhost:8081/api/trips/12/members [200 OK, 681B, 11ms]
+  DELETE http://localhost:8081/api/trips/12/members/17 [204 No Content, 371B, 20ms]
+  √  TC-MEM-048: HTTP 204
+  GET http://localhost:8081/api/trips/12   GET http://localhost:8081/api/trips/12/members [200 OK, 560B, 15ms]
+  √  TC-MEM-048: danh sách không còn user_c
+[403 Forbidden, 476B, 18ms]
+  √  TC-MEM-048: user_c GET chi tiết S → 403
+
+└ TC-MEM-040: Thành viên đã bị xóa dùng lại liên kết
+  POST http://localhost:8081/api/share/join [403 Forbidden, 524B, 22ms]
+  √  TC-MEM-040: HTTP 403
+  √  TC-MEM-040: phản hồi chứa "Bạn đã bị chủ chuyến đi xóa"
+
+└ TC-MEM-051: Thành viên tự rời chuyến đi
+  POST http://localhost:8081/api/trips/11/leave [204 No Content, 371B, 24ms]
+  √  TC-MEM-051: HTTP 204
+  GET http://localhost:8081/api/trips/11/members [200 OK, 681B, 20ms]
+  √  TC-MEM-051: danh sách không còn user_b
+
+└ TC-MEM-052: Chủ rời chuyến đi
+  POST http://localhost:8081/api/trips/11/leave [400 Bad Request, 515B, 10ms]
+  √  TC-MEM-052: HTTP 400
+  √  TC-MEM-052: phản hồi chứa "Chủ chuyến đi không thể rời chuyến đi"
+
+□ MOD / 1. Báo cáo
+└ [Chuẩn bị] user_a đăng bài P1 (PUBLIC)
+  POST http://localhost:8081/api/posts (node:19308) [DEP0044] DeprecationWarning: The `util.isArray` API is deprecated. Please use `Array.isArray()` instead.
+[200 OK, 453B, 63ms]
+  √  [Chuẩn bị]: HTTP 200
+
+└ [Chuẩn bị] user_a bình luận C1 vào P1
+  POST http://localhost:8081/api/posts/1/comments [200 OK, 690B, 32ms]
+  √  [Chuẩn bị]: HTTP 200
+
+└ [Chuẩn bị] user_a đăng bài P2 (PRIVATE)
+  POST http://localhost:8081/api/posts [200 OK, 454B, 16ms]
+  √  [Chuẩn bị]: HTTP 200
+
+└ [Chuẩn bị] mod_2 đăng bài P3 (PUBLIC)
+  POST http://localhost:8081/api/posts [200 OK, 453B, 16ms]
+  √  [Chuẩn bị]: HTTP 200
+
+└ TC-MOD-001: Báo cáo bài viết công khai
+  POST http://localhost:8081/api/reports [200 OK, 496B, 23ms]
+  √  TC-MOD-001: HTTP 200
+  √  TC-MOD-001: phản hồi chứa "Cảm ơn bạn"
+
+└ TC-MOD-002: Báo cáo bình luận, lý do viết thường
+  POST http://localhost:8081/api/reports [200 OK, 496B, 21ms]
+  √  TC-MOD-002: HTTP 200
+
+└ TC-MOD-003: Lý do báo cáo không hợp lệ
+  POST http://localhost:8081/api/reports [400 Bad Request, 437B, 8ms]
+  √  TC-MOD-003: HTTP 400
+  √  TC-MOD-003: phản hồi chứa "Vui lòng chọn lý do báo cáo."
+
+└ TC-MOD-004: Chọn OTHER nhưng không mô tả
+  POST http://localhost:8081/api/reports [400 Bad Request, 448B, 10ms]
+  √  TC-MOD-004: HTTP 400
+  √  TC-MOD-004: phản hồi chứa "Vui lòng mô tả lý do khi chọn"
+
+└ TC-MOD-007: Báo cáo khi chưa đăng nhập
+  POST http://localhost:8081/api/reports [401 Unauthorized, 392B, 6ms]
+  √  TC-MOD-007: HTTP 401
+
+└ TC-MOD-009: Báo cáo bài viết của chính mình
+  POST http://localhost:8081/api/reports [400 Bad Request, 462B, 17ms]
+  √  TC-MOD-009: HTTP 400
+  √  TC-MOD-009: phản hồi chứa "Bạn không thể báo cáo nội dung của chính mình."
+
+└ TC-MOD-010: Báo cáo trùng
+  POST http://localhost:8081/api/reports [409 Conflict, 505B, 11ms]
+  √  TC-MOD-010: HTTP 409
+  √  TC-MOD-010: phản hồi chứa "Bạn đã báo cáo nội dung này rồi"
+
+└ TC-MOD-011: Báo cáo bài không tồn tại
+  POST http://localhost:8081/api/reports [404 Not Found, 461B, 11ms]
+  √  TC-MOD-011: HTTP 404
+
+└ TC-MOD-012: Báo cáo bài riêng tư không xem được
+  POST http://localhost:8081/api/reports [404 Not Found, 461B, 11ms]
+  √  TC-MOD-012: HTTP 404
+
+└ TC-MOD-013: Loại nội dung không hỗ trợ
+  POST http://localhost:8081/api/reports [400 Bad Request, 453B, 11ms]
+  √  TC-MOD-013: HTTP 400
+  √  TC-MOD-013: phản hồi chứa "Loại nội dung không được hỗ trợ"
+
+└ [Chuẩn bị] user_c báo cáo P1 (báo cáo thứ 2)
+  POST http://localhost:8081/api/reports [200 OK, 496B, 18ms]
+  √  [Chuẩn bị]: HTTP 200
+
+□ MOD / 2. Hàng đợi
+└ TC-MOD-018: Kiểm duyệt viên xem hàng đợi
+  GET http://localhost:8081/api/moderation/queue [200 OK, 1.27kB, 72ms]
+  √  TC-MOD-018: HTTP 200
+  √  TC-MOD-018: mục P1 có reportCount = 2
+  √  TC-MOD-018: reasons có SPAM, có excerpt và author
+
+└ TC-MOD-019: Người dùng thường xem hàng đợi
+  GET http://localhost:8081/api/moderation/queue [403 Forbidden, 534B, 24ms]
+  √  TC-MOD-019: HTTP 403
+
+└ TC-MOD-020: Khách xem hàng đợi
+  GET http://localhost:8081/api/moderation/queue [401 Unauthorized, 392B, 2ms]
+  √  TC-MOD-020: HTTP 401
+
+└ TC-MOD-021: Lọc hàng đợi theo bình luận
+  GET http://localhost:8081/api/moderation/queue?type=post_comment [200 OK, 795B, 12ms]
+  √  TC-MOD-021: HTTP 200
+  √  TC-MOD-021: mọi mục có targetType = POST_COMMENT
+
+└ TC-MOD-022: Kích thước trang vượt tối đa
+  GET http://localhost:8081/api/moderation/queue?size=100 [200 OK, 1.27kB, 16ms]
+  √  TC-MOD-022: HTTP 200
+  √  TC-MOD-022: size trả về = 50
+
+└ TC-MOD-024: Thống kê kiểm duyệt
+  GET http://localhost:8081/api/moderation/stats [200 OK, 541B, 25ms]
+  √  TC-MOD-024: HTTP 200
+  √  TC-MOD-024: pendingContents ≥ 1; có POST, POST_COMMENT, PLACE_REVIEW
+
+└ TC-MOD-025: Lọc theo loại không hợp lệ
+  GET http://localhost:8081/api/moderation/queue?type=ABC [400 Bad Request, 452B, 10ms]
+  √  TC-MOD-025: HTTP 400
+
+□ MOD / 3. Ẩn nội dung
+└ TC-MOD-027: Kiểm duyệt viên ẩn bài viết
+  POST http://localhost:8081/api/moderation/targets/POST/1/hide [200 OK, 1.83kB, 138ms]
+  √  TC-MOD-027: HTTP 200
+  √  TC-MOD-027: hidden = true
+  √  TC-MOD-027: mọi báo cáo của P1 RESOLVED
+
+└ TC-MOD-028: Người dùng không còn xem được bài đã ẩn
+  GET http://localhost:8081/api/posts/1 [404 Not Found, 461B, 9ms]
+  √  TC-MOD-028: HTTP 404
+
+└ TC-MOD-017: Báo cáo bài đã bị ẩn
+  POST http://localhost:8081/api/reports [404 Not Found, 461B, 10ms]
+  √  TC-MOD-017: HTTP 404
+
+└ TC-MOD-029: Ẩn không có lý do
+  POST http://localhost:8081/api/moderation/targets/POST_COMMENT/1/hide [400 Bad Request, 443B, 14ms]
+  √  TC-MOD-029: HTTP 400
+  √  TC-MOD-029: phản hồi chứa "Vui lòng nhập lý do ẩn nội dung."
+
+└ TC-MOD-032: Ẩn bài đã bị ẩn
+  POST http://localhost:8081/api/moderation/targets/POST/1/hide [409 Conflict, 474B, 21ms]
+  √  TC-MOD-032: HTTP 409
+  √  TC-MOD-032: phản hồi chứa "Nội dung này đã bị ẩn từ trước."
+
+└ TC-MOD-033: Lịch sử kiểm duyệt ghi hành động ẩn
+  GET http://localhost:8081/api/moderation/actions [200 OK, 719B, 18ms]
+  √  TC-MOD-033: HTTP 200
+  √  TC-MOD-033: mục đầu HIDE, targetId = P1, reportCount = 2
+
+□ MOD / 4. Khôi phục và bỏ qua
+└ TC-MOD-036: Khôi phục bài đã ẩn
+  POST http://localhost:8081/api/moderation/targets/POST/1/restore [200 OK, 2.06kB, 30ms]
+  √  TC-MOD-036: HTTP 200
+  √  TC-MOD-036: hidden = false
+  GET http://localhost:8081/api/posts/1 [200 OK, 1.12kB, 36ms]
+  √  TC-MOD-036: user_b GET bài → 200
+
+└ TC-MOD-037: Khôi phục bài không bị ẩn
+  POST http://localhost:8081/api/moderation/targets/POST/1/restore [409 Conflict, 462B, 12ms]
+  √  TC-MOD-037: HTTP 409
+  √  TC-MOD-037: phản hồi chứa "Nội dung này không bị ẩn."
+
+└ TC-MOD-038: Bỏ qua báo cáo bình luận
+  POST http://localhost:8081/api/moderation/targets/POST_COMMENT/1/dismiss [200 OK, 1.36kB, 50ms]
+  √  TC-MOD-038: HTTP 200
+  √  TC-MOD-038: báo cáo của C1 REJECTED
+  √  TC-MOD-038: bình luận vẫn hiển thị
+
+└ TC-MOD-039: Bỏ qua khi không còn báo cáo chờ
+  POST http://localhost:8081/api/moderation/targets/POST_COMMENT/1/dismiss [409 Conflict, 497B, 21ms]
+  √  TC-MOD-039: HTTP 409
+  √  TC-MOD-039: phản hồi chứa "Không còn báo cáo nào đang chờ xử lý"
+
+□ MOD / 5. Phân quyền kiểm duyệt
+└ [Chuẩn bị] user_b báo cáo P3 của mod_2
+  POST http://localhost:8081/api/reports [200 OK, 496B, 17ms]
+  √  [Chuẩn bị]: HTTP 200
+
+└ TC-MOD-040: Kiểm duyệt viên ẩn bài của kiểm duyệt viên khác
+  POST http://localhost:8081/api/moderation/targets/POST/3/hide [403 Forbidden, 550B, 13ms]
+  √  TC-MOD-040: HTTP 403
+  √  TC-MOD-040: phản hồi chứa "Chỉ quản trị viên mới được kiểm duyệt nội dung của"
+  GET http://localhost:8081/api/posts/3 [200 OK, 904B, 37ms]
+  √  TC-MOD-040: P3 vẫn hiển thị
+
+└ TC-MOD-041: Quản trị viên ẩn bài của kiểm duyệt viên
+  POST http://localhost:8081/api/moderation/targets/POST/3/hide [200 OK, 1.35kB, 51ms]
+  √  TC-MOD-041: HTTP 200
+  √  TC-MOD-041: hidden = true
+
+└ TC-MOD-043: Mở chi tiết bài chưa bị báo cáo
+  GET http://localhost:8081/api/moderation/targets/POST/2 [404 Not Found, 460B, 15ms]
+  √  TC-MOD-043: HTTP 404
+  √  TC-MOD-043: phản hồi chứa "Không tìm thấy nội dung."
+
+□ NFR / Bảo mật
+└ TC-NFR-004: Đổi id tài nguyên bằng token người khác (IDOR)
+  GET http://localhost:8081/api/trips/8 [403 Forbidden, 476B, 14ms]
+  √  TC-NFR-004: HTTP 403
+  PUT http://localhost:8081/api/trips/8   PATCH http://localhost:8081/api/trips/days/destinations/1   GET http://localhost:8081/api/trips/8/members   GET http://localhost:8081/api/trips/8/invitations   DELETE http://localhost:8081/api/trips/8 [403 Forbidden, 486B, 33ms]
+  √  TC-NFR-004: PUT chuyến đi bị 403
+[403 Forbidden, 495B, 45ms]
+  √  TC-NFR-004: GET invitations bị 403
+[400 Bad Request, 475B, 50ms]
+  √  TC-NFR-004: DELETE chuyến đi bị từ chối (400)
+  GET http://localhost:8081/api/trips/8 [403 Forbidden, 486B, 63ms]
+  √  TC-NFR-004: PATCH điểm đến bị 403
+[403 Forbidden, 487B, 67ms]
+  √  TC-NFR-004: GET members bị 403
+[200 OK, 2.58kB, 31ms]
+  √  TC-NFR-004: dữ liệu không đổi
+
+└ TC-NFR-006: Tải lên tệp không phải ảnh làm ảnh đại diện
+  POST http://localhost:8081/api/users/avatar [400 Bad Request, 481B, 21ms]
+  √  TC-NFR-006: HTTP 400
+  GET http://localhost:8081/api/users/profile [200 OK, 582B, 10ms]
+  √  TC-NFR-006: ảnh đại diện không đổi
+
+└ TC-NFR-007: Lỗi không lộ chi tiết hệ thống
+  POST http://localhost:8081/api/trips [400 Bad Request, 559B, 18ms]
+  √  TC-NFR-007: mã 4xx
+  √  TC-NFR-007: body không lộ chi tiết
+  GET http://localhost:8081/api/trips/abc [400 Bad Request, 585B, 13ms]
+  √  TC-NFR-007: GET /api/trips/abc → 4xx
+  √  TC-NFR-007: GET /api/trips/abc không lộ chi tiết
+
+└ TC-NFR-008: Chặn đăng nhập sai liên tục
+  POST http://localhost:8081/api/auth/login [400 Bad Request, 454B, 87ms]
+  POST http://localhost:8081/api/auth/login [400 Bad Request, 454B, 66ms]
+  POST http://localhost:8081/api/auth/login [400 Bad Request, 454B, 95ms]
+  POST http://localhost:8081/api/auth/login [400 Bad Request, 454B, 61ms]
+  POST http://localhost:8081/api/auth/login [400 Bad Request, 454B, 79ms]
+  POST http://localhost:8081/api/auth/login [400 Bad Request, 454B, 84ms]
+  POST http://localhost:8081/api/auth/login [400 Bad Request, 454B, 77ms]
+  POST http://localhost:8081/api/auth/login [400 Bad Request, 454B, 72ms]
+  POST http://localhost:8081/api/auth/login [400 Bad Request, 454B, 65ms]
+  POST http://localhost:8081/api/auth/login [400 Bad Request, 454B, 87ms]
+  POST http://localhost:8081/api/auth/login [429 Too Many Requests, 527B, 9ms]
+  √  TC-NFR-008: HTTP 429
+  √  TC-NFR-008: có header Retry-After
+
+┌─────────────────────────┬────────────────────┬───────────────────┐
+│                         │           executed │            failed │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│              iterations │                  1 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│                requests │                277 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│            test-scripts │                195 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│      prerequest-scripts │                 12 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│              assertions │                400 │                 0 │
+├─────────────────────────┴────────────────────┴───────────────────┤
+│ total run duration: 29.1s                                        │
+├──────────────────────────────────────────────────────────────────┤
+│ total data received: 122.95kB (approx)                           │
+├──────────────────────────────────────────────────────────────────┤
+│ average response time: 41ms [min: 1ms, max: 1662ms, s.d.: 113ms] │
+└──────────────────────────────────────────────────────────────────┘
+Đã lưu dữ liệu độ phủ: /d/MY DOCUMENTS/4th_year/TLCN/TravelPlatform-Backend/target/jacoco-api.exec
+Kết quả newman: 0 (0 = tất cả pass). Báo cáo: api-tests/reports/

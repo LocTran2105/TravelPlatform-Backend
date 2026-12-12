@@ -1,0 +1,23 @@
+-------------------------------------------------------------------------------
+Test set: hcmute.edu.vn.backend.service.TripDayServiceTest
+-------------------------------------------------------------------------------
+Tests run: 6, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 3.259 s <<< FAILURE! -- in hcmute.edu.vn.backend.service.TripDayServiceTest
+hcmute.edu.vn.backend.service.TripDayServiceTest.day61_isRejected -- Time elapsed: 0.046 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting code to raise a throwable.
+	at hcmute.edu.vn.backend.service.TripDayServiceTest.day61_isRejected(TripDayServiceTest.java:104)
+
+hcmute.edu.vn.backend.service.TripDayServiceTest.missingDate_usesNextDate_andExtendsTrip -- Time elapsed: 0.025 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: 2027-01-13 (java.time.LocalDate)
+ but was: null
+	at hcmute.edu.vn.backend.service.TripDayServiceTest.missingDate_usesNextDate_andExtendsTrip(TripDayServiceTest.java:116)
+
+hcmute.edu.vn.backend.service.TripDayServiceTest.duplicateDayNumber_isRejected -- Time elapsed: 0.019 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting code to raise a throwable.
+	at hcmute.edu.vn.backend.service.TripDayServiceTest.duplicateDayNumber_isRejected(TripDayServiceTest.java:94)
+

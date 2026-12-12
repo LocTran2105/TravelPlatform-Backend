@@ -1,0 +1,793 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="TravelPlatform – Kiểm thử API mô-đun cốt lõi" tests="195" time="7.226">
+  <testsuite name="0. Chuẩn bị / [Chuẩn bị] Xóa hộp thư giả lập" id="0e9faff7-bc55-449f-b8b8-9de2f49d26e6" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.062">
+    <testcase name="[Chuẩn bị]: HTTP 204" time="0.062" classname="0ChunBChunBXoaHpThGiLp"/>
+  </testsuite>
+  <testsuite name="0. Chuẩn bị / [Chuẩn bị] Đăng nhập user.a@example.com" id="a06d23e0-7d45-49a5-8a54-0102592fa7ac" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.789">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.789" classname="0ChunBChunBDangNhpUserAExampleCom"/>
+  </testsuite>
+  <testsuite name="0. Chuẩn bị / [Chuẩn bị] Đăng nhập user.b@example.com" id="d22af001-b8c8-4632-8c37-1ddf0d6d7bb7" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.127">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.127" classname="0ChunBChunBDangNhpUserBExampleCom"/>
+  </testsuite>
+  <testsuite name="0. Chuẩn bị / [Chuẩn bị] Đăng nhập user.c@example.com" id="0f968802-a29c-4cc1-bcd5-51e4bc3c2f7f" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.107">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.107" classname="0ChunBChunBDangNhpUserCExampleCom"/>
+  </testsuite>
+  <testsuite name="0. Chuẩn bị / [Chuẩn bị] Đăng nhập user.d@example.com" id="16dba63c-4a93-4fd0-b828-d9547234e4a8" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.087">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.087" classname="0ChunBChunBDangNhpUserDExampleCom"/>
+  </testsuite>
+  <testsuite name="0. Chuẩn bị / [Chuẩn bị] Đăng nhập user.e@example.com" id="f5a4c75d-0393-4f46-84cc-58982b177e39" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.083">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.083" classname="0ChunBChunBDangNhpUserEExampleCom"/>
+  </testsuite>
+  <testsuite name="0. Chuẩn bị / [Chuẩn bị] Đăng nhập mod.1@example.com" id="1cce0d5a-12b9-4424-9060-e9cdd5489fac" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.073">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.073" classname="0ChunBChunBDangNhpMod1ExampleCom"/>
+  </testsuite>
+  <testsuite name="0. Chuẩn bị / [Chuẩn bị] Đăng nhập mod.2@example.com" id="91fa9c03-4700-410b-bb75-693d042f208d" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.069">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.069" classname="0ChunBChunBDangNhpMod2ExampleCom"/>
+  </testsuite>
+  <testsuite name="0. Chuẩn bị / [Chuẩn bị] Đăng nhập admin.1@example.com" id="fb367cb3-8b04-4bdc-86be-1a4b7dd83572" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.094">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.094" classname="0ChunBChunBDangNhpAdmin1ExampleCom"/>
+  </testsuite>
+  <testsuite name="0. Chuẩn bị / [Chuẩn bị] Lấy id tài khoản bị khóa" id="f230fbc2-8a0f-419a-a720-ef9f031c1082" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.023">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.023" classname="0ChunBChunBLyIdTaiKhonBKhoa"/>
+  </testsuite>
+  <testsuite name="AUTH / 1. Đăng ký / TC-AUTH-001: Đăng ký qua API với dữ liệu hợp lệ" id="20fb8ce4-7f41-4373-a3de-f473f5081af9" timestamp="2026-12-11T09:57:36.381Z" tests="4" failures="0" errors="0" time="0.262">
+    <testcase name="TC-AUTH-001: HTTP 200" time="0.262" classname="Auth1DangKyTcAuth001DangKyQuaApiViDLiuHpL"/>
+    <testcase name="TC-AUTH-001: trả message, email, expiresInMinutes, resendAfterSeconds" time="0.262" classname="Auth1DangKyTcAuth001DangKyQuaApiViDLiuHpL"/>
+    <testcase name="TC-AUTH-001: không chứa mật khẩu" time="0.262" classname="Auth1DangKyTcAuth001DangKyQuaApiViDLiuHpL"/>
+    <testcase name="TC-AUTH-001: phản hồi dưới 3 giây (hồi quy BUG-1)" time="0.262" classname="Auth1DangKyTcAuth001DangKyQuaApiViDLiuHpL"/>
+  </testsuite>
+  <testsuite name="AUTH / 1. Đăng ký / TC-AUTH-003: Đăng ký thiếu email" id="2741d197-ad2f-4d88-b80b-e3f81b8e04b0" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.012">
+    <testcase name="TC-AUTH-003: HTTP 400" time="0.012" classname="Auth1DangKyTcAuth003DangKyThiuEmail"/>
+    <testcase name="TC-AUTH-003: phản hồi chứa &quot;Lỗi: Vui lòng nhập email&quot;" time="0.012" classname="Auth1DangKyTcAuth003DangKyThiuEmail"/>
+  </testsuite>
+  <testsuite name="AUTH / 1. Đăng ký / TC-AUTH-004: Đăng ký với email có dấu chấm và dấu cộng" id="5b7a52da-cc80-4d2b-8c7a-cedaa5b46a79" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.223">
+    <testcase name="TC-AUTH-004: HTTP 200" time="0.223" classname="Auth1DangKyTcAuth004DangKyViEmailCoDuChmVaDuCng"/>
+  </testsuite>
+  <testsuite name="AUTH / 1. Đăng ký / TC-AUTH-005: Đăng ký bằng email đã xác minh" id="3bd81b67-2d2f-422b-b496-af79afed0341" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.008">
+    <testcase name="TC-AUTH-005: HTTP 400" time="0.008" classname="Auth1DangKyTcAuth005DangKyBngEmailDaXacMinh"/>
+    <testcase name="TC-AUTH-005: phản hồi chứa &quot;Lỗi: Email đã được sử dụng&quot;" time="0.008" classname="Auth1DangKyTcAuth005DangKyBngEmailDaXacMinh"/>
+  </testsuite>
+  <testsuite name="AUTH / 1. Đăng ký / TC-AUTH-010: Đăng ký với mật khẩu rỗng" id="5835d4e7-84aa-406e-99ae-07e2c3fbd1e5" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.007">
+    <testcase name="TC-AUTH-010: HTTP 400" time="0.007" classname="Auth1DangKyTcAuth010DangKyViMtKhuRng"/>
+  </testsuite>
+  <testsuite name="AUTH / 2. Đăng nhập / TC-AUTH-016: Đăng nhập qua API với thông tin đúng" id="5a665f28-78dc-4d8b-b888-a78951c54d5a" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.102">
+    <testcase name="TC-AUTH-016: HTTP 200" time="0.102" classname="Auth2DangNhpTcAuth016DangNhpQuaApiViThongTinDung"/>
+    <testcase name="TC-AUTH-016: có token, id, email, fullName, role" time="0.102" classname="Auth2DangNhpTcAuth016DangNhpQuaApiViThongTinDung"/>
+    <testcase name="TC-AUTH-016: không có mật khẩu" time="0.102" classname="Auth2DangNhpTcAuth016DangNhpQuaApiViThongTinDung"/>
+  </testsuite>
+  <testsuite name="AUTH / 2. Đăng nhập / TC-AUTH-018: Đăng nhập sai mật khẩu" id="331d357e-bca4-4593-b8ee-35560dfc8dce" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.085">
+    <testcase name="TC-AUTH-018: HTTP 400" time="0.085" classname="Auth2DangNhpTcAuth018DangNhpSaiMtKhu"/>
+    <testcase name="TC-AUTH-018: phản hồi chứa &quot;Lỗi: Email hoặc mật khẩu không chính xác&quot;" time="0.085" classname="Auth2DangNhpTcAuth018DangNhpSaiMtKhu"/>
+  </testsuite>
+  <testsuite name="AUTH / 2. Đăng nhập / TC-AUTH-019: Đăng nhập bằng email chưa đăng ký" id="f1496d53-5b1f-4b12-8fec-41ccb215966a" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.007">
+    <testcase name="TC-AUTH-019: HTTP 400" time="0.007" classname="Auth2DangNhpTcAuth019DangNhpBngEmailChaDangKy"/>
+    <testcase name="TC-AUTH-019: cùng thông báo với TC-AUTH-018" time="0.007" classname="Auth2DangNhpTcAuth019DangNhpBngEmailChaDangKy"/>
+  </testsuite>
+  <testsuite name="AUTH / 2. Đăng nhập / TC-AUTH-020: Nhập sai rồi nhập đúng thì đăng nhập được" id="c07f55ee-5794-4ab7-aaa1-16586b8ff3c9" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.091">
+    <testcase name="TC-AUTH-020: HTTP 200" time="0.091" classname="Auth2DangNhpTcAuth020NhpSaiRiNhpDungThiDangNhpDc"/>
+    <testcase name="TC-AUTH-020: có token" time="0.091" classname="Auth2DangNhpTcAuth020NhpSaiRiNhpDungThiDangNhpDc"/>
+  </testsuite>
+  <testsuite name="AUTH / 2. Đăng nhập / TC-AUTH-035: Đăng nhập để trống mật khẩu" id="63db7017-ff76-4ac4-9d23-6452e4173d03" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.012">
+    <testcase name="TC-AUTH-035: HTTP 400" time="0.012" classname="Auth2DangNhpTcAuth035DangNhpDTrngMtKhu"/>
+    <testcase name="TC-AUTH-035: phản hồi không chứa &quot;token&quot;" time="0.012" classname="Auth2DangNhpTcAuth035DangNhpDTrngMtKhu"/>
+  </testsuite>
+  <testsuite name="AUTH / 3. Tài khoản bị khóa / TC-AUTH-021: Đăng nhập bằng tài khoản bị khóa" id="eee6a4e8-ea96-45ef-b7f2-9962959dc8fb" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.093">
+    <testcase name="TC-AUTH-021: HTTP 400" time="0.093" classname="Auth3TaiKhonBKhoaTcAuth021DangNhpBngTaiKhonBKhoa"/>
+    <testcase name="TC-AUTH-021: phản hồi chứa &quot;Tài khoản của bạn đã bị khóa. Lý do: Vi phạm quy định cộng đồng&quot;" time="0.093" classname="Auth3TaiKhonBKhoaTcAuth021DangNhpBngTaiKhonBKhoa"/>
+    <testcase name="TC-AUTH-021: phản hồi không chứa &quot;token&quot;" time="0.093" classname="Auth3TaiKhonBKhoaTcAuth021DangNhpBngTaiKhonBKhoa"/>
+  </testsuite>
+  <testsuite name="AUTH / 3. Tài khoản bị khóa / [Chuẩn bị] Admin mở khóa locked_1" id="4dac902b-425b-4978-a958-ca33bdd0a79e" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.177">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.177" classname="Auth3TaiKhonBKhoaChunBAdminMKhoaLocked1"/>
+  </testsuite>
+  <testsuite name="AUTH / 3. Tài khoản bị khóa / TC-AUTH-022: Tài khoản được mở khóa đăng nhập lại" id="60a767a2-6a02-4be9-9a67-6f705b9e7242" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.098">
+    <testcase name="TC-AUTH-022: HTTP 200" time="0.098" classname="Auth3TaiKhonBKhoaTcAuth022TaiKhonDcMKhoaDangNhpLi"/>
+    <testcase name="TC-AUTH-022: có token" time="0.098" classname="Auth3TaiKhonBKhoaTcAuth022TaiKhonDcMKhoaDangNhpLi"/>
+  </testsuite>
+  <testsuite name="AUTH / 3. Tài khoản bị khóa / [Chuẩn bị] Admin khóa lại locked_1 kèm lý do" id="c2d5ea56-5fef-43c4-a237-e6fbc3756352" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.028">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.028" classname="Auth3TaiKhonBKhoaChunBAdminKhoaLiLocked1KemLyDo"/>
+  </testsuite>
+  <testsuite name="AUTH / 3. Tài khoản bị khóa / TC-AUTH-037: Dùng token cũ sau khi tài khoản bị khóa" id="b7fe60f8-00e8-4ef7-b5a4-c9398d412d5c" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.012">
+    <testcase name="TC-AUTH-037: HTTP 403" time="0.012" classname="Auth3TaiKhonBKhoaTcAuth037DungTokenCuSauKhiTaiKhonBKhoa"/>
+    <testcase name="TC-AUTH-037: code ACCOUNT_LOCKED" time="0.012" classname="Auth3TaiKhonBKhoaTcAuth037DungTokenCuSauKhiTaiKhonBKhoa"/>
+    <testcase name="TC-AUTH-037: phản hồi chứa &quot;Spam lặp lại&quot;" time="0.012" classname="Auth3TaiKhonBKhoaTcAuth037DungTokenCuSauKhiTaiKhonBKhoa"/>
+  </testsuite>
+  <testsuite name="AUTH / 4. Xác thực JWT / TC-AUTH-026: Gọi API cần đăng nhập với token hợp lệ" id="068c5031-8def-4d35-ba23-0cc7947e7dd9" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.019">
+    <testcase name="TC-AUTH-026: HTTP 200" time="0.019" classname="Auth4XacThcJwtTcAuth026GiApiCnDangNhpViTokenHpL"/>
+    <testcase name="TC-AUTH-026: hồ sơ của user_a" time="0.019" classname="Auth4XacThcJwtTcAuth026GiApiCnDangNhpViTokenHpL"/>
+  </testsuite>
+  <testsuite name="AUTH / 4. Xác thực JWT / TC-AUTH-027: Gọi API cần đăng nhập không có token" id="2814f89e-3c68-4a86-9091-5e5751eb1131" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.003">
+    <testcase name="TC-AUTH-027: HTTP 401" time="0.003" classname="Auth4XacThcJwtTcAuth027GiApiCnDangNhpKhongCoToken"/>
+  </testsuite>
+  <testsuite name="AUTH / 4. Xác thực JWT / TC-AUTH-028: Token bị sửa chữ ký" id="adf9b359-bc11-4037-a130-fae93f0e1856" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.006">
+    <testcase name="TC-AUTH-028: HTTP 401" time="0.006" classname="Auth4XacThcJwtTcAuth028TokenBSaChKy"/>
+    <testcase name="TC-AUTH-028: phản hồi chứa &quot;Token không hợp lệ hoặc đã hết hạn.&quot;" time="0.006" classname="Auth4XacThcJwtTcAuth028TokenBSaChKy"/>
+  </testsuite>
+  <testsuite name="AUTH / 5. Hồ sơ / TC-AUTH-011: Đổi username hợp lệ trong hồ sơ" id="d5133efc-812e-440e-acfa-2b3d63859992" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.011">
+    <testcase name="TC-AUTH-011: HTTP 200" time="0.011" classname="Auth5HSTcAuth011DiUsernameHpLTrongHS"/>
+    <testcase name="TC-AUTH-011: GET hồ sơ thấy username mới" time="0.011" classname="Auth5HSTcAuth011DiUsernameHpLTrongHS"/>
+  </testsuite>
+  <testsuite name="AUTH / 5. Hồ sơ / TC-AUTH-012: Đổi username có khoảng trắng" id="1aae1861-82c8-4e26-9d74-bff8c6588934" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.017">
+    <testcase name="TC-AUTH-012: HTTP 400" time="0.017" classname="Auth5HSTcAuth012DiUsernameCoKhongTrng"/>
+    <testcase name="TC-AUTH-012: username không đổi" time="0.017" classname="Auth5HSTcAuth012DiUsernameCoKhongTrng"/>
+  </testsuite>
+  <testsuite name="AUTH / 5. Hồ sơ / TC-AUTH-013: Đổi username trùng người khác nhưng khác hoa thường" id="c1dcb9d5-1a32-490d-8b58-7d749ed65140" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.013">
+    <testcase name="TC-AUTH-013: HTTP 400" time="0.013" classname="Auth5HSTcAuth013DiUsernameTrungNgiKhacNhngKhacHoaThng"/>
+    <testcase name="TC-AUTH-013: phản hồi chứa &quot;Username này đã có người sử dụng&quot;" time="0.013" classname="Auth5HSTcAuth013DiUsernameTrungNgiKhacNhngKhacHoaThng"/>
+  </testsuite>
+  <testsuite name="AUTH / 5. Hồ sơ / TC-AUTH-014: Username ngắn hơn tối thiểu 1 ký tự" id="3d14fa7e-276e-49f3-b4d9-8f0b344bf0d8" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.014">
+    <testcase name="TC-AUTH-014: HTTP 400" time="0.014" classname="Auth5HSTcAuth014UsernameNgnHnTiThiu1KyT"/>
+  </testsuite>
+  <testsuite name="AUTH / 5. Hồ sơ / TC-AUTH-015: Username dài hơn tối đa 1 ký tự" id="29f7715b-161b-4aff-97e0-43ca3abfaf4a" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.013">
+    <testcase name="TC-AUTH-015: HTTP 400" time="0.013" classname="Auth5HSTcAuth015UsernameDaiHnTiDa1KyT"/>
+  </testsuite>
+  <testsuite name="AUTH / 5. Hồ sơ / TC-AUTH-032: Sửa họ tên của chính mình" id="1708358e-a94e-4b67-8928-a772d2177795" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.015">
+    <testcase name="TC-AUTH-032: HTTP 200" time="0.015" classname="Auth5HSTcAuth032SaHTenCaChinhMinh"/>
+    <testcase name="TC-AUTH-032: phản hồi chứa &quot;Cập nhật thông tin thành công&quot;" time="0.015" classname="Auth5HSTcAuth032SaHTenCaChinhMinh"/>
+    <testcase name="TC-AUTH-032: GET hồ sơ thấy tên mới" time="0.015" classname="Auth5HSTcAuth032SaHTenCaChinhMinh"/>
+  </testsuite>
+  <testsuite name="AUTH / 5. Hồ sơ / TC-AUTH-033: Sửa hồ sơ khi không có token" id="9903777f-4399-4eb4-b2b9-1ee08ca2ba5b" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.003">
+    <testcase name="TC-AUTH-033: HTTP 401" time="0.003" classname="Auth5HSTcAuth033SaHSKhiKhongCoToken"/>
+  </testsuite>
+  <testsuite name="AUTH / 5. Hồ sơ / TC-AUTH-034: Hồ sơ trả về không lộ dữ liệu nhạy cảm" id="e43f6d16-98b7-454d-b580-0b221020364c" timestamp="2026-12-11T09:57:36.381Z" tests="4" failures="0" errors="0" time="0.022">
+    <testcase name="TC-AUTH-034: HTTP 200" time="0.022" classname="Auth5HSTcAuth034HSTrVKhongLDLiuNhyCm"/>
+    <testcase name="TC-AUTH-034: hồ sơ của mình không có mật khẩu" time="0.022" classname="Auth5HSTcAuth034HSTrVKhongLDLiuNhyCm"/>
+    <testcase name="TC-AUTH-034: hồ sơ user_b: 200" time="0.022" classname="Auth5HSTcAuth034HSTrVKhongLDLiuNhyCm"/>
+    <testcase name="TC-AUTH-034: hồ sơ user_b không có email" time="0.022" classname="Auth5HSTcAuth034HSTrVKhongLDLiuNhyCm"/>
+  </testsuite>
+  <testsuite name="AUTH / 6. Xác minh email / [Chuẩn bị] Đăng ký tài khoản chưa xác minh" id="8bc2d68a-dc68-461e-8532-629380aa198d" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.142">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.142" classname="Auth6XacMinhEmailChunBDangKyTaiKhonChaXacMinh"/>
+  </testsuite>
+  <testsuite name="AUTH / 6. Xác minh email / TC-AUTH-038: Đăng nhập tài khoản chưa xác minh email" id="ca17b578-ec1e-436c-8f05-2c4b3a8dcd7b" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.083">
+    <testcase name="TC-AUTH-038: HTTP 403" time="0.083" classname="Auth6XacMinhEmailTcAuth038DangNhpTaiKhonChaXacMinhEmail"/>
+    <testcase name="TC-AUTH-038: có code và email để chuyển sang nhập mã" time="0.083" classname="Auth6XacMinhEmailTcAuth038DangNhpTaiKhonChaXacMinhEmail"/>
+    <testcase name="TC-AUTH-038: phản hồi không chứa &quot;token&quot;" time="0.083" classname="Auth6XacMinhEmailTcAuth038DangNhpTaiKhonChaXacMinhEmail"/>
+  </testsuite>
+  <testsuite name="AUTH / 6. Xác minh email / TC-AUTH-040: Nhập sai mã xác minh" id="e922292e-36bd-4439-9e0d-32023736687f" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.069">
+    <testcase name="TC-AUTH-040: HTTP 400" time="0.069" classname="Auth6XacMinhEmailTcAuth040NhpSaiMaXacMinh"/>
+    <testcase name="TC-AUTH-040: tài khoản vẫn chưa xác minh" time="0.069" classname="Auth6XacMinhEmailTcAuth040NhpSaiMaXacMinh"/>
+  </testsuite>
+  <testsuite name="AUTH / 6. Xác minh email / TC-AUTH-041: Gửi lại mã khi chưa đủ 60 giây" id="4ce68d54-5504-4704-8650-41787456b835" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.012">
+    <testcase name="TC-AUTH-041: HTTP 400" time="0.012" classname="Auth6XacMinhEmailTcAuth041GiLiMaKhiChaD60Giay"/>
+    <testcase name="TC-AUTH-041: phản hồi chứa &quot;giây rồi gửi lại&quot;" time="0.012" classname="Auth6XacMinhEmailTcAuth041GiLiMaKhiChaD60Giay"/>
+  </testsuite>
+  <testsuite name="AUTH / 6. Xác minh email / TC-AUTH-042: Gửi lại mã cho email đã xác minh" id="22011d3d-21fe-4c02-b219-4a41a969fb25" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.011">
+    <testcase name="TC-AUTH-042: HTTP 400" time="0.011" classname="Auth6XacMinhEmailTcAuth042GiLiMaChoEmailDaXacMinh"/>
+    <testcase name="TC-AUTH-042: phản hồi chứa &quot;Email này đã được xác minh&quot;" time="0.011" classname="Auth6XacMinhEmailTcAuth042GiLiMaChoEmailDaXacMinh"/>
+  </testsuite>
+  <testsuite name="AUTH / 7. Quên mật khẩu / TC-AUTH-043: Quên mật khẩu với email đã đăng ký" id="7a268eca-5793-43dd-8720-96280b4026f1" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.004">
+    <testcase name="TC-AUTH-043: HTTP 200" time="0.004" classname="Auth7QuenMtKhuTcAuth043QuenMtKhuViEmailDaDangKy"/>
+    <testcase name="TC-AUTH-043: phản hồi chứa &quot;Nếu email đã đăng ký&quot;" time="0.004" classname="Auth7QuenMtKhuTcAuth043QuenMtKhuViEmailDaDangKy"/>
+    <testcase name="TC-AUTH-043: email đặt lại được gửi (có link reset-password?token=)" time="0.004" classname="Auth7QuenMtKhuTcAuth043QuenMtKhuViEmailDaDangKy"/>
+  </testsuite>
+  <testsuite name="AUTH / 7. Quên mật khẩu / TC-AUTH-044: Quên mật khẩu với email chưa đăng ký" id="7dabe31a-b0a2-4272-b6af-d3a879d99403" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.007">
+    <testcase name="TC-AUTH-044: HTTP 200" time="0.007" classname="Auth7QuenMtKhuTcAuth044QuenMtKhuViEmailChaDangKy"/>
+    <testcase name="TC-AUTH-044: cùng câu với TC-AUTH-043" time="0.007" classname="Auth7QuenMtKhuTcAuth044QuenMtKhuViEmailChaDangKy"/>
+  </testsuite>
+  <testsuite name="AUTH / 7. Quên mật khẩu / TC-AUTH-045: Đặt lại mật khẩu với token không hợp lệ" id="f7cef337-5e2e-4bcf-bdfb-179b211aa6a0" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.016">
+    <testcase name="TC-AUTH-045: HTTP 400" time="0.016" classname="Auth7QuenMtKhuTcAuth045DtLiMtKhuViTokenKhongHpL"/>
+    <testcase name="TC-AUTH-045: phản hồi chứa &quot;Token không hợp lệ hoặc không tồn tại&quot;" time="0.016" classname="Auth7QuenMtKhuTcAuth045DtLiMtKhuViTokenKhongHpL"/>
+  </testsuite>
+  <testsuite name="AUTH / 8. Đổi mật khẩu / TC-AUTH-049: Yêu cầu đổi mật khẩu với mật khẩu cũ sai" id="b1811c61-454b-4398-974a-1f6b616c009a" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.072">
+    <testcase name="TC-AUTH-049: HTTP 400" time="0.072" classname="Auth8DiMtKhuTcAuth049YeuCuDiMtKhuViMtKhuCuSai"/>
+    <testcase name="TC-AUTH-049: phản hồi chứa &quot;Mật khẩu hiện tại không chính xác&quot;" time="0.072" classname="Auth8DiMtKhuTcAuth049YeuCuDiMtKhuViMtKhuCuSai"/>
+  </testsuite>
+  <testsuite name="AUTH / 8. Đổi mật khẩu / TC-AUTH-050: Mật khẩu mới chỉ 7 ký tự" id="d91c332b-5cac-4309-8ae6-d9bc7320872b" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.094">
+    <testcase name="TC-AUTH-050: HTTP 400" time="0.094" classname="Auth8DiMtKhuTcAuth050MtKhuMiCh7KyT"/>
+  </testsuite>
+  <testsuite name="AUTH / 8. Đổi mật khẩu / [Chuẩn bị] Gửi yêu cầu đổi mật khẩu hợp lệ (user_e)" id="f3d30d91-b966-4825-b2f5-338d685ed0f8" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.271">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.271" classname="Auth8DiMtKhuChunBGiYeuCuDiMtKhuHpLUserE"/>
+  </testsuite>
+  <testsuite name="AUTH / 8. Đổi mật khẩu / TC-AUTH-051: Xác nhận đổi mật khẩu với mã sai" id="a5ab08e7-436b-4430-a3fe-711b5158ebe2" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.083">
+    <testcase name="TC-AUTH-051: HTTP 400" time="0.083" classname="Auth8DiMtKhuTcAuth051XacNhnDiMtKhuViMaSai"/>
+    <testcase name="TC-AUTH-051: mật khẩu không đổi (đăng nhập bằng mật khẩu cũ được)" time="0.083" classname="Auth8DiMtKhuTcAuth051XacNhnDiMtKhuViMaSai"/>
+  </testsuite>
+  <testsuite name="AUTH / 9. Google / TC-AUTH-053: Đăng nhập Google với token không hợp lệ" id="30acf892-92e3-4454-802f-c4cadbfe8741" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.110">
+    <testcase name="TC-AUTH-053: HTTP 400" time="0.110" classname="Auth9GoogleTcAuth053DangNhpGoogleViTokenKhongHpL"/>
+    <testcase name="TC-AUTH-053: phản hồi chứa &quot;Lỗi xác thực&quot;" time="0.110" classname="Auth9GoogleTcAuth053DangNhpGoogleViTokenKhongHpL"/>
+  </testsuite>
+  <testsuite name="TRIP / 1. Tạo chuyến đi / TC-TRIP-001: Tạo chuyến đi hợp lệ qua API" id="cb809918-a44c-4c95-800b-61a3f4b83f6d" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.108">
+    <testcase name="TC-TRIP-001: HTTP 200" time="0.108" classname="Trip1ToChuynDiTcTrip001ToChuynDiHpLQuaApi"/>
+    <testcase name="TC-TRIP-001: title đúng, memberCount = 1" time="0.108" classname="Trip1ToChuynDiTcTrip001ToChuynDiHpLQuaApi"/>
+    <testcase name="TC-TRIP-001: tripDays có 3 ngày 10–12/01/2027" time="0.108" classname="Trip1ToChuynDiTcTrip001ToChuynDiHpLQuaApi"/>
+  </testsuite>
+  <testsuite name="TRIP / 1. Tạo chuyến đi / TC-TRIP-003: Tạo chuyến đi khi chưa đăng nhập" id="27bfd269-fc49-49ed-844e-3539f4ff3a3c" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.003">
+    <testcase name="TC-TRIP-003: HTTP 401" time="0.003" classname="Trip1ToChuynDiTcTrip003ToChuynDiKhiChaDangNhp"/>
+  </testsuite>
+  <testsuite name="TRIP / 1. Tạo chuyến đi / TC-TRIP-007: Gửi isPublic = true nhưng không gửi visibility" id="0879f9f3-1d4f-49c7-9740-68db6eeedd45" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.021">
+    <testcase name="TC-TRIP-007: HTTP 200" time="0.021" classname="Trip1ToChuynDiTcTrip007GiIsPublicTrueNhngKhongGiVisibility"/>
+    <testcase name="TC-TRIP-007: visibility = PRIVATE, isPublic = false" time="0.021" classname="Trip1ToChuynDiTcTrip007GiIsPublicTrueNhngKhongGiVisibility"/>
+  </testsuite>
+  <testsuite name="TRIP / 1. Tạo chuyến đi / TC-TRIP-013: Chỉ chọn ngày bắt đầu" id="20d53144-0240-4342-ab2e-1549a64d4171" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="TC-TRIP-013: HTTP 400" time="0.010" classname="Trip1ToChuynDiTcTrip013ChChnNgayBtDu"/>
+    <testcase name="TC-TRIP-013: phản hồi chứa &quot;Vui lòng chọn cả ngày bắt đầu và ngày kết thúc&quot;" time="0.010" classname="Trip1ToChuynDiTcTrip013ChChnNgayBtDu"/>
+  </testsuite>
+  <testsuite name="TRIP / 1. Tạo chuyến đi / TC-TRIP-014: Ngân sách âm" id="d0f2fc04-ff5d-4b36-bb8f-a9eb8637a0a5" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.012">
+    <testcase name="TC-TRIP-014: HTTP 400" time="0.012" classname="Trip1ToChuynDiTcTrip014NganSachAm"/>
+    <testcase name="TC-TRIP-014: phản hồi chứa &quot;Ngân sách phải lớn hơn hoặc bằng 0&quot;" time="0.012" classname="Trip1ToChuynDiTcTrip014NganSachAm"/>
+  </testsuite>
+  <testsuite name="TRIP / 1. Tạo chuyến đi / TC-TRIP-015: Ngân sách vượt 1.000.000.000.000" id="df0d88fd-7661-4a05-b2e2-41d259bd6799" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.012">
+    <testcase name="TC-TRIP-015: HTTP 400" time="0.012" classname="Trip1ToChuynDiTcTrip015NganSachVt1000000000000"/>
+    <testcase name="TC-TRIP-015: phản hồi chứa &quot;Ngân sách quá lớn&quot;" time="0.012" classname="Trip1ToChuynDiTcTrip015NganSachVt1000000000000"/>
+  </testsuite>
+  <testsuite name="TRIP / 1. Tạo chuyến đi / TC-TRIP-016: Tên chuyến đi 256 ký tự" id="d9648e16-3330-4658-8877-889497a5b2f2" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.011">
+    <testcase name="TC-TRIP-016: HTTP 400" time="0.011" classname="Trip1ToChuynDiTcTrip016TenChuynDi256KyT"/>
+    <testcase name="TC-TRIP-016: phản hồi chứa &quot;Tên chuyến đi dài tối đa 255 ký tự&quot;" time="0.011" classname="Trip1ToChuynDiTcTrip016TenChuynDi256KyT"/>
+  </testsuite>
+  <testsuite name="TRIP / 1. Tạo chuyến đi / TC-TRIP-036: Điểm đến 256 ký tự (hồi quy BUG-9)" id="54aec5a6-b86d-465b-96e9-7ebdbbd82c71" timestamp="2026-12-11T09:57:36.381Z" tests="4" failures="0" errors="0" time="0.013">
+    <testcase name="TC-TRIP-036: HTTP 400" time="0.013" classname="Trip1ToChuynDiTcTrip036DimDn256KyTHiQuyBug9"/>
+    <testcase name="TC-TRIP-036: phản hồi chứa &quot;Điểm đến dài tối đa 255 ký tự&quot;" time="0.013" classname="Trip1ToChuynDiTcTrip036DimDn256KyTHiQuyBug9"/>
+    <testcase name="TC-TRIP-036: phản hồi không chứa &quot;Data too long&quot;" time="0.013" classname="Trip1ToChuynDiTcTrip036DimDn256KyTHiQuyBug9"/>
+    <testcase name="TC-TRIP-036: phản hồi không chứa &quot;SQL&quot;" time="0.013" classname="Trip1ToChuynDiTcTrip036DimDn256KyTHiQuyBug9"/>
+  </testsuite>
+  <testsuite name="TRIP / 1. Tạo chuyến đi / TC-TRIP-017: Email bạn đồng hành sai định dạng" id="223bf6e1-0c6c-43c0-acfe-dab8da51d6eb" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.024">
+    <testcase name="TC-TRIP-017: HTTP 400" time="0.024" classname="Trip1ToChuynDiTcTrip017EmailBnDngHanhSaiDnhDng"/>
+    <testcase name="TC-TRIP-017: không tạo chuyến đi" time="0.024" classname="Trip1ToChuynDiTcTrip017EmailBnDngHanhSaiDnhDng"/>
+  </testsuite>
+  <testsuite name="TRIP / 1. Tạo chuyến đi / TC-TRIP-018: Mời bạn đồng hành bằng email hợp lệ" id="44a39121-5cd8-4f1b-8349-3418a0f2593a" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.089">
+    <testcase name="TC-TRIP-018: HTTP 200" time="0.089" classname="Trip1ToChuynDiTcTrip018MiBnDngHanhBngEmailHpL"/>
+    <testcase name="TC-TRIP-018: memberCount = 1 (user_b chỉ nhận lời mời)" time="0.089" classname="Trip1ToChuynDiTcTrip018MiBnDngHanhBngEmailHpL"/>
+  </testsuite>
+  <testsuite name="TRIP / 1. Tạo chuyến đi / [Chuẩn bị] user_b tạo T2 (PRIVATE)" id="1a2eb90a-62ae-4c96-86b5-5097576cd66d" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.019">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.019" classname="Trip1ToChuynDiChunBUserBToT2Private"/>
+  </testsuite>
+  <testsuite name="TRIP / 1. Tạo chuyến đi / [Chuẩn bị] user_b lấy liên kết chia sẻ T2" id="6794c7d1-c8b8-494e-8fc2-fd3cd618080f" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.040">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.040" classname="Trip1ToChuynDiChunBUserBLyLienKtChiaST2"/>
+  </testsuite>
+  <testsuite name="TRIP / 1. Tạo chuyến đi / [Chuẩn bị] user_a tham gia T2 với vai trò EDITOR" id="4a8b66de-103d-4888-bbed-48d15c692039" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.048">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.048" classname="Trip1ToChuynDiChunBUserAThamGiaT2ViVaiTroEditor"/>
+  </testsuite>
+  <testsuite name="TRIP / 1. Tạo chuyến đi / [Chuẩn bị] user_b tạo T3 (PRIVATE)" id="f849bb2b-c7f5-4ea3-b3a7-2b17edd3d378" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.020">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.020" classname="Trip1ToChuynDiChunBUserBToT3Private"/>
+  </testsuite>
+  <testsuite name="TRIP / 1. Tạo chuyến đi / [Chuẩn bị] user_b tạo T4 (PUBLIC)" id="4da0b428-2774-4c0f-825e-5a6eb616d494" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.019">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.019" classname="Trip1ToChuynDiChunBUserBToT4Public"/>
+  </testsuite>
+  <testsuite name="TRIP / 2. Chuyến đi của tôi / TC-TRIP-019: Danh sách gồm chuyến sở hữu và chuyến tham gia" id="98b32bb0-9095-484e-b3ca-d55312d9f44c" timestamp="2026-12-11T09:57:36.381Z" tests="4" failures="0" errors="0" time="0.018">
+    <testcase name="TC-TRIP-019: HTTP 200" time="0.018" classname="Trip2ChuynDiCaToiTcTrip019DanhSachGmChuynSHuVaChuynThamGia"/>
+    <testcase name="TC-TRIP-019: có T1 với myRole OWNER" time="0.018" classname="Trip2ChuynDiCaToiTcTrip019DanhSachGmChuynSHuVaChuynThamGia"/>
+    <testcase name="TC-TRIP-019: có T2 với myRole EDITOR" time="0.018" classname="Trip2ChuynDiCaToiTcTrip019DanhSachGmChuynSHuVaChuynThamGia"/>
+    <testcase name="TC-TRIP-019: mỗi chuyến có placeCount" time="0.018" classname="Trip2ChuynDiCaToiTcTrip019DanhSachGmChuynSHuVaChuynThamGia"/>
+  </testsuite>
+  <testsuite name="TRIP / 2. Chuyến đi của tôi / TC-TRIP-020: Không thấy chuyến của người khác mà mình không tham gia" id="a87eba8c-65d1-4eec-8d38-aa0bede2dc53" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.015">
+    <testcase name="TC-TRIP-020: HTTP 200" time="0.015" classname="Trip2ChuynDiCaToiTcTrip020KhongThyChuynCaNgiKhacMaMinhKhongThamGia"/>
+    <testcase name="TC-TRIP-020: không có T3" time="0.015" classname="Trip2ChuynDiCaToiTcTrip020KhongThyChuynCaNgiKhacMaMinhKhongThamGia"/>
+  </testsuite>
+  <testsuite name="TRIP / 3. Chi tiết chuyến đi / TC-TRIP-021: Chủ xem chi tiết chuyến đi" id="3b6998c2-77cd-4720-b156-9a61c723fac7" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.033">
+    <testcase name="TC-TRIP-021: HTTP 200" time="0.033" classname="Trip3ChiTitChuynDiTcTrip021ChXemChiTitChuynDi"/>
+    <testcase name="TC-TRIP-021: tripDays theo thứ tự dayNumber" time="0.033" classname="Trip3ChiTitChuynDiTcTrip021ChXemChiTitChuynDi"/>
+  </testsuite>
+  <testsuite name="TRIP / 3. Chi tiết chuyến đi / TC-TRIP-022: Xem chuyến đi không tồn tại" id="44fe3d64-9280-41b1-8042-5d3f9a53d6bf" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.011">
+    <testcase name="TC-TRIP-022: HTTP 404" time="0.011" classname="Trip3ChiTitChuynDiTcTrip022XemChuynDiKhongTnTi"/>
+    <testcase name="TC-TRIP-022: phản hồi chứa &quot;Không tìm thấy chuyến đi&quot;" time="0.011" classname="Trip3ChiTitChuynDiTcTrip022XemChuynDiKhongTnTi"/>
+  </testsuite>
+  <testsuite name="TRIP / 3. Chi tiết chuyến đi / TC-TRIP-023: Người lạ xem chuyến đi PRIVATE" id="9ba8491a-679b-4944-b47f-ab733838f395" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.015">
+    <testcase name="TC-TRIP-023: HTTP 403" time="0.015" classname="Trip3ChiTitChuynDiTcTrip023NgiLXemChuynDiPrivate"/>
+    <testcase name="TC-TRIP-023: phản hồi chứa &quot;Bạn không có quyền xem chuyến đi này&quot;" time="0.015" classname="Trip3ChiTitChuynDiTcTrip023NgiLXemChuynDiPrivate"/>
+  </testsuite>
+  <testsuite name="TRIP / 4. Xóa chuyến đi / TC-TRIP-025: Chủ xóa chuyến đi" id="8f9440ef-39e4-493f-8be0-cb35dd0eeadf" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.011">
+    <testcase name="TC-TRIP-025: HTTP 200" time="0.011" classname="Trip4XoaChuynDiTcTrip025ChXoaChuynDi"/>
+    <testcase name="TC-TRIP-025: phản hồi chứa &quot;Đã xóa chuyến đi&quot;" time="0.011" classname="Trip4XoaChuynDiTcTrip025ChXoaChuynDi"/>
+    <testcase name="TC-TRIP-025: GET lại trả 404" time="0.011" classname="Trip4XoaChuynDiTcTrip025ChXoaChuynDi"/>
+  </testsuite>
+  <testsuite name="TRIP / 4. Xóa chuyến đi / TC-TRIP-026: Thành viên không phải chủ xóa chuyến đi" id="7bcfc31e-4cb7-4e37-ad04-8cc79fb1329e" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.018">
+    <testcase name="TC-TRIP-026: HTTP 400" time="0.018" classname="Trip4XoaChuynDiTcTrip026ThanhVienKhongPhiChXoaChuynDi"/>
+    <testcase name="TC-TRIP-026: phản hồi chứa &quot;Chỉ chủ chuyến đi mới có quyền xóa chuyến đi này&quot;" time="0.018" classname="Trip4XoaChuynDiTcTrip026ThanhVienKhongPhiChXoaChuynDi"/>
+    <testcase name="TC-TRIP-026: T2 vẫn còn" time="0.018" classname="Trip4XoaChuynDiTcTrip026ThanhVienKhongPhiChXoaChuynDi"/>
+  </testsuite>
+  <testsuite name="TRIP / 5. Quyền hiển thị / TC-TRIP-028: Chủ đổi PRIVATE → PUBLIC" id="5db7b463-35fb-4580-a400-46c47efdeb91" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.024">
+    <testcase name="TC-TRIP-028: HTTP 200" time="0.024" classname="Trip5QuynHinThTcTrip028ChDiPrivatePublic"/>
+    <testcase name="TC-TRIP-028: visibility = PUBLIC" time="0.024" classname="Trip5QuynHinThTcTrip028ChDiPrivatePublic"/>
+    <testcase name="TC-TRIP-028: isPublic = true, publicStatus = APPROVED" time="0.024" classname="Trip5QuynHinThTcTrip028ChDiPrivatePublic"/>
+  </testsuite>
+  <testsuite name="TRIP / 5. Quyền hiển thị / TC-TRIP-029: Giá trị quyền hiển thị không hợp lệ" id="2f6c4620-25c3-460e-b669-498124308666" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.031">
+    <testcase name="TC-TRIP-029: HTTP 400" time="0.031" classname="Trip5QuynHinThTcTrip029GiaTrQuynHinThKhongHpL"/>
+    <testcase name="TC-TRIP-029: phản hồi chứa &quot;Quyền hiển thị không hợp lệ&quot;" time="0.031" classname="Trip5QuynHinThTcTrip029GiaTrQuynHinThKhongHpL"/>
+    <testcase name="TC-TRIP-029: quyền hiển thị không đổi" time="0.031" classname="Trip5QuynHinThTcTrip029GiaTrQuynHinThKhongHpL"/>
+  </testsuite>
+  <testsuite name="TRIP / 5. Quyền hiển thị / TC-TRIP-030: Người không phải chủ đổi quyền hiển thị" id="a05cbade-e28c-4a3d-9481-03df4161f6ff" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.012">
+    <testcase name="TC-TRIP-030: HTTP 400" time="0.012" classname="Trip5QuynHinThTcTrip030NgiKhongPhiChDiQuynHinTh"/>
+    <testcase name="TC-TRIP-030: phản hồi chứa &quot;Chỉ chủ chuyến đi mới có quyền đổi quyền hiển thị&quot;" time="0.012" classname="Trip5QuynHinThTcTrip030NgiKhongPhiChDiQuynHinTh"/>
+  </testsuite>
+  <testsuite name="TRIP / 5. Quyền hiển thị / TC-TRIP-033: Đổi PUBLIC → PRIVATE thì người lạ bị chặn" id="556a5d25-00f7-4d7a-aa9c-5bd7531936f4" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.017">
+    <testcase name="TC-TRIP-033: HTTP 200" time="0.017" classname="Trip5QuynHinThTcTrip033DiPublicPrivateThiNgiLBChn"/>
+    <testcase name="TC-TRIP-033: trước khi đổi user_b xem được (200)" time="0.017" classname="Trip5QuynHinThTcTrip033DiPublicPrivateThiNgiLBChn"/>
+    <testcase name="TC-TRIP-033: sau khi đổi user_b bị chặn 403" time="0.017" classname="Trip5QuynHinThTcTrip033DiPublicPrivateThiNgiLBChn"/>
+  </testsuite>
+  <testsuite name="TRIP / 5. Quyền hiển thị / TC-TRIP-034: Trang cá nhân chỉ hiện chuyến được phép xem" id="7f297856-01cc-4512-ac0e-c04b2b683128" timestamp="2026-12-11T09:57:36.381Z" tests="4" failures="0" errors="0" time="0.058">
+    <testcase name="TC-TRIP-034: HTTP 200" time="0.058" classname="Trip5QuynHinThTcTrip034TrangCaNhanChHinChuynDcPhepXem"/>
+    <testcase name="TC-TRIP-034: người lạ (user_d) chỉ thấy chuyến PUBLIC (T4)" time="0.058" classname="Trip5QuynHinThTcTrip034TrangCaNhanChHinChuynDcPhepXem"/>
+    <testcase name="TC-TRIP-034: khách chỉ thấy T4" time="0.058" classname="Trip5QuynHinThTcTrip034TrangCaNhanChHinChuynDcPhepXem"/>
+    <testcase name="TC-TRIP-034: thành viên T2 (user_a) thấy T4 và T2, không thấy T3" time="0.058" classname="Trip5QuynHinThTcTrip034TrangCaNhanChHinChuynDcPhepXem"/>
+  </testsuite>
+  <testsuite name="ITIN / 1. Kéo dài chuyến đi / [Chuẩn bị] user_a tạo chuyến T (10–12/01/2027)" id="e7f4094a-ea62-4835-8302-9530427fd87a" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.036">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.036" classname="Itin1KeoDaiChuynDiChunBUserAToChuynT1012012027"/>
+  </testsuite>
+  <testsuite name="ITIN / 1. Kéo dài chuyến đi / [Chuẩn bị] Lấy liên kết chia sẻ của T" id="069491dd-b168-4ac2-a57e-97a0a915ab9e" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.021">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.021" classname="Itin1KeoDaiChuynDiChunBLyLienKtChiaSCaT"/>
+  </testsuite>
+  <testsuite name="ITIN / 1. Kéo dài chuyến đi / [Chuẩn bị] user_c tham gia T với vai trò VIEWER" id="e6ae5c2f-07ef-4931-93c5-29ccad07e5e0" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.025">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.025" classname="Itin1KeoDaiChuynDiChunBUserCThamGiaTViVaiTroViewer"/>
+    <testcase name="[Chuẩn bị]: VIEWER" time="0.025" classname="Itin1KeoDaiChuynDiChunBUserCThamGiaTViVaiTroViewer"/>
+  </testsuite>
+  <testsuite name="ITIN / 1. Kéo dài chuyến đi / TC-ITIN-014: Thêm điểm đến tự nhập" id="242bbabd-7ee5-45da-b16a-48fb1977353d" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.036">
+    <testcase name="TC-ITIN-014: HTTP 200" time="0.036" classname="Itin1KeoDaiChuynDiTcItin014ThemDimDnTNhp"/>
+    <testcase name="TC-ITIN-014: placeName đúng, orderIndex = 0" time="0.036" classname="Itin1KeoDaiChuynDiTcItin014ThemDimDnTNhp"/>
+    <testcase name="TC-ITIN-014: điểm thêm sau có orderIndex = 1" time="0.036" classname="Itin1KeoDaiChuynDiTcItin014ThemDimDnTNhp"/>
+  </testsuite>
+  <testsuite name="ITIN / 1. Kéo dài chuyến đi / TC-ITIN-001: Kéo dài chuyến 3 ngày thành 4 ngày" id="6189a46b-0edb-4d7f-bbe7-84beb06c0527" timestamp="2026-12-11T09:57:36.381Z" tests="4" failures="0" errors="0" time="0.035">
+    <testcase name="TC-ITIN-001: HTTP 200" time="0.035" classname="Itin1KeoDaiChuynDiTcItin001KeoDaiChuyn3NgayThanh4Ngay"/>
+    <testcase name="TC-ITIN-001: 4 ngày dayNumber 1–4" time="0.035" classname="Itin1KeoDaiChuynDiTcItin001KeoDaiChuyn3NgayThanh4Ngay"/>
+    <testcase name="TC-ITIN-001: ngày 4 = 2027-01-13 và trống" time="0.035" classname="Itin1KeoDaiChuynDiTcItin001KeoDaiChuyn3NgayThanh4Ngay"/>
+    <testcase name="TC-ITIN-001: điểm đến ngày 1 vẫn còn" time="0.035" classname="Itin1KeoDaiChuynDiTcItin001KeoDaiChuyn3NgayThanh4Ngay"/>
+  </testsuite>
+  <testsuite name="ITIN / 1. Kéo dài chuyến đi / [Chuẩn bị] user_a tạo chuyến T2i (01–03/05/2027, chưa có điểm đến)" id="53a9eb1b-ddaf-4582-978f-8caef3d97541" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.029">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.029" classname="Itin1KeoDaiChuynDiChunBUserAToChuynT2I0103052027ChaCoDimDn"/>
+  </testsuite>
+  <testsuite name="ITIN / 1. Kéo dài chuyến đi / TC-ITIN-002: Kéo dài tới đúng 60 ngày" id="f3f19272-1872-424d-bc07-f685329e8f50" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.083">
+    <testcase name="TC-ITIN-002: HTTP 200" time="0.083" classname="Itin1KeoDaiChuynDiTcItin002KeoDaiTiDung60Ngay"/>
+    <testcase name="TC-ITIN-002: đúng 60 ngày" time="0.083" classname="Itin1KeoDaiChuynDiTcItin002KeoDaiTiDung60Ngay"/>
+  </testsuite>
+  <testsuite name="ITIN / 1. Kéo dài chuyến đi / TC-ITIN-003: Kéo dài tới 61 ngày" id="b3efdb2f-3af5-419d-a546-4ec9faa06c1c" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.068">
+    <testcase name="TC-ITIN-003: HTTP 400" time="0.068" classname="Itin1KeoDaiChuynDiTcItin003KeoDaiTi61Ngay"/>
+    <testcase name="TC-ITIN-003: phản hồi chứa &quot;Chuyến đi dài tối đa 60 ngày.&quot;" time="0.068" classname="Itin1KeoDaiChuynDiTcItin003KeoDaiTi61Ngay"/>
+    <testcase name="TC-ITIN-003: số ngày không đổi (60)" time="0.068" classname="Itin1KeoDaiChuynDiTcItin003KeoDaiTi61Ngay"/>
+  </testsuite>
+  <testsuite name="ITIN / 1. Kéo dài chuyến đi / TC-ITIN-004: Rút ngắn khi ngày bị bỏ còn điểm đến" id="462a9e15-9172-483a-88d6-1389b6d0932f" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.027">
+    <testcase name="TC-ITIN-004: HTTP 400" time="0.027" classname="Itin1KeoDaiChuynDiTcItin004RutNgnKhiNgayBBConDimDn"/>
+    <testcase name="TC-ITIN-004: phản hồi chứa &quot;vẫn còn địa điểm&quot;" time="0.027" classname="Itin1KeoDaiChuynDiTcItin004RutNgnKhiNgayBBConDimDn"/>
+    <testcase name="TC-ITIN-004: số ngày không đổi (4)" time="0.027" classname="Itin1KeoDaiChuynDiTcItin004RutNgnKhiNgayBBConDimDn"/>
+  </testsuite>
+  <testsuite name="ITIN / 1. Kéo dài chuyến đi / TC-ITIN-005: VIEWER kéo dài chuyến đi" id="a088710e-5496-4fec-9524-3a9f97527d18" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.023">
+    <testcase name="TC-ITIN-005: HTTP 403" time="0.023" classname="Itin1KeoDaiChuynDiTcItin005ViewerKeoDaiChuynDi"/>
+    <testcase name="TC-ITIN-005: số ngày không đổi (4)" time="0.023" classname="Itin1KeoDaiChuynDiTcItin005ViewerKeoDaiChuynDi"/>
+  </testsuite>
+  <testsuite name="ITIN / 2. API thêm ngày / [Chuẩn bị] user_a tạo chuyến T3i (10–12/01/2027)" id="d70f3458-1173-49a3-ab65-d7fe62fd5a5a" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.028">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.028" classname="Itin2ApiThemNgayChunBUserAToChuynT3I1012012027"/>
+  </testsuite>
+  <testsuite name="ITIN / 2. API thêm ngày / TC-ITIN-007: OWNER thêm ngày kế tiếp qua API" id="3bda8e75-99fa-43c4-bb83-ea5aa44a1e3a" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.018">
+    <testcase name="TC-ITIN-007: HTTP 200" time="0.018" classname="Itin2ApiThemNgayTcItin007OwnerThemNgayKTipQuaApi"/>
+    <testcase name="TC-ITIN-007: dayNumber = 4" time="0.018" classname="Itin2ApiThemNgayTcItin007OwnerThemNgayKTipQuaApi"/>
+    <testcase name="TC-ITIN-007: chi tiết có 4 ngày" time="0.018" classname="Itin2ApiThemNgayTcItin007OwnerThemNgayKTipQuaApi"/>
+  </testsuite>
+  <testsuite name="ITIN / 2. API thêm ngày / TC-ITIN-008: VIEWER thêm ngày" id="9d1e94d9-9bfb-450f-ad7b-146bc9997586" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.015">
+    <testcase name="TC-ITIN-008: HTTP 403" time="0.015" classname="Itin2ApiThemNgayTcItin008ViewerThemNgay"/>
+    <testcase name="TC-ITIN-008: phản hồi chứa &quot;Bạn chỉ có quyền xem chuyến đi này&quot;" time="0.015" classname="Itin2ApiThemNgayTcItin008ViewerThemNgay"/>
+  </testsuite>
+  <testsuite name="ITIN / 2. API thêm ngày / TC-ITIN-009: Người ngoài thêm ngày" id="33a24008-9797-4ccd-8206-9dad6de2eeb9" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.013">
+    <testcase name="TC-ITIN-009: HTTP 403" time="0.013" classname="Itin2ApiThemNgayTcItin009NgiNgoaiThemNgay"/>
+    <testcase name="TC-ITIN-009: phản hồi chứa &quot;Bạn không phải thành viên&quot;" time="0.013" classname="Itin2ApiThemNgayTcItin009NgiNgoaiThemNgay"/>
+  </testsuite>
+  <testsuite name="ITIN / 2. API thêm ngày / TC-ITIN-010: Thêm ngày vào chuyến không tồn tại" id="a37c0c5f-97d1-4c28-a3a3-8872cf4195c2" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="TC-ITIN-010: HTTP 404" time="0.010" classname="Itin2ApiThemNgayTcItin010ThemNgayVaoChuynKhongTnTi"/>
+    <testcase name="TC-ITIN-010: phản hồi chứa &quot;Không tìm thấy chuyến đi&quot;" time="0.010" classname="Itin2ApiThemNgayTcItin010ThemNgayVaoChuynKhongTnTi"/>
+  </testsuite>
+  <testsuite name="ITIN / 3. Thêm điểm đến / TC-ITIN-016: Thiếu tên điểm đến" id="ed305fdd-d740-4dc3-b6a3-010ca51c096f" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.013">
+    <testcase name="TC-ITIN-016: HTTP 400" time="0.013" classname="Itin3ThemDimDnTcItin016ThiuTenDimDn"/>
+    <testcase name="TC-ITIN-016: phản hồi chứa &quot;Tên địa điểm không được để trống&quot;" time="0.013" classname="Itin3ThemDimDnTcItin016ThiuTenDimDn"/>
+  </testsuite>
+  <testsuite name="ITIN / 3. Thêm điểm đến / TC-ITIN-017: VIEWER thêm điểm đến" id="a895b77a-7d46-4724-a146-15378e34421f" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.015">
+    <testcase name="TC-ITIN-017: HTTP 403" time="0.015" classname="Itin3ThemDimDnTcItin017ViewerThemDimDn"/>
+    <testcase name="TC-ITIN-017: không tạo điểm đến" time="0.015" classname="Itin3ThemDimDnTcItin017ViewerThemDimDn"/>
+  </testsuite>
+  <testsuite name="ITIN / 3. Thêm điểm đến / TC-ITIN-018: Thêm vào ngày không tồn tại" id="b9c56f31-a033-4b8c-b7c9-e85b99f90596" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.013">
+    <testcase name="TC-ITIN-018: HTTP 404" time="0.013" classname="Itin3ThemDimDnTcItin018ThemVaoNgayKhongTnTi"/>
+    <testcase name="TC-ITIN-018: phản hồi chứa &quot;Không tìm thấy ngày trong lịch trình&quot;" time="0.013" classname="Itin3ThemDimDnTcItin018ThemVaoNgayKhongTnTi"/>
+  </testsuite>
+  <testsuite name="ITIN / 3. Thêm điểm đến / TC-ITIN-019: Thêm điểm đến khi chưa đăng nhập" id="772e5d82-40fe-4e23-a357-6ac257ef1202" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.004">
+    <testcase name="TC-ITIN-019: HTTP 401" time="0.004" classname="Itin3ThemDimDnTcItin019ThemDimDnKhiChaDangNhp"/>
+  </testsuite>
+  <testsuite name="ITIN / 3. Thêm điểm đến / TC-ITIN-024: Chỉ nhập vĩ độ" id="83be57ff-34d5-4918-8f15-3df693deec3d" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.012">
+    <testcase name="TC-ITIN-024: HTTP 400" time="0.012" classname="Itin3ThemDimDnTcItin024ChNhpViD"/>
+    <testcase name="TC-ITIN-024: phản hồi chứa &quot;Latitude và longitude phải được nhập cùng nhau&quot;" time="0.012" classname="Itin3ThemDimDnTcItin024ChNhpViD"/>
+  </testsuite>
+  <testsuite name="ITIN / 3. Thêm điểm đến / TC-ITIN-049: Loại địa điểm dài 31 ký tự (hồi quy BUG-8, phát hiện bởi ZAP)" id="8c8800db-7844-48b7-9338-9e39eb44cef9" timestamp="2026-12-11T09:57:36.381Z" tests="4" failures="0" errors="0" time="0.014">
+    <testcase name="TC-ITIN-049: HTTP 400" time="0.014" classname="Itin3ThemDimDnTcItin049LoiDaDimDai31KyTHiQuyBug8PhatHinBiZap"/>
+    <testcase name="TC-ITIN-049: phản hồi chứa &quot;Loại địa điểm không hợp lệ&quot;" time="0.014" classname="Itin3ThemDimDnTcItin049LoiDaDimDai31KyTHiQuyBug8PhatHinBiZap"/>
+    <testcase name="TC-ITIN-049: phản hồi không chứa &quot;Data too long&quot;" time="0.014" classname="Itin3ThemDimDnTcItin049LoiDaDimDai31KyTHiQuyBug8PhatHinBiZap"/>
+    <testcase name="TC-ITIN-049: phản hồi không chứa &quot;SQL&quot;" time="0.014" classname="Itin3ThemDimDnTcItin049LoiDaDimDai31KyTHiQuyBug8PhatHinBiZap"/>
+  </testsuite>
+  <testsuite name="ITIN / 3. Thêm điểm đến / TC-ITIN-051: Tên địa điểm tự nhập 256 ký tự (hồi quy BUG-9)" id="279cf564-32e0-45e2-8595-d020353ec9b2" timestamp="2026-12-11T09:57:36.381Z" tests="4" failures="0" errors="0" time="0.014">
+    <testcase name="TC-ITIN-051: HTTP 400" time="0.014" classname="Itin3ThemDimDnTcItin051TenDaDimTNhp256KyTHiQuyBug9"/>
+    <testcase name="TC-ITIN-051: phản hồi chứa &quot;Tên địa điểm dài tối đa 255 ký tự&quot;" time="0.014" classname="Itin3ThemDimDnTcItin051TenDaDimTNhp256KyTHiQuyBug9"/>
+    <testcase name="TC-ITIN-051: phản hồi không chứa &quot;Data too long&quot;" time="0.014" classname="Itin3ThemDimDnTcItin051TenDaDimTNhp256KyTHiQuyBug9"/>
+    <testcase name="TC-ITIN-051: phản hồi không chứa &quot;SQL&quot;" time="0.014" classname="Itin3ThemDimDnTcItin051TenDaDimTNhp256KyTHiQuyBug9"/>
+  </testsuite>
+  <testsuite name="ITIN / 3. Thêm điểm đến / TC-ITIN-025: Giờ kết thúc bằng giờ bắt đầu" id="14febd05-2259-41ee-aa6c-a7fa2d53df9d" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.029">
+    <testcase name="TC-ITIN-025: HTTP 400" time="0.029" classname="Itin3ThemDimDnTcItin025GiKtThucBngGiBtDu"/>
+    <testcase name="TC-ITIN-025: phản hồi chứa &quot;Giờ kết thúc phải sau giờ bắt đầu&quot;" time="0.029" classname="Itin3ThemDimDnTcItin025GiKtThucBngGiBtDu"/>
+  </testsuite>
+  <testsuite name="ITIN / 3. Thêm điểm đến / TC-ITIN-028: Chi phí âm" id="89bc6d66-ad16-4fe5-9627-50cfd251ee57" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.012">
+    <testcase name="TC-ITIN-028: HTTP 400" time="0.012" classname="Itin3ThemDimDnTcItin028ChiPhiAm"/>
+    <testcase name="TC-ITIN-028: phản hồi chứa &quot;Chi phí ước tính không hợp lệ&quot;" time="0.012" classname="Itin3ThemDimDnTcItin028ChiPhiAm"/>
+  </testsuite>
+  <testsuite name="ITIN / 4. Sửa và xóa điểm đến / TC-ITIN-032: Sửa ghi chú điểm đến" id="0d8ffc00-fa14-4ab4-8f56-8a95d3469120" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.016">
+    <testcase name="TC-ITIN-032: HTTP 200" time="0.016" classname="Itin4SaVaXoaDimDnTcItin032SaGhiChuDimDn"/>
+    <testcase name="TC-ITIN-032: phản hồi chứa &quot;Cập nhật thành công&quot;" time="0.016" classname="Itin4SaVaXoaDimDnTcItin032SaGhiChuDimDn"/>
+    <testcase name="TC-ITIN-032: chi tiết thấy note mới" time="0.016" classname="Itin4SaVaXoaDimDnTcItin032SaGhiChuDimDn"/>
+  </testsuite>
+  <testsuite name="ITIN / 4. Sửa và xóa điểm đến / TC-ITIN-033: Sửa khung giờ" id="241a5a32-01e1-44b0-aeb6-4e63170ed889" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.016">
+    <testcase name="TC-ITIN-033: HTTP 200" time="0.016" classname="Itin4SaVaXoaDimDnTcItin033SaKhungGi"/>
+    <testcase name="TC-ITIN-033: timeRange = 08:00 - 10:00" time="0.016" classname="Itin4SaVaXoaDimDnTcItin033SaKhungGi"/>
+  </testsuite>
+  <testsuite name="ITIN / 4. Sửa và xóa điểm đến / TC-ITIN-036: Sửa trường không hỗ trợ" id="a4de9f57-19c0-44a7-8341-6ad5b49a13aa" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.014">
+    <testcase name="TC-ITIN-036: HTTP 400" time="0.014" classname="Itin4SaVaXoaDimDnTcItin036SaTrngKhongHTr"/>
+    <testcase name="TC-ITIN-036: phản hồi chứa &quot;Trường cần cập nhật không hợp lệ&quot;" time="0.014" classname="Itin4SaVaXoaDimDnTcItin036SaTrngKhongHTr"/>
+  </testsuite>
+  <testsuite name="ITIN / 4. Sửa và xóa điểm đến / TC-ITIN-038: VIEWER sửa điểm đến" id="585a9410-210f-4486-973a-7dc3e3b295e2" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.018">
+    <testcase name="TC-ITIN-038: HTTP 403" time="0.018" classname="Itin4SaVaXoaDimDnTcItin038ViewerSaDimDn"/>
+    <testcase name="TC-ITIN-038: note không đổi" time="0.018" classname="Itin4SaVaXoaDimDnTcItin038ViewerSaDimDn"/>
+  </testsuite>
+  <testsuite name="ITIN / 4. Sửa và xóa điểm đến / TC-ITIN-040: VIEWER xóa điểm đến" id="afc7309f-cd13-42e3-83ee-ce7b81d8e1b3" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.024">
+    <testcase name="TC-ITIN-040: HTTP 403" time="0.024" classname="Itin4SaVaXoaDimDnTcItin040ViewerXoaDimDn"/>
+    <testcase name="TC-ITIN-040: điểm đến vẫn còn" time="0.024" classname="Itin4SaVaXoaDimDnTcItin040ViewerXoaDimDn"/>
+  </testsuite>
+  <testsuite name="ITIN / 4. Sửa và xóa điểm đến / TC-ITIN-039: Xóa điểm đến" id="4a8ae4fc-73e0-4f49-a6df-00a7933299cd" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.021">
+    <testcase name="TC-ITIN-039: HTTP 200" time="0.021" classname="Itin4SaVaXoaDimDnTcItin039XoaDimDn"/>
+    <testcase name="TC-ITIN-039: phản hồi chứa &quot;Đã xóa địa điểm khỏi lịch trình&quot;" time="0.021" classname="Itin4SaVaXoaDimDnTcItin039XoaDimDn"/>
+    <testcase name="TC-ITIN-039: chi tiết không còn điểm đến" time="0.021" classname="Itin4SaVaXoaDimDnTcItin039XoaDimDn"/>
+  </testsuite>
+  <testsuite name="ITIN / 5. Sắp xếp lịch trình / TC-ITIN-042: Đổi thứ tự trong ngày" id="2ffa950a-94db-4e5a-b527-a991fd4bd65d" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.024">
+    <testcase name="TC-ITIN-042: HTTP 200" time="0.024" classname="Itin5SpXpLchTrinhTcItin042DiThTTrongNgay"/>
+    <testcase name="TC-ITIN-042: ngày 1: B trước A" time="0.024" classname="Itin5SpXpLchTrinhTcItin042DiThTTrongNgay"/>
+  </testsuite>
+  <testsuite name="ITIN / 5. Sắp xếp lịch trình / TC-ITIN-043: Chuyển điểm đến sang ngày khác" id="0e2c8df9-98d1-4dc2-b822-52d280b47ed8" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.030">
+    <testcase name="TC-ITIN-043: HTTP 200" time="0.030" classname="Itin5SpXpLchTrinhTcItin043ChuynDimDnSangNgayKhac"/>
+    <testcase name="TC-ITIN-043: A thuộc ngày 2" time="0.030" classname="Itin5SpXpLchTrinhTcItin043ChuynDimDnSangNgayKhac"/>
+    <testcase name="TC-ITIN-043: B ở ngày 1" time="0.030" classname="Itin5SpXpLchTrinhTcItin043ChuynDimDnSangNgayKhac"/>
+  </testsuite>
+  <testsuite name="ITIN / 5. Sắp xếp lịch trình / TC-ITIN-045: Danh sách trùng id" id="9f18d379-8f6f-449a-99ea-196566ca01a4" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.013">
+    <testcase name="TC-ITIN-045: HTTP 400" time="0.013" classname="Itin5SpXpLchTrinhTcItin045DanhSachTrungId"/>
+    <testcase name="TC-ITIN-045: phản hồi chứa &quot;Danh sách địa điểm bị trùng&quot;" time="0.013" classname="Itin5SpXpLchTrinhTcItin045DanhSachTrungId"/>
+    <testcase name="TC-ITIN-045: thứ tự không đổi" time="0.013" classname="Itin5SpXpLchTrinhTcItin045DanhSachTrungId"/>
+  </testsuite>
+  <testsuite name="ITIN / 5. Sắp xếp lịch trình / TC-ITIN-046: Ngày thuộc chuyến khác" id="0d98ee6a-9d72-4b3f-a456-2c5a2183139a" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.015">
+    <testcase name="TC-ITIN-046: HTTP 400" time="0.015" classname="Itin5SpXpLchTrinhTcItin046NgayThucChuynKhac"/>
+    <testcase name="TC-ITIN-046: phản hồi chứa &quot;Các ngày không thuộc cùng một chuyến đi&quot;" time="0.015" classname="Itin5SpXpLchTrinhTcItin046NgayThucChuynKhac"/>
+  </testsuite>
+  <testsuite name="ITIN / 5. Sắp xếp lịch trình / TC-ITIN-047: VIEWER sắp xếp lịch trình" id="16614141-1d2d-48ff-a70e-c13c11b1f7b4" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.014">
+    <testcase name="TC-ITIN-047: HTTP 403" time="0.014" classname="Itin5SpXpLchTrinhTcItin047ViewerSpXpLchTrinh"/>
+    <testcase name="TC-ITIN-047: thứ tự không đổi" time="0.014" classname="Itin5SpXpLchTrinhTcItin047ViewerSpXpLchTrinh"/>
+  </testsuite>
+  <testsuite name="MEM / 1. Mời thành viên / [Chuẩn bị] user_a tạo chuyến M (PRIVATE)" id="573ebd45-bb16-4ce8-a2f7-31265007f6aa" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.019">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.019" classname="Mem1MiThanhVienChunBUserAToChuynMPrivate"/>
+  </testsuite>
+  <testsuite name="MEM / 1. Mời thành viên / TC-MEM-001: Chủ mời thành viên bằng email" id="144fa02a-68f9-49ee-aec1-4f8084f8d016" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.018">
+    <testcase name="TC-MEM-001: HTTP 200" time="0.018" classname="Mem1MiThanhVienTcMem001ChMiThanhVienBngEmail"/>
+    <testcase name="TC-MEM-001: invited[0] PENDING, EDITOR" time="0.018" classname="Mem1MiThanhVienTcMem001ChMiThanhVienBngEmail"/>
+    <testcase name="TC-MEM-001: memberCount của M vẫn = 1" time="0.018" classname="Mem1MiThanhVienTcMem001ChMiThanhVienBngEmail"/>
+  </testsuite>
+  <testsuite name="MEM / 1. Mời thành viên / TC-MEM-002: Mời lại người đang có lời mời chờ" id="a299e0ee-6065-450c-8c8e-f0c5d52e336f" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.021">
+    <testcase name="TC-MEM-002: HTTP 200" time="0.021" classname="Mem1MiThanhVienTcMem002MiLiNgiDangCoLiMiCh"/>
+    <testcase name="TC-MEM-002: skipped chứa email user_b, không tạo lời mời mới" time="0.021" classname="Mem1MiThanhVienTcMem002MiLiNgiDangCoLiMiCh"/>
+  </testsuite>
+  <testsuite name="MEM / 1. Mời thành viên / TC-MEM-003: Email mời sai định dạng" id="92d6e0f5-c043-483a-8132-df204dbf17f5" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.011">
+    <testcase name="TC-MEM-003: HTTP 400" time="0.011" classname="Mem1MiThanhVienTcMem003EmailMiSaiDnhDng"/>
+    <testcase name="TC-MEM-003: phản hồi chứa &quot;Email không hợp lệ: abc@&quot;" time="0.011" classname="Mem1MiThanhVienTcMem003EmailMiSaiDnhDng"/>
+  </testsuite>
+  <testsuite name="MEM / 1. Mời thành viên / TC-MEM-004: Vai trò mời không hợp lệ" id="c7056fdd-ac89-4847-a204-d4a5eec7256c" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.012">
+    <testcase name="TC-MEM-004: HTTP 400" time="0.012" classname="Mem1MiThanhVienTcMem004VaiTroMiKhongHpL"/>
+    <testcase name="TC-MEM-004: phản hồi chứa &quot;Quyền không hợp lệ (chỉ EDITOR hoặc VIEWER).&quot;" time="0.012" classname="Mem1MiThanhVienTcMem004VaiTroMiKhongHpL"/>
+  </testsuite>
+  <testsuite name="MEM / 1. Mời thành viên / TC-MEM-005: Danh sách mời rỗng" id="db12c29d-d355-4e2b-98e5-2aaf8fdb8f23" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.011">
+    <testcase name="TC-MEM-005: HTTP 400" time="0.011" classname="Mem1MiThanhVienTcMem005DanhSachMiRng"/>
+    <testcase name="TC-MEM-005: phản hồi chứa &quot;Vui lòng chọn ít nhất một người&quot;" time="0.011" classname="Mem1MiThanhVienTcMem005DanhSachMiRng"/>
+  </testsuite>
+  <testsuite name="MEM / 1. Mời thành viên / [Chuẩn bị] Mời user_c (VIEWER), user_d, user_e (EDITOR)" id="a10d1dbd-07be-4e91-9f44-91a8b0a3b7a0" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.028">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.028" classname="Mem1MiThanhVienChunBMiUserCViewerUserDUserEEditor"/>
+  </testsuite>
+  <testsuite name="MEM / 2. Quản lý lời mời / TC-MEM-010: Chủ xem lời mời đang chờ" id="c4bef0e4-0d95-478d-b86e-f3346c91bc5a" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.016">
+    <testcase name="TC-MEM-010: HTTP 200" time="0.016" classname="Mem2QunLyLiMiTcMem010ChXemLiMiDangCh"/>
+    <testcase name="TC-MEM-010: có email và trạng thái PENDING" time="0.016" classname="Mem2QunLyLiMiTcMem010ChXemLiMiDangCh"/>
+  </testsuite>
+  <testsuite name="MEM / 2. Quản lý lời mời / TC-MEM-011: Người ngoài xem lời mời của chuyến đi" id="492b976e-bb08-4c03-9224-9dc4cb0208fd" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.024">
+    <testcase name="TC-MEM-011: HTTP 403" time="0.024" classname="Mem2QunLyLiMiTcMem011NgiNgoaiXemLiMiCaChuynDi"/>
+  </testsuite>
+  <testsuite name="MEM / 2. Quản lý lời mời / TC-MEM-013: Gửi lại lời mời ngay sau khi mời" id="a0662225-cf6d-462b-8745-a5d1e47d5168" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.025">
+    <testcase name="TC-MEM-013: HTTP 429" time="0.025" classname="Mem2QunLyLiMiTcMem013GiLiLiMiNgaySauKhiMi"/>
+    <testcase name="TC-MEM-013: phản hồi chứa &quot;giây rồi gửi lại.&quot;" time="0.025" classname="Mem2QunLyLiMiTcMem013GiLiLiMiNgaySauKhiMi"/>
+  </testsuite>
+  <testsuite name="MEM / 3. Phản hồi lời mời / TC-MEM-016: Xem lời mời gửi đến mình" id="56651c0d-0c2e-4d2e-b90b-144e83f1a744" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.019">
+    <testcase name="TC-MEM-016: HTTP 200" time="0.019" classname="Mem3PhnHiLiMiTcMem016XemLiMiGiDnMinh"/>
+    <testcase name="TC-MEM-016: có lời mời của M, role EDITOR" time="0.019" classname="Mem3PhnHiLiMiTcMem016XemLiMiGiDnMinh"/>
+  </testsuite>
+  <testsuite name="MEM / 3. Phản hồi lời mời / TC-MEM-022: Xem trước lời mời bằng token khi chưa đăng nhập" id="57feae16-f777-48ee-b466-34257421aa6d" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.017">
+    <testcase name="TC-MEM-022: HTTP 200" time="0.017" classname="Mem3PhnHiLiMiTcMem022XemTrcLiMiBngTokenKhiChaDangNhp"/>
+    <testcase name="TC-MEM-022: có tên chuyến đi, vai trò" time="0.017" classname="Mem3PhnHiLiMiTcMem022XemTrcLiMiBngTokenKhiChaDangNhp"/>
+    <testcase name="TC-MEM-022: email dạng u***@example.com" time="0.017" classname="Mem3PhnHiLiMiTcMem022XemTrcLiMiBngTokenKhiChaDangNhp"/>
+  </testsuite>
+  <testsuite name="MEM / 3. Phản hồi lời mời / TC-MEM-023: Xem trước lời mời với token không tồn tại" id="25d402e8-443d-4f7d-8e5a-8be8e4c312c7" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.008">
+    <testcase name="TC-MEM-023: HTTP 404" time="0.008" classname="Mem3PhnHiLiMiTcMem023XemTrcLiMiViTokenKhongTnTi"/>
+  </testsuite>
+  <testsuite name="MEM / 3. Phản hồi lời mời / TC-MEM-017: Chấp nhận lời mời EDITOR" id="86b02736-7fac-4b55-b8d1-b52c865d5708" timestamp="2026-12-11T09:57:36.381Z" tests="4" failures="0" errors="0" time="0.022">
+    <testcase name="TC-MEM-017: HTTP 200" time="0.022" classname="Mem3PhnHiLiMiTcMem017ChpNhnLiMiEditor"/>
+    <testcase name="TC-MEM-017: tripId = M, ACCEPTED" time="0.022" classname="Mem3PhnHiLiMiTcMem017ChpNhnLiMiEditor"/>
+    <testcase name="TC-MEM-017: memberCount = 2" time="0.022" classname="Mem3PhnHiLiMiTcMem017ChpNhnLiMiEditor"/>
+    <testcase name="TC-MEM-017: user_b xem được chi tiết M" time="0.022" classname="Mem3PhnHiLiMiTcMem017ChpNhnLiMiEditor"/>
+  </testsuite>
+  <testsuite name="MEM / 3. Phản hồi lời mời / TC-MEM-018: Chấp nhận lời mời VIEWER" id="fa0be578-e81d-46e1-ae89-c7aae348f21a" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.031">
+    <testcase name="TC-MEM-018: HTTP 200" time="0.031" classname="Mem3PhnHiLiMiTcMem018ChpNhnLiMiViewer"/>
+    <testcase name="TC-MEM-018: my-trips của user_c có M với myRole VIEWER" time="0.031" classname="Mem3PhnHiLiMiTcMem018ChpNhnLiMiViewer"/>
+    <testcase name="TC-MEM-018: memberCount không tăng (vẫn 2)" time="0.031" classname="Mem3PhnHiLiMiTcMem018ChpNhnLiMiViewer"/>
+  </testsuite>
+  <testsuite name="MEM / 3. Phản hồi lời mời / TC-MEM-019: Từ chối lời mời" id="e007633b-f9ab-4230-b6a7-d659d454c248" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.019">
+    <testcase name="TC-MEM-019: HTTP 200" time="0.019" classname="Mem3PhnHiLiMiTcMem019TChiLiMi"/>
+    <testcase name="TC-MEM-019: status DECLINED" time="0.019" classname="Mem3PhnHiLiMiTcMem019TChiLiMi"/>
+    <testcase name="TC-MEM-019: user_e xem M (PRIVATE) bị 403" time="0.019" classname="Mem3PhnHiLiMiTcMem019TChiLiMi"/>
+  </testsuite>
+  <testsuite name="MEM / 3. Phản hồi lời mời / TC-MEM-020: Chấp nhận lời mời đã từ chối" id="d9b5c3d4-5591-4ef7-9d74-ff61c93c206b" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.012">
+    <testcase name="TC-MEM-020: HTTP 410" time="0.012" classname="Mem3PhnHiLiMiTcMem020ChpNhnLiMiDaTChi"/>
+    <testcase name="TC-MEM-020: phản hồi chứa &quot;Bạn đã từ chối lời mời này&quot;" time="0.012" classname="Mem3PhnHiLiMiTcMem020ChpNhnLiMiDaTChi"/>
+  </testsuite>
+  <testsuite name="MEM / 3. Phản hồi lời mời / TC-MEM-021: Chấp nhận lời mời gửi cho người khác" id="7f88358a-21c0-4444-bdbb-5dd920196064" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.009">
+    <testcase name="TC-MEM-021: HTTP 404" time="0.009" classname="Mem3PhnHiLiMiTcMem021ChpNhnLiMiGiChoNgiKhac"/>
+    <testcase name="TC-MEM-021: phản hồi chứa &quot;Lời mời không tồn tại.&quot;" time="0.009" classname="Mem3PhnHiLiMiTcMem021ChpNhnLiMiGiChoNgiKhac"/>
+  </testsuite>
+  <testsuite name="MEM / 3. Phản hồi lời mời / TC-MEM-015: Người không phải chủ thu hồi lời mời" id="c06f5893-ab02-4264-8c40-d2ef8fe05754" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="TC-MEM-015: HTTP 403" time="0.010" classname="Mem3PhnHiLiMiTcMem015NgiKhongPhiChThuHiLiMi"/>
+    <testcase name="TC-MEM-015: lời mời vẫn PENDING" time="0.010" classname="Mem3PhnHiLiMiTcMem015NgiKhongPhiChThuHiLiMi"/>
+  </testsuite>
+  <testsuite name="MEM / 3. Phản hồi lời mời / TC-MEM-012: Thu hồi lời mời rồi người được mời chấp nhận" id="17969602-7d2a-4f51-844b-858cdf1b69bd" timestamp="2026-12-11T09:57:36.381Z" tests="4" failures="0" errors="0" time="0.018">
+    <testcase name="TC-MEM-012: HTTP 204" time="0.018" classname="Mem3PhnHiLiMiTcMem012ThuHiLiMiRiNgiDcMiChpNhn"/>
+    <testcase name="TC-MEM-012: chấp nhận bị 410" time="0.018" classname="Mem3PhnHiLiMiTcMem012ThuHiLiMiRiNgiDcMiChpNhn"/>
+    <testcase name="TC-MEM-012: &quot;Lời mời này đã bị thu hồi.&quot;" time="0.018" classname="Mem3PhnHiLiMiTcMem012ThuHiLiMiRiNgiDcMiChpNhn"/>
+    <testcase name="TC-MEM-012: user_d không là thành viên" time="0.018" classname="Mem3PhnHiLiMiTcMem012ThuHiLiMiRiNgiDcMiChpNhn"/>
+  </testsuite>
+  <testsuite name="MEM / 3. Phản hồi lời mời / TC-MEM-009: EDITOR (không phải chủ) mời người khác" id="63c3a8db-b8e6-4238-a38b-1591648b5a1e" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.011">
+    <testcase name="TC-MEM-009: HTTP 403" time="0.011" classname="Mem3PhnHiLiMiTcMem009EditorKhongPhiChMiNgiKhac"/>
+    <testcase name="TC-MEM-009: phản hồi chứa &quot;Chỉ chủ chuyến đi mới được quản lý lời mời.&quot;" time="0.011" classname="Mem3PhnHiLiMiTcMem009EditorKhongPhiChMiNgiKhac"/>
+  </testsuite>
+  <testsuite name="MEM / 4. Liên kết chia sẻ / [Chuẩn bị] user_a tạo chuyến S" id="294765b2-a1db-4199-8687-060b0d5cca48" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.020">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.020" classname="Mem4LienKtChiaSChunBUserAToChuynS"/>
+  </testsuite>
+  <testsuite name="MEM / 4. Liên kết chia sẻ / TC-MEM-027: Chủ lấy liên kết chia sẻ" id="eb48b838-f11a-4392-9fe8-0a7b8821993f" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.014">
+    <testcase name="TC-MEM-027: HTTP 200" time="0.014" classname="Mem4LienKtChiaSTcMem027ChLyLienKtChiaS"/>
+    <testcase name="TC-MEM-027: editorToken ≠ viewerToken" time="0.014" classname="Mem4LienKtChiaSTcMem027ChLyLienKtChiaS"/>
+    <testcase name="TC-MEM-027: lần 2 trả đúng 2 token cũ" time="0.014" classname="Mem4LienKtChiaSTcMem027ChLyLienKtChiaS"/>
+  </testsuite>
+  <testsuite name="MEM / 4. Liên kết chia sẻ / TC-MEM-028: Tạo lại liên kết VIEWER" id="0b7a9fa0-5b4b-450e-adfa-ca297724b32d" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.006">
+    <testcase name="TC-MEM-028: HTTP 200" time="0.006" classname="Mem4LienKtChiaSTcMem028ToLiLienKtViewer"/>
+    <testcase name="TC-MEM-028: viewerToken mới, editorToken giữ nguyên" time="0.006" classname="Mem4LienKtChiaSTcMem028ToLiLienKtViewer"/>
+    <testcase name="TC-MEM-028: xem trước token cũ → 404" time="0.006" classname="Mem4LienKtChiaSTcMem028ToLiLienKtViewer"/>
+  </testsuite>
+  <testsuite name="MEM / 4. Liên kết chia sẻ / TC-MEM-029: Thành viên lấy liên kết chia sẻ" id="669f0162-0cc7-405d-9d01-8d4f2d3574b1" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="TC-MEM-029: HTTP 403" time="0.010" classname="Mem4LienKtChiaSTcMem029ThanhVienLyLienKtChiaS"/>
+    <testcase name="TC-MEM-029: phản hồi chứa &quot;Chỉ chủ chuyến đi&quot;" time="0.010" classname="Mem4LienKtChiaSTcMem029ThanhVienLyLienKtChiaS"/>
+  </testsuite>
+  <testsuite name="MEM / 4. Liên kết chia sẻ / TC-MEM-030: Tạo lại liên kết với vai trò không hợp lệ" id="c1a56f95-4304-4039-a2c5-426a9859ee50" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.011">
+    <testcase name="TC-MEM-030: HTTP 400" time="0.011" classname="Mem4LienKtChiaSTcMem030ToLiLienKtViVaiTroKhongHpL"/>
+    <testcase name="TC-MEM-030: phản hồi chứa &quot;Quyền không hợp lệ&quot;" time="0.011" classname="Mem4LienKtChiaSTcMem030ToLiLienKtViVaiTroKhongHpL"/>
+  </testsuite>
+  <testsuite name="MEM / 4. Liên kết chia sẻ / TC-MEM-031: Lấy liên kết khi chưa đăng nhập" id="b35da94b-cc41-49d9-a5fc-80bb6d0f3e84" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.003">
+    <testcase name="TC-MEM-031: HTTP 401" time="0.003" classname="Mem4LienKtChiaSTcMem031LyLienKtKhiChaDangNhp"/>
+  </testsuite>
+  <testsuite name="MEM / 5. Tham gia qua liên kết / TC-MEM-032: Xem trước liên kết chia sẻ không cần đăng nhập" id="3a4f8f17-2ecf-41c6-a493-ae42cc6e6b3f" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.008">
+    <testcase name="TC-MEM-032: HTTP 200" time="0.008" classname="Mem5ThamGiaQuaLienKtTcMem032XemTrcLienKtChiaSKhongCnDangNhp"/>
+    <testcase name="TC-MEM-032: title của S, role VIEWER, tên chủ chuyến đi" time="0.008" classname="Mem5ThamGiaQuaLienKtTcMem032XemTrcLienKtChiaSKhongCnDangNhp"/>
+  </testsuite>
+  <testsuite name="MEM / 5. Tham gia qua liên kết / TC-MEM-033: Tham gia bằng liên kết VIEWER" id="67d2effe-5b86-425d-b8d8-6ad77bf6e24f" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.019">
+    <testcase name="TC-MEM-033: HTTP 200" time="0.019" classname="Mem5ThamGiaQuaLienKtTcMem033ThamGiaBngLienKtViewer"/>
+    <testcase name="TC-MEM-033: JOINED, VIEWER" time="0.019" classname="Mem5ThamGiaQuaLienKtTcMem033ThamGiaBngLienKtViewer"/>
+    <testcase name="TC-MEM-033: user_c GET chi tiết S → 200" time="0.019" classname="Mem5ThamGiaQuaLienKtTcMem033ThamGiaBngLienKtViewer"/>
+  </testsuite>
+  <testsuite name="MEM / 5. Tham gia qua liên kết / TC-MEM-034: Người tham gia chỉ xem sửa thông tin chuyến đi" id="0d83ee92-42fc-4336-95ae-9a33b0e176d0" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.017">
+    <testcase name="TC-MEM-034: HTTP 403" time="0.017" classname="Mem5ThamGiaQuaLienKtTcMem034NgiThamGiaChXemSaThongTinChuynDi"/>
+    <testcase name="TC-MEM-034: phản hồi chứa &quot;Bạn chỉ có quyền xem&quot;" time="0.017" classname="Mem5ThamGiaQuaLienKtTcMem034NgiThamGiaChXemSaThongTinChuynDi"/>
+    <testcase name="TC-MEM-034: tên không đổi" time="0.017" classname="Mem5ThamGiaQuaLienKtTcMem034NgiThamGiaChXemSaThongTinChuynDi"/>
+  </testsuite>
+  <testsuite name="MEM / 5. Tham gia qua liên kết / TC-MEM-035: Tham gia lại bằng cùng liên kết" id="90f928ac-e3a1-4516-b78f-66b9e093689d" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.026">
+    <testcase name="TC-MEM-035: HTTP 200" time="0.026" classname="Mem5ThamGiaQuaLienKtTcMem035ThamGiaLiBngCungLienKt"/>
+    <testcase name="TC-MEM-035: status = ALREADY" time="0.026" classname="Mem5ThamGiaQuaLienKtTcMem035ThamGiaLiBngCungLienKt"/>
+    <testcase name="TC-MEM-035: không có dòng trùng" time="0.026" classname="Mem5ThamGiaQuaLienKtTcMem035ThamGiaLiBngCungLienKt"/>
+  </testsuite>
+  <testsuite name="MEM / 5. Tham gia qua liên kết / TC-MEM-036: VIEWER dùng liên kết EDITOR được nâng quyền" id="b1cdda58-558d-4eb1-8622-b3bf62cb23d6" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.012">
+    <testcase name="TC-MEM-036: HTTP 200" time="0.012" classname="Mem5ThamGiaQuaLienKtTcMem036ViewerDungLienKtEditorDcNangQuyn"/>
+    <testcase name="TC-MEM-036: role = EDITOR" time="0.012" classname="Mem5ThamGiaQuaLienKtTcMem036ViewerDungLienKtEditorDcNangQuyn"/>
+    <testcase name="TC-MEM-036: user_c sửa được thông tin S" time="0.012" classname="Mem5ThamGiaQuaLienKtTcMem036ViewerDungLienKtEditorDcNangQuyn"/>
+  </testsuite>
+  <testsuite name="MEM / 5. Tham gia qua liên kết / TC-MEM-037: EDITOR dùng liên kết VIEWER không bị hạ quyền" id="473152eb-99c5-4877-b38a-641d277dc017" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.012">
+    <testcase name="TC-MEM-037: HTTP 200" time="0.012" classname="Mem5ThamGiaQuaLienKtTcMem037EditorDungLienKtViewerKhongBHQuyn"/>
+    <testcase name="TC-MEM-037: ALREADY, role vẫn EDITOR" time="0.012" classname="Mem5ThamGiaQuaLienKtTcMem037EditorDungLienKtViewerKhongBHQuyn"/>
+  </testsuite>
+  <testsuite name="MEM / 5. Tham gia qua liên kết / TC-MEM-038: Tham gia khi chưa đăng nhập" id="4df0374c-e5bc-44fa-a953-d2dee5aa5a55" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.004">
+    <testcase name="TC-MEM-038: HTTP 401" time="0.004" classname="Mem5ThamGiaQuaLienKtTcMem038ThamGiaKhiChaDangNhp"/>
+  </testsuite>
+  <testsuite name="MEM / 5. Tham gia qua liên kết / TC-MEM-039: Tham gia bằng token sai" id="98ff009c-27c6-49e0-8d2b-e90ed8bc48a1" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.011">
+    <testcase name="TC-MEM-039: HTTP 404" time="0.011" classname="Mem5ThamGiaQuaLienKtTcMem039ThamGiaBngTokenSai"/>
+    <testcase name="TC-MEM-039: phản hồi chứa &quot;Link chia sẻ không tồn tại&quot;" time="0.011" classname="Mem5ThamGiaQuaLienKtTcMem039ThamGiaBngTokenSai"/>
+  </testsuite>
+  <testsuite name="MEM / 6. Quản lý thành viên / TC-MEM-043: Thành viên xem danh sách thành viên" id="e635370b-830b-48bd-bc97-05b821997b30" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.013">
+    <testcase name="TC-MEM-043: HTTP 200" time="0.013" classname="Mem6QunLyThanhVienTcMem043ThanhVienXemDanhSachThanhVien"/>
+    <testcase name="TC-MEM-043: phần tử đầu là OWNER (user_a)" time="0.013" classname="Mem6QunLyThanhVienTcMem043ThanhVienXemDanhSachThanhVien"/>
+    <testcase name="TC-MEM-043: không phần tử nào có trường email" time="0.013" classname="Mem6QunLyThanhVienTcMem043ThanhVienXemDanhSachThanhVien"/>
+  </testsuite>
+  <testsuite name="MEM / 6. Quản lý thành viên / TC-MEM-044: Người ngoài xem danh sách thành viên" id="a716228f-8c36-4cd3-abc7-395058e9b700" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.015">
+    <testcase name="TC-MEM-044: HTTP 403" time="0.015" classname="Mem6QunLyThanhVienTcMem044NgiNgoaiXemDanhSachThanhVien"/>
+  </testsuite>
+  <testsuite name="MEM / 6. Quản lý thành viên / TC-MEM-045: Chủ đổi EDITOR thành VIEWER" id="c8e9ba5b-4906-4664-803a-fe20cc75c79a" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.015">
+    <testcase name="TC-MEM-045: HTTP 200" time="0.015" classname="Mem6QunLyThanhVienTcMem045ChDiEditorThanhViewer"/>
+    <testcase name="TC-MEM-045: role VIEWER" time="0.015" classname="Mem6QunLyThanhVienTcMem045ChDiEditorThanhViewer"/>
+    <testcase name="TC-MEM-045: user_b sửa → 403" time="0.015" classname="Mem6QunLyThanhVienTcMem045ChDiEditorThanhViewer"/>
+  </testsuite>
+  <testsuite name="MEM / 6. Quản lý thành viên / TC-MEM-046: Thành viên đổi vai trò người khác" id="d0427998-f18c-4bc8-98bf-ee8ec097e2c8" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.011">
+    <testcase name="TC-MEM-046: HTTP 403" time="0.011" classname="Mem6QunLyThanhVienTcMem046ThanhVienDiVaiTroNgiKhac"/>
+    <testcase name="TC-MEM-046: vai trò không đổi" time="0.011" classname="Mem6QunLyThanhVienTcMem046ThanhVienDiVaiTroNgiKhac"/>
+  </testsuite>
+  <testsuite name="MEM / 6. Quản lý thành viên / TC-MEM-047: Đổi vai trò thành OWNER" id="b26b5113-8f85-4c02-86a6-64fcd3be853f" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="TC-MEM-047: HTTP 400" time="0.010" classname="Mem6QunLyThanhVienTcMem047DiVaiTroThanhOwner"/>
+    <testcase name="TC-MEM-047: phản hồi chứa &quot;Quyền không hợp lệ&quot;" time="0.010" classname="Mem6QunLyThanhVienTcMem047DiVaiTroThanhOwner"/>
+  </testsuite>
+  <testsuite name="MEM / 6. Quản lý thành viên / TC-MEM-048: Chủ xóa thành viên" id="da0692a0-b311-410d-954c-fd798bfd614a" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.018">
+    <testcase name="TC-MEM-048: HTTP 204" time="0.018" classname="Mem6QunLyThanhVienTcMem048ChXoaThanhVien"/>
+    <testcase name="TC-MEM-048: danh sách không còn user_c" time="0.018" classname="Mem6QunLyThanhVienTcMem048ChXoaThanhVien"/>
+    <testcase name="TC-MEM-048: user_c GET chi tiết S → 403" time="0.018" classname="Mem6QunLyThanhVienTcMem048ChXoaThanhVien"/>
+  </testsuite>
+  <testsuite name="MEM / 6. Quản lý thành viên / TC-MEM-040: Thành viên đã bị xóa dùng lại liên kết" id="18796eb2-5a10-45b3-8beb-0a8c5da8dbdd" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.022">
+    <testcase name="TC-MEM-040: HTTP 403" time="0.022" classname="Mem6QunLyThanhVienTcMem040ThanhVienDaBXoaDungLiLienKt"/>
+    <testcase name="TC-MEM-040: phản hồi chứa &quot;Bạn đã bị chủ chuyến đi xóa&quot;" time="0.022" classname="Mem6QunLyThanhVienTcMem040ThanhVienDaBXoaDungLiLienKt"/>
+  </testsuite>
+  <testsuite name="MEM / 6. Quản lý thành viên / TC-MEM-051: Thành viên tự rời chuyến đi" id="52080a05-4e01-4ffa-8a03-20c3ff08efe3" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.020">
+    <testcase name="TC-MEM-051: HTTP 204" time="0.020" classname="Mem6QunLyThanhVienTcMem051ThanhVienTRiChuynDi"/>
+    <testcase name="TC-MEM-051: danh sách không còn user_b" time="0.020" classname="Mem6QunLyThanhVienTcMem051ThanhVienTRiChuynDi"/>
+  </testsuite>
+  <testsuite name="MEM / 6. Quản lý thành viên / TC-MEM-052: Chủ rời chuyến đi" id="59caa8b5-3c6e-431c-912e-3bb0b4e7f5b3" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="TC-MEM-052: HTTP 400" time="0.010" classname="Mem6QunLyThanhVienTcMem052ChRiChuynDi"/>
+    <testcase name="TC-MEM-052: phản hồi chứa &quot;Chủ chuyến đi không thể rời chuyến đi&quot;" time="0.010" classname="Mem6QunLyThanhVienTcMem052ChRiChuynDi"/>
+  </testsuite>
+  <testsuite name="MOD / 1. Báo cáo / [Chuẩn bị] user_a đăng bài P1 (PUBLIC)" id="965bae04-4a88-496b-9bc9-0b98a2041af9" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.063">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.063" classname="Mod1BaoCaoChunBUserADangBaiP1Public"/>
+  </testsuite>
+  <testsuite name="MOD / 1. Báo cáo / [Chuẩn bị] user_a bình luận C1 vào P1" id="09e73bab-268c-4ab1-8942-a422bd2a246d" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.032">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.032" classname="Mod1BaoCaoChunBUserABinhLunC1VaoP1"/>
+  </testsuite>
+  <testsuite name="MOD / 1. Báo cáo / [Chuẩn bị] user_a đăng bài P2 (PRIVATE)" id="643153fc-222e-46c9-a227-25ddf10ec56e" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.016">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.016" classname="Mod1BaoCaoChunBUserADangBaiP2Private"/>
+  </testsuite>
+  <testsuite name="MOD / 1. Báo cáo / [Chuẩn bị] mod_2 đăng bài P3 (PUBLIC)" id="2c9e2181-30ca-49f4-9ab2-4d8e42a3c636" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.016">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.016" classname="Mod1BaoCaoChunBMod2DangBaiP3Public"/>
+  </testsuite>
+  <testsuite name="MOD / 1. Báo cáo / TC-MOD-001: Báo cáo bài viết công khai" id="bf3707c8-b665-49a4-b4c5-96f50e0e6494" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.023">
+    <testcase name="TC-MOD-001: HTTP 200" time="0.023" classname="Mod1BaoCaoTcMod001BaoCaoBaiVitCongKhai"/>
+    <testcase name="TC-MOD-001: phản hồi chứa &quot;Cảm ơn bạn&quot;" time="0.023" classname="Mod1BaoCaoTcMod001BaoCaoBaiVitCongKhai"/>
+  </testsuite>
+  <testsuite name="MOD / 1. Báo cáo / TC-MOD-002: Báo cáo bình luận, lý do viết thường" id="b291b48a-9a31-4daf-a5f2-d14791cac7fa" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.021">
+    <testcase name="TC-MOD-002: HTTP 200" time="0.021" classname="Mod1BaoCaoTcMod002BaoCaoBinhLunLyDoVitThng"/>
+  </testsuite>
+  <testsuite name="MOD / 1. Báo cáo / TC-MOD-003: Lý do báo cáo không hợp lệ" id="f32235c1-6552-4594-a0ef-a010899595dd" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.008">
+    <testcase name="TC-MOD-003: HTTP 400" time="0.008" classname="Mod1BaoCaoTcMod003LyDoBaoCaoKhongHpL"/>
+    <testcase name="TC-MOD-003: phản hồi chứa &quot;Vui lòng chọn lý do báo cáo.&quot;" time="0.008" classname="Mod1BaoCaoTcMod003LyDoBaoCaoKhongHpL"/>
+  </testsuite>
+  <testsuite name="MOD / 1. Báo cáo / TC-MOD-004: Chọn OTHER nhưng không mô tả" id="701e62d4-e4ea-46b2-b158-a78233995463" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="TC-MOD-004: HTTP 400" time="0.010" classname="Mod1BaoCaoTcMod004ChnOtherNhngKhongMoT"/>
+    <testcase name="TC-MOD-004: phản hồi chứa &quot;Vui lòng mô tả lý do khi chọn&quot;" time="0.010" classname="Mod1BaoCaoTcMod004ChnOtherNhngKhongMoT"/>
+  </testsuite>
+  <testsuite name="MOD / 1. Báo cáo / TC-MOD-007: Báo cáo khi chưa đăng nhập" id="640dfba9-b60e-4bcb-b015-2b2ad18f3c0e" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.006">
+    <testcase name="TC-MOD-007: HTTP 401" time="0.006" classname="Mod1BaoCaoTcMod007BaoCaoKhiChaDangNhp"/>
+  </testsuite>
+  <testsuite name="MOD / 1. Báo cáo / TC-MOD-009: Báo cáo bài viết của chính mình" id="9adf408a-3708-49df-bb77-127cb27a8ce3" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.017">
+    <testcase name="TC-MOD-009: HTTP 400" time="0.017" classname="Mod1BaoCaoTcMod009BaoCaoBaiVitCaChinhMinh"/>
+    <testcase name="TC-MOD-009: phản hồi chứa &quot;Bạn không thể báo cáo nội dung của chính mình.&quot;" time="0.017" classname="Mod1BaoCaoTcMod009BaoCaoBaiVitCaChinhMinh"/>
+  </testsuite>
+  <testsuite name="MOD / 1. Báo cáo / TC-MOD-010: Báo cáo trùng" id="46a39513-324b-4359-8573-d4d856062c9a" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.011">
+    <testcase name="TC-MOD-010: HTTP 409" time="0.011" classname="Mod1BaoCaoTcMod010BaoCaoTrung"/>
+    <testcase name="TC-MOD-010: phản hồi chứa &quot;Bạn đã báo cáo nội dung này rồi&quot;" time="0.011" classname="Mod1BaoCaoTcMod010BaoCaoTrung"/>
+  </testsuite>
+  <testsuite name="MOD / 1. Báo cáo / TC-MOD-011: Báo cáo bài không tồn tại" id="896a6b3b-c447-495c-a689-35fd64f5e071" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.011">
+    <testcase name="TC-MOD-011: HTTP 404" time="0.011" classname="Mod1BaoCaoTcMod011BaoCaoBaiKhongTnTi"/>
+  </testsuite>
+  <testsuite name="MOD / 1. Báo cáo / TC-MOD-012: Báo cáo bài riêng tư không xem được" id="864b7ccb-2ec5-41d6-bb82-bf91a67f5374" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.011">
+    <testcase name="TC-MOD-012: HTTP 404" time="0.011" classname="Mod1BaoCaoTcMod012BaoCaoBaiRiengTKhongXemDc"/>
+  </testsuite>
+  <testsuite name="MOD / 1. Báo cáo / TC-MOD-013: Loại nội dung không hỗ trợ" id="236f3da6-c4d9-4dd3-95a0-87a754567fdf" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.011">
+    <testcase name="TC-MOD-013: HTTP 400" time="0.011" classname="Mod1BaoCaoTcMod013LoiNiDungKhongHTr"/>
+    <testcase name="TC-MOD-013: phản hồi chứa &quot;Loại nội dung không được hỗ trợ&quot;" time="0.011" classname="Mod1BaoCaoTcMod013LoiNiDungKhongHTr"/>
+  </testsuite>
+  <testsuite name="MOD / 1. Báo cáo / [Chuẩn bị] user_c báo cáo P1 (báo cáo thứ 2)" id="37387c18-ee50-4b8e-ad17-a8f6fb684382" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.018">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.018" classname="Mod1BaoCaoChunBUserCBaoCaoP1BaoCaoTh2"/>
+  </testsuite>
+  <testsuite name="MOD / 2. Hàng đợi / TC-MOD-018: Kiểm duyệt viên xem hàng đợi" id="3240d234-907b-4066-9c26-6d02310b692a" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.072">
+    <testcase name="TC-MOD-018: HTTP 200" time="0.072" classname="Mod2HangDiTcMod018KimDuytVienXemHangDi"/>
+    <testcase name="TC-MOD-018: mục P1 có reportCount = 2" time="0.072" classname="Mod2HangDiTcMod018KimDuytVienXemHangDi"/>
+    <testcase name="TC-MOD-018: reasons có SPAM, có excerpt và author" time="0.072" classname="Mod2HangDiTcMod018KimDuytVienXemHangDi"/>
+  </testsuite>
+  <testsuite name="MOD / 2. Hàng đợi / TC-MOD-019: Người dùng thường xem hàng đợi" id="a8c8f694-5c8b-44d2-a431-d6982b1e67be" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.024">
+    <testcase name="TC-MOD-019: HTTP 403" time="0.024" classname="Mod2HangDiTcMod019NgiDungThngXemHangDi"/>
+  </testsuite>
+  <testsuite name="MOD / 2. Hàng đợi / TC-MOD-020: Khách xem hàng đợi" id="35163e9f-5d19-4001-9984-9218107697a3" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.002">
+    <testcase name="TC-MOD-020: HTTP 401" time="0.002" classname="Mod2HangDiTcMod020KhachXemHangDi"/>
+  </testsuite>
+  <testsuite name="MOD / 2. Hàng đợi / TC-MOD-021: Lọc hàng đợi theo bình luận" id="b10f146e-ca6b-416d-b151-cfef9bd766d4" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.012">
+    <testcase name="TC-MOD-021: HTTP 200" time="0.012" classname="Mod2HangDiTcMod021LcHangDiTheoBinhLun"/>
+    <testcase name="TC-MOD-021: mọi mục có targetType = POST_COMMENT" time="0.012" classname="Mod2HangDiTcMod021LcHangDiTheoBinhLun"/>
+  </testsuite>
+  <testsuite name="MOD / 2. Hàng đợi / TC-MOD-022: Kích thước trang vượt tối đa" id="0866456b-bb95-4d0c-abf0-e7b142cee21b" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.016">
+    <testcase name="TC-MOD-022: HTTP 200" time="0.016" classname="Mod2HangDiTcMod022KichThcTrangVtTiDa"/>
+    <testcase name="TC-MOD-022: size trả về = 50" time="0.016" classname="Mod2HangDiTcMod022KichThcTrangVtTiDa"/>
+  </testsuite>
+  <testsuite name="MOD / 2. Hàng đợi / TC-MOD-024: Thống kê kiểm duyệt" id="f8b43515-cb22-4671-a536-795b3da4b16d" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.025">
+    <testcase name="TC-MOD-024: HTTP 200" time="0.025" classname="Mod2HangDiTcMod024ThngKeKimDuyt"/>
+    <testcase name="TC-MOD-024: pendingContents ≥ 1; có POST, POST_COMMENT, PLACE_REVIEW" time="0.025" classname="Mod2HangDiTcMod024ThngKeKimDuyt"/>
+  </testsuite>
+  <testsuite name="MOD / 2. Hàng đợi / TC-MOD-025: Lọc theo loại không hợp lệ" id="d7587c02-2670-4669-a12c-baf3b9ece4b5" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.010">
+    <testcase name="TC-MOD-025: HTTP 400" time="0.010" classname="Mod2HangDiTcMod025LcTheoLoiKhongHpL"/>
+  </testsuite>
+  <testsuite name="MOD / 3. Ẩn nội dung / TC-MOD-027: Kiểm duyệt viên ẩn bài viết" id="6858f4e5-5930-4c85-afd3-3671fb0447b0" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.138">
+    <testcase name="TC-MOD-027: HTTP 200" time="0.138" classname="Mod3nNiDungTcMod027KimDuytViennBaiVit"/>
+    <testcase name="TC-MOD-027: hidden = true" time="0.138" classname="Mod3nNiDungTcMod027KimDuytViennBaiVit"/>
+    <testcase name="TC-MOD-027: mọi báo cáo của P1 RESOLVED" time="0.138" classname="Mod3nNiDungTcMod027KimDuytViennBaiVit"/>
+  </testsuite>
+  <testsuite name="MOD / 3. Ẩn nội dung / TC-MOD-028: Người dùng không còn xem được bài đã ẩn" id="71ee908f-0ee0-4674-bab0-836f03ee6def" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.009">
+    <testcase name="TC-MOD-028: HTTP 404" time="0.009" classname="Mod3nNiDungTcMod028NgiDungKhongConXemDcBaiDan"/>
+  </testsuite>
+  <testsuite name="MOD / 3. Ẩn nội dung / TC-MOD-017: Báo cáo bài đã bị ẩn" id="6c94ad48-0228-4b54-9e2d-ea6ac9f5a90d" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.010">
+    <testcase name="TC-MOD-017: HTTP 404" time="0.010" classname="Mod3nNiDungTcMod017BaoCaoBaiDaBn"/>
+  </testsuite>
+  <testsuite name="MOD / 3. Ẩn nội dung / TC-MOD-029: Ẩn không có lý do" id="acf45966-5cad-4af8-ab24-8eded360586f" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.014">
+    <testcase name="TC-MOD-029: HTTP 400" time="0.014" classname="Mod3nNiDungTcMod029nKhongCoLyDo"/>
+    <testcase name="TC-MOD-029: phản hồi chứa &quot;Vui lòng nhập lý do ẩn nội dung.&quot;" time="0.014" classname="Mod3nNiDungTcMod029nKhongCoLyDo"/>
+  </testsuite>
+  <testsuite name="MOD / 3. Ẩn nội dung / TC-MOD-032: Ẩn bài đã bị ẩn" id="7859a316-6c37-4268-895c-c1c024af519f" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.021">
+    <testcase name="TC-MOD-032: HTTP 409" time="0.021" classname="Mod3nNiDungTcMod032nBaiDaBn"/>
+    <testcase name="TC-MOD-032: phản hồi chứa &quot;Nội dung này đã bị ẩn từ trước.&quot;" time="0.021" classname="Mod3nNiDungTcMod032nBaiDaBn"/>
+  </testsuite>
+  <testsuite name="MOD / 3. Ẩn nội dung / TC-MOD-033: Lịch sử kiểm duyệt ghi hành động ẩn" id="4f19a733-7656-4be7-861b-142ef4435f42" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.018">
+    <testcase name="TC-MOD-033: HTTP 200" time="0.018" classname="Mod3nNiDungTcMod033LchSKimDuytGhiHanhDngn"/>
+    <testcase name="TC-MOD-033: mục đầu HIDE, targetId = P1, reportCount = 2" time="0.018" classname="Mod3nNiDungTcMod033LchSKimDuytGhiHanhDngn"/>
+  </testsuite>
+  <testsuite name="MOD / 4. Khôi phục và bỏ qua / TC-MOD-036: Khôi phục bài đã ẩn" id="71039865-b426-4b3e-95af-e1760e06f849" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.036">
+    <testcase name="TC-MOD-036: HTTP 200" time="0.036" classname="Mod4KhoiPhcVaBQuaTcMod036KhoiPhcBaiDan"/>
+    <testcase name="TC-MOD-036: hidden = false" time="0.036" classname="Mod4KhoiPhcVaBQuaTcMod036KhoiPhcBaiDan"/>
+    <testcase name="TC-MOD-036: user_b GET bài → 200" time="0.036" classname="Mod4KhoiPhcVaBQuaTcMod036KhoiPhcBaiDan"/>
+  </testsuite>
+  <testsuite name="MOD / 4. Khôi phục và bỏ qua / TC-MOD-037: Khôi phục bài không bị ẩn" id="a1aeadd9-708a-49ae-9795-b0f0e39ca2c9" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.012">
+    <testcase name="TC-MOD-037: HTTP 409" time="0.012" classname="Mod4KhoiPhcVaBQuaTcMod037KhoiPhcBaiKhongBn"/>
+    <testcase name="TC-MOD-037: phản hồi chứa &quot;Nội dung này không bị ẩn.&quot;" time="0.012" classname="Mod4KhoiPhcVaBQuaTcMod037KhoiPhcBaiKhongBn"/>
+  </testsuite>
+  <testsuite name="MOD / 4. Khôi phục và bỏ qua / TC-MOD-038: Bỏ qua báo cáo bình luận" id="94a1c719-4f17-4725-9c44-471eac10d724" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.050">
+    <testcase name="TC-MOD-038: HTTP 200" time="0.050" classname="Mod4KhoiPhcVaBQuaTcMod038BQuaBaoCaoBinhLun"/>
+    <testcase name="TC-MOD-038: báo cáo của C1 REJECTED" time="0.050" classname="Mod4KhoiPhcVaBQuaTcMod038BQuaBaoCaoBinhLun"/>
+    <testcase name="TC-MOD-038: bình luận vẫn hiển thị" time="0.050" classname="Mod4KhoiPhcVaBQuaTcMod038BQuaBaoCaoBinhLun"/>
+  </testsuite>
+  <testsuite name="MOD / 4. Khôi phục và bỏ qua / TC-MOD-039: Bỏ qua khi không còn báo cáo chờ" id="8e637b51-3def-48c8-8d44-d9a34a4885f0" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.021">
+    <testcase name="TC-MOD-039: HTTP 409" time="0.021" classname="Mod4KhoiPhcVaBQuaTcMod039BQuaKhiKhongConBaoCaoCh"/>
+    <testcase name="TC-MOD-039: phản hồi chứa &quot;Không còn báo cáo nào đang chờ xử lý&quot;" time="0.021" classname="Mod4KhoiPhcVaBQuaTcMod039BQuaKhiKhongConBaoCaoCh"/>
+  </testsuite>
+  <testsuite name="MOD / 5. Phân quyền kiểm duyệt / [Chuẩn bị] user_b báo cáo P3 của mod_2" id="9bbeb7f1-a1f7-4bb4-a5fb-59106b94c34f" timestamp="2026-12-11T09:57:36.381Z" tests="1" failures="0" errors="0" time="0.017">
+    <testcase name="[Chuẩn bị]: HTTP 200" time="0.017" classname="Mod5PhanQuynKimDuytChunBUserBBaoCaoP3CaMod2"/>
+  </testsuite>
+  <testsuite name="MOD / 5. Phân quyền kiểm duyệt / TC-MOD-040: Kiểm duyệt viên ẩn bài của kiểm duyệt viên khác" id="01bd4c00-7a37-4a38-8252-742bf4cdeb2b" timestamp="2026-12-11T09:57:36.381Z" tests="3" failures="0" errors="0" time="0.037">
+    <testcase name="TC-MOD-040: HTTP 403" time="0.037" classname="Mod5PhanQuynKimDuytTcMod040KimDuytViennBaiCaKimDuytVienKhac"/>
+    <testcase name="TC-MOD-040: phản hồi chứa &quot;Chỉ quản trị viên mới được kiểm duyệt nội dung của&quot;" time="0.037" classname="Mod5PhanQuynKimDuytTcMod040KimDuytViennBaiCaKimDuytVienKhac"/>
+    <testcase name="TC-MOD-040: P3 vẫn hiển thị" time="0.037" classname="Mod5PhanQuynKimDuytTcMod040KimDuytViennBaiCaKimDuytVienKhac"/>
+  </testsuite>
+  <testsuite name="MOD / 5. Phân quyền kiểm duyệt / TC-MOD-041: Quản trị viên ẩn bài của kiểm duyệt viên" id="f6213e3f-97ca-4921-ac3a-236c88dca36c" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.051">
+    <testcase name="TC-MOD-041: HTTP 200" time="0.051" classname="Mod5PhanQuynKimDuytTcMod041QunTrViennBaiCaKimDuytVien"/>
+    <testcase name="TC-MOD-041: hidden = true" time="0.051" classname="Mod5PhanQuynKimDuytTcMod041QunTrViennBaiCaKimDuytVien"/>
+  </testsuite>
+  <testsuite name="MOD / 5. Phân quyền kiểm duyệt / TC-MOD-043: Mở chi tiết bài chưa bị báo cáo" id="574572a4-5f49-4e49-a702-855c70e3c99b" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.015">
+    <testcase name="TC-MOD-043: HTTP 404" time="0.015" classname="Mod5PhanQuynKimDuytTcMod043MChiTitBaiChaBBaoCao"/>
+    <testcase name="TC-MOD-043: phản hồi chứa &quot;Không tìm thấy nội dung.&quot;" time="0.015" classname="Mod5PhanQuynKimDuytTcMod043MChiTitBaiChaBBaoCao"/>
+  </testsuite>
+  <testsuite name="NFR / Bảo mật / TC-NFR-004: Đổi id tài nguyên bằng token người khác (IDOR)" id="e0c8cdd5-48fe-4006-8ad4-60a894709c9a" timestamp="2026-12-11T09:57:36.381Z" tests="7" failures="0" errors="0" time="0.031">
+    <testcase name="TC-NFR-004: HTTP 403" time="0.031" classname="NfrBoMtTcNfr004DiIdTaiNguyenBngTokenNgiKhacIdor"/>
+    <testcase name="TC-NFR-004: PUT chuyến đi bị 403" time="0.031" classname="NfrBoMtTcNfr004DiIdTaiNguyenBngTokenNgiKhacIdor"/>
+    <testcase name="TC-NFR-004: GET invitations bị 403" time="0.031" classname="NfrBoMtTcNfr004DiIdTaiNguyenBngTokenNgiKhacIdor"/>
+    <testcase name="TC-NFR-004: DELETE chuyến đi bị từ chối (400)" time="0.031" classname="NfrBoMtTcNfr004DiIdTaiNguyenBngTokenNgiKhacIdor"/>
+    <testcase name="TC-NFR-004: PATCH điểm đến bị 403" time="0.031" classname="NfrBoMtTcNfr004DiIdTaiNguyenBngTokenNgiKhacIdor"/>
+    <testcase name="TC-NFR-004: GET members bị 403" time="0.031" classname="NfrBoMtTcNfr004DiIdTaiNguyenBngTokenNgiKhacIdor"/>
+    <testcase name="TC-NFR-004: dữ liệu không đổi" time="0.031" classname="NfrBoMtTcNfr004DiIdTaiNguyenBngTokenNgiKhacIdor"/>
+  </testsuite>
+  <testsuite name="NFR / Bảo mật / TC-NFR-006: Tải lên tệp không phải ảnh làm ảnh đại diện" id="df0d5892-de3c-436b-afdb-09acec778b98" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="TC-NFR-006: HTTP 400" time="0.010" classname="NfrBoMtTcNfr006TiLenTpKhongPhinhLamnhDiDin"/>
+    <testcase name="TC-NFR-006: ảnh đại diện không đổi" time="0.010" classname="NfrBoMtTcNfr006TiLenTpKhongPhinhLamnhDiDin"/>
+  </testsuite>
+  <testsuite name="NFR / Bảo mật / TC-NFR-007: Lỗi không lộ chi tiết hệ thống" id="6d2d6392-296c-4668-b501-0fb54583876e" timestamp="2026-12-11T09:57:36.381Z" tests="4" failures="0" errors="0" time="0.013">
+    <testcase name="TC-NFR-007: mã 4xx" time="0.013" classname="NfrBoMtTcNfr007LiKhongLChiTitHThng"/>
+    <testcase name="TC-NFR-007: body không lộ chi tiết" time="0.013" classname="NfrBoMtTcNfr007LiKhongLChiTitHThng"/>
+    <testcase name="TC-NFR-007: GET /api/trips/abc → 4xx" time="0.013" classname="NfrBoMtTcNfr007LiKhongLChiTitHThng"/>
+    <testcase name="TC-NFR-007: GET /api/trips/abc không lộ chi tiết" time="0.013" classname="NfrBoMtTcNfr007LiKhongLChiTitHThng"/>
+  </testsuite>
+  <testsuite name="NFR / Bảo mật / TC-NFR-008: Chặn đăng nhập sai liên tục" id="1a2e03d7-5983-48f6-a907-29aef80b74cd" timestamp="2026-12-11T09:57:36.381Z" tests="2" failures="0" errors="0" time="0.009">
+    <testcase name="TC-NFR-008: HTTP 429" time="0.009" classname="NfrBoMtTcNfr008ChnDangNhpSaiLienTc"/>
+    <testcase name="TC-NFR-008: có header Retry-After" time="0.009" classname="NfrBoMtTcNfr008ChnDangNhpSaiLienTc"/>
+  </testsuite>
+</testsuites>

@@ -1,0 +1,2 @@
+[mail-sink] SMTP :2525
+[mail-sink] HTTP :1080

@@ -1,0 +1,575 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TripInvitationService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Backend</a> &gt; <a href="index.source.html" class="el_package">hcmute.edu.vn.backend.service</a> &gt; <span class="el_source">TripInvitationService.java</span></div><h1>TripInvitationService.java</h1><pre class="source lang-java linenums">package hcmute.edu.vn.backend.service;
+
+import hcmute.edu.vn.backend.dto.InvitationDtos.*;
+import hcmute.edu.vn.backend.entity.Trip;
+import hcmute.edu.vn.backend.entity.TripInvitation;
+import hcmute.edu.vn.backend.entity.TripMember;
+import hcmute.edu.vn.backend.entity.User;
+import hcmute.edu.vn.backend.repository.TripInvitationRepository;
+import hcmute.edu.vn.backend.repository.TripMemberRepository;
+import hcmute.edu.vn.backend.repository.TripRepository;
+import hcmute.edu.vn.backend.repository.UserRepository;
+import hcmute.edu.vn.backend.service.MailService.TripInvitationMail;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.HexFormat;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Pattern;
+
+/**
+ * Lời mời tham gia chuyến đi qua email.
+ *
+ *  - Mời được cả email chưa có tài khoản. Người được mời KHÔNG bị thêm vào chuyến đi
+ *    cho tới khi tự bấm &quot;Tham gia&quot; (tránh bị tính vào chia tiền khi chưa đồng ý).
+ *  - Token trong link là chuỗi ngẫu nhiên 256 bit; DB chỉ lưu bản băm SHA-256.
+ *  - Chỉ tài khoản có đúng email được mời mới chấp nhận được.
+ *  - Chỉ chủ chuyến đi mới mời thêm / thu hồi / gửi lại lời mời.
+ */
+@Service
+public class TripInvitationService {
+
+    static final int MAX_EMAILS_PER_REQUEST = 20;
+    static final int MAX_PENDING_PER_TRIP = 20;
+    static final int MAX_INVITES_PER_HOUR = 30;
+    static final long RESEND_COOLDOWN_SECONDS = 60;
+
+<span class="fc" id="L53">    private static final Set&lt;String&gt; INVITE_ROLES = Set.of(&quot;EDITOR&quot;, &quot;VIEWER&quot;);</span>
+<span class="fc" id="L54">    private static final Pattern EMAIL_PATTERN = Pattern.compile(</span>
+            &quot;^[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}$&quot;);
+<span class="fc" id="L56">    private static final SecureRandom RANDOM = new SecureRandom();</span>
+
+    private final TripInvitationRepository invitationRepository;
+    private final TripMemberRepository memberRepository;
+    private final TripRepository tripRepository;
+    private final UserRepository userRepository;
+    private final MailService mailService;
+    private final TripActivityService activityService;
+    private final long expiryDays;
+
+    public TripInvitationService(TripInvitationRepository invitationRepository,
+                                 TripMemberRepository memberRepository,
+                                 TripRepository tripRepository,
+                                 UserRepository userRepository,
+                                 MailService mailService,
+                                 TripActivityService activityService,
+<span class="fc" id="L72">                                 @Value(&quot;${app.invitation.expiry-days:7}&quot;) long expiryDays) {</span>
+<span class="fc" id="L73">        this.invitationRepository = invitationRepository;</span>
+<span class="fc" id="L74">        this.memberRepository = memberRepository;</span>
+<span class="fc" id="L75">        this.tripRepository = tripRepository;</span>
+<span class="fc" id="L76">        this.userRepository = userRepository;</span>
+<span class="fc" id="L77">        this.mailService = mailService;</span>
+<span class="fc" id="L78">        this.activityService = activityService;</span>
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">        this.expiryDays = expiryDays &gt; 0 ? expiryDays : 7;</span>
+<span class="fc" id="L80">    }</span>
+
+    // ==================================================================
+    // 1. MỜI
+    // ==================================================================
+
+    /**
+     * Chuẩn hóa + kiểm tra danh sách email (chữ thường, bỏ trùng, bỏ email của người mời).
+     * Gọi TRƯỚC khi lưu chuyến đi để email sai thì không tạo gì cả.
+     */
+    public List&lt;String&gt; prepareEmails(List&lt;String&gt; raw, User inviter) {
+<span class="fc bfc" id="L91" title="All 2 branches covered.">        if (raw == null) return List.of();</span>
+<span class="fc" id="L92">        Set&lt;String&gt; result = new LinkedHashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        for (String item : raw) {</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">            if (item == null) continue;</span>
+<span class="fc" id="L95">            String email = item.trim().toLowerCase(Locale.ROOT);</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">            if (email.isEmpty()) continue;</span>
+<span class="pc bpc" id="L97" title="1 of 4 branches missed.">            if (email.length() &gt; 255 || !EMAIL_PATTERN.matcher(email).matches()) {</span>
+<span class="fc" id="L98">                throw bad(&quot;Email không hợp lệ: &quot; + clip(email));</span>
+            }
+<span class="fc bfc" id="L100" title="All 2 branches covered.">            if (email.equalsIgnoreCase(inviter.getEmail())) continue;</span>
+<span class="fc" id="L101">            result.add(email);</span>
+<span class="fc" id="L102">        }</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">        if (result.size() &gt; MAX_EMAILS_PER_REQUEST) {</span>
+<span class="fc" id="L104">            throw bad(&quot;Mỗi lần chỉ mời được tối đa &quot; + MAX_EMAILS_PER_REQUEST + &quot; người.&quot;);</span>
+        }
+<span class="fc" id="L106">        return new ArrayList&lt;&gt;(result);</span>
+    }
+
+    /**
+     * Tạo lời mời và gửi email (sau khi giao dịch commit thành công).
+     * Người gọi phải tự kiểm tra quyền; emails phải qua prepareEmails.
+     */
+    @Transactional
+    public InviteResult invite(Trip trip, User inviter, List&lt;String&gt; emails, String role) {
+<span class="fc" id="L115">        String inviteRole = normalizeRole(role);</span>
+<span class="fc" id="L116">        List&lt;TripInvitationInfo&gt; created = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L117">        List&lt;String&gt; skipped = new ArrayList&lt;&gt;();</span>
+<span class="pc bpc" id="L118" title="1 of 4 branches missed.">        if (emails == null || emails.isEmpty()) return new InviteResult(created, skipped);</span>
+
+<span class="fc" id="L120">        LocalDateTime now = LocalDateTime.now();</span>
+<span class="fc" id="L121">        long sentLastHour = invitationRepository</span>
+<span class="fc" id="L122">                .countByInvitedByIdAndLastSentAtAfter(inviter.getId(), now.minusHours(1));</span>
+<span class="fc" id="L123">        long pending = invitationRepository.countByTripIdAndStatus(trip.getId(), &quot;PENDING&quot;);</span>
+<span class="fc" id="L124">        List&lt;TripInvitationMail&gt; mails = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L126" title="All 2 branches covered.">        for (String email : emails) {</span>
+            // Đã là chủ chuyến đi / thành viên, hoặc đã có lời mời đang chờ =&gt; bỏ qua
+<span class="pc bpc" id="L128" title="1 of 2 branches missed.">            if (isOwnerOrMember(trip, email)</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">                    || invitationRepository.findFirstByTripIdAndEmailAndStatus(trip.getId(), email, &quot;PENDING&quot;).isPresent()) {</span>
+<span class="fc" id="L130">                skipped.add(email);</span>
+<span class="fc" id="L131">                continue;</span>
+            }
+<span class="fc bfc" id="L133" title="All 2 branches covered.">            if (sentLastHour + created.size() &gt;= MAX_INVITES_PER_HOUR) {</span>
+<span class="fc" id="L134">                throw new InvitationException(HttpStatus.TOO_MANY_REQUESTS,</span>
+                        &quot;Bạn đã gửi quá nhiều lời mời trong 1 giờ qua. Vui lòng thử lại sau.&quot;);
+            }
+<span class="fc bfc" id="L137" title="All 2 branches covered.">            if (pending + created.size() &gt;= MAX_PENDING_PER_TRIP) {</span>
+<span class="fc" id="L138">                throw bad(&quot;Chuyến đi đã có quá nhiều lời mời đang chờ (tối đa &quot; + MAX_PENDING_PER_TRIP + &quot;).&quot;);</span>
+            }
+
+<span class="fc" id="L141">            String token = newToken();</span>
+<span class="fc" id="L142">            TripInvitation inv = new TripInvitation();</span>
+<span class="fc" id="L143">            inv.setTrip(trip);</span>
+<span class="fc" id="L144">            inv.setEmail(email);</span>
+<span class="fc" id="L145">            inv.setRole(inviteRole);</span>
+<span class="fc" id="L146">            inv.setTokenHash(hash(token));</span>
+<span class="fc" id="L147">            inv.setStatus(&quot;PENDING&quot;);</span>
+<span class="fc" id="L148">            inv.setInvitedBy(inviter);</span>
+<span class="fc" id="L149">            inv.setExpiresAt(now.plusDays(expiryDays));</span>
+<span class="fc" id="L150">            inv.setLastSentAt(now);</span>
+<span class="fc" id="L151">            inv.setSendCount(1);</span>
+<span class="fc" id="L152">            invitationRepository.save(inv);</span>
+<span class="fc" id="L153">            activityService.log(trip, inviter, TripActivityService.MEMBER_INVITED, &quot;MEMBER&quot;, null, email, inviteRole);</span>
+
+<span class="fc" id="L155">            created.add(toInfo(inv, now));</span>
+<span class="fc" id="L156">            mails.add(toMail(inv, token));</span>
+<span class="fc" id="L157">        }</span>
+
+<span class="fc" id="L159">        afterCommit(() -&gt; mails.forEach(mailService::sendTripInvitation));</span>
+<span class="fc" id="L160">        return new InviteResult(created, skipped);</span>
+    }
+
+    /** Chủ chuyến đi mời thêm người (dùng cho màn Share / Manage tripmates): theo email và/hoặc theo người dùng. */
+    @Transactional
+    public InviteResult inviteByOwner(Long tripId, String ownerEmail, InviteRequest request) {
+<span class="fc" id="L166">        Trip trip = loadTrip(tripId);</span>
+<span class="fc" id="L167">        User owner = requireOwner(trip, ownerEmail);</span>
+
+<span class="fc" id="L169">        List&lt;String&gt; raw = new ArrayList&lt;&gt;();</span>
+<span class="pc bpc" id="L170" title="2 of 4 branches missed.">        if (request != null &amp;&amp; request.emails() != null) raw.addAll(request.emails());</span>
+<span class="pc bpc" id="L171" title="4 of 6 branches missed.">        if (request != null &amp;&amp; request.userIds() != null &amp;&amp; !request.userIds().isEmpty()) {</span>
+<span class="nc bnc" id="L172" title="All 2 branches missed.">            if (request.userIds().size() &gt; MAX_EMAILS_PER_REQUEST) {</span>
+<span class="nc" id="L173">                throw bad(&quot;Mỗi lần chỉ mời được tối đa &quot; + MAX_EMAILS_PER_REQUEST + &quot; người.&quot;);</span>
+            }
+<span class="nc bnc" id="L175" title="All 2 branches missed.">            for (User u : userRepository.findAllById(request.userIds())) {</span>
+<span class="nc bnc" id="L176" title="All 2 branches missed.">                if (&quot;ACTIVE&quot;.equals(u.getStatus())) raw.add(u.getEmail());</span>
+<span class="nc" id="L177">            }</span>
+        }
+<span class="fc" id="L179">        List&lt;String&gt; emails = prepareEmails(raw, owner);</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">        if (emails.isEmpty()) throw bad(&quot;Vui lòng chọn ít nhất một người hoặc nhập email hợp lệ.&quot;);</span>
+<span class="fc" id="L181">        return invite(trip, owner, emails, request.role());</span>
+    }
+
+    // ==================================================================
+    // 2. XEM TRƯỚC (công khai, chỉ cần có token)
+    // ==================================================================
+
+    @Transactional(readOnly = true)
+    public Preview preview(String rawToken) {
+<span class="fc" id="L190">        TripInvitation inv = findByToken(rawToken, false);</span>
+<span class="fc" id="L191">        Trip trip = inv.getTrip();</span>
+<span class="fc" id="L192">        LocalDateTime now = LocalDateTime.now();</span>
+<span class="fc" id="L193">        return new Preview(</span>
+<span class="fc" id="L194">                effectiveStatus(inv, now),</span>
+<span class="fc" id="L195">                trip.getTitle(),</span>
+<span class="fc" id="L196">                trip.getDestination(),</span>
+<span class="fc" id="L197">                trip.getStartDate(),</span>
+<span class="fc" id="L198">                trip.getEndDate(),</span>
+<span class="fc" id="L199">                inv.getInvitedBy().getFullName(),</span>
+<span class="fc" id="L200">                inv.getRole(),</span>
+<span class="fc" id="L201">                maskEmail(inv.getEmail()),</span>
+<span class="fc" id="L202">                userRepository.existsByEmail(inv.getEmail()),</span>
+<span class="fc" id="L203">                inv.getExpiresAt());</span>
+    }
+
+    // ==================================================================
+    // 3. CHẤP NHẬN / TỪ CHỐI
+    // ==================================================================
+
+    @Transactional
+    public AcceptResult accept(String rawToken, String email) {
+<span class="fc" id="L212">        TripInvitation inv = findByToken(rawToken, true);</span>
+<span class="nc" id="L213">        return doAccept(inv, requireUser(email), true);</span>
+    }
+
+    @Transactional
+    public AcceptResult acceptById(Long id, String email) {
+<span class="fc" id="L218">        TripInvitation inv = invitationRepository.findByIdForUpdate(id)</span>
+<span class="pc" id="L219">                .orElseThrow(() -&gt; notFound(&quot;Lời mời không tồn tại.&quot;));</span>
+<span class="fc" id="L220">        return doAccept(inv, requireUser(email), false);</span>
+    }
+
+    @Transactional
+    public AcceptResult decline(String rawToken, String email) {
+<span class="nc" id="L225">        TripInvitation inv = findByToken(rawToken, true);</span>
+<span class="nc" id="L226">        return doDecline(inv, requireUser(email), true);</span>
+    }
+
+    @Transactional
+    public AcceptResult declineById(Long id, String email) {
+<span class="fc" id="L231">        TripInvitation inv = invitationRepository.findByIdForUpdate(id)</span>
+<span class="pc" id="L232">                .orElseThrow(() -&gt; notFound(&quot;Lời mời không tồn tại.&quot;));</span>
+<span class="fc" id="L233">        return doDecline(inv, requireUser(email), false);</span>
+    }
+
+    private AcceptResult doAccept(TripInvitation inv, User user, boolean byToken) {
+<span class="fc" id="L237">        checkRecipient(inv, user, byToken);</span>
+<span class="fc" id="L238">        Trip trip = inv.getTrip();</span>
+<span class="fc" id="L239">        LocalDateTime now = LocalDateTime.now();</span>
+
+<span class="pc bpc" id="L241" title="1 of 4 branches missed.">        switch (inv.getStatus()) {</span>
+            case &quot;ACCEPTED&quot;:
+                // Bấm lại link cũ: nếu vẫn còn là thành viên thì cứ vào chuyến đi
+<span class="nc bnc" id="L244" title="All 2 branches missed.">                if (isOwnerOrMember(trip, user.getEmail())) {</span>
+<span class="nc" id="L245">                    return new AcceptResult(trip.getId(), &quot;ACCEPTED&quot;);</span>
+                }
+<span class="nc" id="L247">                throw gone(&quot;Bạn không còn là thành viên của chuyến đi này. Hãy nhờ chủ chuyến đi mời lại.&quot;);</span>
+            case &quot;DECLINED&quot;:
+<span class="fc" id="L249">                throw gone(&quot;Bạn đã từ chối lời mời này. Hãy nhờ người mời gửi lại nếu đổi ý.&quot;);</span>
+            case &quot;REVOKED&quot;:
+<span class="fc" id="L251">                throw gone(&quot;Lời mời này đã bị thu hồi.&quot;);</span>
+            default:
+                break;
+        }
+<span class="fc bfc" id="L255" title="All 2 branches covered.">        if (inv.getExpiresAt().isBefore(now)) {</span>
+<span class="fc" id="L256">            throw gone(&quot;Lời mời đã hết hạn. Hãy nhờ người mời gửi lại.&quot;);</span>
+        }
+
+<span class="fc" id="L259">        boolean isTripOwner = trip.getUser().getId().equals(user.getId());</span>
+<span class="pc bpc" id="L260" title="1 of 2 branches missed.">        if (!isTripOwner) {</span>
+<span class="fc" id="L261">            Optional&lt;TripMember&gt; existing = memberRepository.findByTripIdAndUserId(trip.getId(), user.getId());</span>
+<span class="pc" id="L262">            boolean alreadyMember = existing.filter(m -&gt; &quot;ACCEPTED&quot;.equals(m.getStatus())).isPresent();</span>
+<span class="pc bpc" id="L263" title="2 of 4 branches missed.">            if (!alreadyMember &amp;&amp; memberRepository.countByTripIdAndStatus(trip.getId(), &quot;ACCEPTED&quot;)</span>
+                    &gt;= TripShareService.MAX_MEMBERS_PER_TRIP) {
+<span class="nc" id="L265">                throw new InvitationException(HttpStatus.CONFLICT, &quot;Chuyến đi đã đạt số thành viên tối đa.&quot;);</span>
+            }
+<span class="pc bpc" id="L267" title="1 of 2 branches missed.">            if (existing.isEmpty()) {</span>
+<span class="fc" id="L268">                TripMember member = new TripMember();</span>
+<span class="fc" id="L269">                member.setTrip(trip);</span>
+<span class="fc" id="L270">                member.setUser(user);</span>
+<span class="fc" id="L271">                member.setRole(inv.getRole());</span>
+<span class="fc" id="L272">                member.setStatus(&quot;ACCEPTED&quot;);</span>
+<span class="fc" id="L273">                memberRepository.save(member);</span>
+<span class="fc" id="L274">            } else {</span>
+<span class="nc" id="L275">                TripMember member = existing.get();</span>
+<span class="nc bnc" id="L276" title="All 2 branches missed.">                if (&quot;ACCEPTED&quot;.equals(member.getStatus())) {</span>
+                    // Đã là thành viên: chỉ nâng quyền, không bao giờ hạ quyền
+<span class="nc bnc" id="L278" title="All 2 branches missed.">                    if (rank(inv.getRole()) &gt; rank(member.getRole())) member.setRole(inv.getRole());</span>
+                } else {
+<span class="nc" id="L280">                    member.setRole(inv.getRole());</span>
+<span class="nc" id="L281">                    member.setStatus(&quot;ACCEPTED&quot;);</span>
+                }
+<span class="nc" id="L283">                memberRepository.save(member);</span>
+            }
+<span class="fc" id="L285">            recalculateMemberCount(trip);</span>
+<span class="fc" id="L286">            activityService.log(trip, user, TripActivityService.MEMBER_JOINED, &quot;MEMBER&quot;, user.getId(),</span>
+<span class="fc" id="L287">                    user.getFullName(), inv.getRole());</span>
+        }
+
+<span class="fc" id="L290">        inv.setStatus(&quot;ACCEPTED&quot;);</span>
+<span class="fc" id="L291">        inv.setAcceptedBy(user);</span>
+<span class="fc" id="L292">        inv.setRespondedAt(now);</span>
+<span class="fc" id="L293">        invitationRepository.save(inv);</span>
+<span class="fc" id="L294">        return new AcceptResult(trip.getId(), &quot;ACCEPTED&quot;);</span>
+    }
+
+    private AcceptResult doDecline(TripInvitation inv, User user, boolean byToken) {
+<span class="fc" id="L298">        checkRecipient(inv, user, byToken);</span>
+<span class="pc bpc" id="L299" title="2 of 4 branches missed.">        switch (inv.getStatus()) {</span>
+            case &quot;DECLINED&quot;:
+<span class="fc" id="L301">                return new AcceptResult(null, &quot;DECLINED&quot;); // idempotent</span>
+            case &quot;ACCEPTED&quot;:
+<span class="nc" id="L303">                throw new InvitationException(HttpStatus.CONFLICT,</span>
+                        &quot;Bạn đã tham gia chuyến đi này rồi.&quot;);
+            case &quot;REVOKED&quot;:
+<span class="nc" id="L306">                throw gone(&quot;Lời mời này đã bị thu hồi.&quot;);</span>
+            default:
+                break;
+        }
+<span class="fc" id="L310">        inv.setStatus(&quot;DECLINED&quot;);</span>
+<span class="fc" id="L311">        inv.setRespondedAt(LocalDateTime.now());</span>
+<span class="fc" id="L312">        invitationRepository.save(inv);</span>
+<span class="fc" id="L313">        return new AcceptResult(null, &quot;DECLINED&quot;);</span>
+    }
+
+    /** Chỉ tài khoản có đúng email được mời mới được phản hồi. */
+    private void checkRecipient(TripInvitation inv, User user, boolean byToken) {
+<span class="fc bfc" id="L318" title="All 2 branches covered.">        if (inv.getEmail().equalsIgnoreCase(user.getEmail())) return;</span>
+<span class="fc bfc" id="L319" title="All 2 branches covered.">        if (!byToken) throw notFound(&quot;Lời mời không tồn tại.&quot;); // không để lộ id nào tồn tại</span>
+<span class="fc" id="L320">        throw new InvitationException(HttpStatus.FORBIDDEN,</span>
+<span class="fc" id="L321">                &quot;Lời mời này được gửi tới &quot; + maskEmail(inv.getEmail())</span>
+                        + &quot;. Bạn đang đăng nhập bằng một tài khoản khác.&quot;);
+    }
+
+    // ==================================================================
+    // 4. DANH SÁCH
+    // ==================================================================
+
+    /** Lời mời còn hiệu lực gửi tới người dùng hiện tại. */
+    @Transactional(readOnly = true)
+    public List&lt;Mine&gt; listMine(String email) {
+<span class="nc bnc" id="L332" title="All 2 branches missed.">        String normalized = email == null ? &quot;&quot; : email.trim().toLowerCase(Locale.ROOT);</span>
+<span class="nc" id="L333">        List&lt;Mine&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L334" title="All 2 branches missed.">        for (TripInvitation inv : invitationRepository.findActiveForEmail(normalized, LocalDateTime.now())) {</span>
+<span class="nc" id="L335">            Trip trip = inv.getTrip();</span>
+<span class="nc" id="L336">            result.add(new Mine(inv.getId(), trip.getId(), trip.getTitle(), trip.getDestination(),</span>
+<span class="nc" id="L337">                    trip.getStartDate(), trip.getEndDate(),</span>
+<span class="nc" id="L338">                    inv.getInvitedBy().getFullName(), inv.getInvitedBy().getAvatar(),</span>
+<span class="nc" id="L339">                    inv.getRole(), inv.getExpiresAt()));</span>
+<span class="nc" id="L340">        }</span>
+<span class="nc" id="L341">        return result;</span>
+    }
+
+    /** Lời mời đang chờ của một chuyến đi: chủ chuyến đi và thành viên được xem. */
+    @Transactional(readOnly = true)
+    public List&lt;TripInvitationInfo&gt; listForTrip(Long tripId, String email) {
+<span class="fc" id="L347">        Trip trip = loadTrip(tripId);</span>
+<span class="fc" id="L348">        boolean isOwner = trip.getUser().getEmail().equalsIgnoreCase(email);</span>
+<span class="pc bpc" id="L349" title="1 of 4 branches missed.">        if (!isOwner &amp;&amp; !memberRepository.existsByTripIdAndUserEmail(tripId, email)) {</span>
+<span class="fc" id="L350">            throw new InvitationException(HttpStatus.FORBIDDEN, &quot;Bạn không có quyền xem lời mời của chuyến đi này.&quot;);</span>
+        }
+<span class="fc" id="L352">        LocalDateTime now = LocalDateTime.now();</span>
+<span class="fc" id="L353">        List&lt;TripInvitationInfo&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="pc bpc" id="L354" title="1 of 2 branches missed.">        for (TripInvitation inv : invitationRepository.findPendingByTripId(tripId)) {</span>
+<span class="nc" id="L355">            result.add(toInfo(inv, now));</span>
+<span class="nc" id="L356">        }</span>
+<span class="fc" id="L357">        return result;</span>
+    }
+
+    // ==================================================================
+    // 5. THU HỒI / GỬI LẠI (chủ chuyến đi)
+    // ==================================================================
+
+    /** Thu hồi mọi lời mời còn chờ gửi tới một người (dùng khi chủ chuyến xóa họ khỏi chuyến đi). */
+    @Transactional
+    public void revokePendingFor(Trip trip, User user) {
+<span class="fc" id="L367">        LocalDateTime now = LocalDateTime.now();</span>
+<span class="fc bfc" id="L368" title="All 2 branches covered.">        for (TripInvitation inv : invitationRepository.findPendingByTripId(trip.getId())) {</span>
+<span class="fc" id="L369">            String email = inv.getEmail();</span>
+<span class="pc bpc" id="L370" title="2 of 4 branches missed.">            if (email != null &amp;&amp; email.equalsIgnoreCase(user.getEmail())) {</span>
+<span class="fc" id="L371">                inv.setStatus(&quot;REVOKED&quot;);</span>
+<span class="fc" id="L372">                inv.setRespondedAt(now);</span>
+<span class="fc" id="L373">                invitationRepository.save(inv);</span>
+            }
+<span class="fc" id="L375">        }</span>
+<span class="fc" id="L376">    }</span>
+
+    @Transactional
+    public void revoke(Long tripId, Long invitationId, String ownerEmail) {
+<span class="fc" id="L380">        TripInvitation inv = loadOwnedInvitation(tripId, invitationId, ownerEmail);</span>
+<span class="pc bpc" id="L381" title="1 of 3 branches missed.">        switch (inv.getStatus()) {</span>
+            case &quot;ACCEPTED&quot;:
+<span class="fc" id="L383">                throw new InvitationException(HttpStatus.CONFLICT,</span>
+                        &quot;Người này đã tham gia. Hãy xóa họ khỏi danh sách thành viên thay vì thu hồi lời mời.&quot;);
+            case &quot;PENDING&quot;:
+<span class="fc" id="L386">                inv.setStatus(&quot;REVOKED&quot;);</span>
+<span class="fc" id="L387">                inv.setRespondedAt(LocalDateTime.now());</span>
+<span class="fc" id="L388">                invitationRepository.save(inv);</span>
+<span class="fc" id="L389">                break;</span>
+            default:
+                break; // DECLINED / REVOKED: không cần làm gì
+        }
+<span class="fc" id="L393">    }</span>
+
+    /** Gửi lại: sinh token mới (link cũ vô hiệu), gia hạn, gửi email mới. */
+    @Transactional
+    public TripInvitationInfo resend(Long tripId, Long invitationId, String ownerEmail) {
+<span class="fc" id="L398">        TripInvitation inv = loadOwnedInvitation(tripId, invitationId, ownerEmail);</span>
+<span class="pc bpc" id="L399" title="1 of 2 branches missed.">        if (!&quot;PENDING&quot;.equals(inv.getStatus())) {</span>
+<span class="nc" id="L400">            throw bad(&quot;Lời mời này không còn chờ phản hồi. Hãy mời lại bằng email.&quot;);</span>
+        }
+<span class="fc" id="L402">        LocalDateTime now = LocalDateTime.now();</span>
+<span class="fc" id="L403">        long waited = Duration.between(inv.getLastSentAt(), now).getSeconds();</span>
+<span class="fc bfc" id="L404" title="All 2 branches covered.">        if (waited &lt; RESEND_COOLDOWN_SECONDS) {</span>
+<span class="fc" id="L405">            throw new InvitationException(HttpStatus.TOO_MANY_REQUESTS,</span>
+                    &quot;Vui lòng đợi &quot; + (RESEND_COOLDOWN_SECONDS - waited) + &quot; giây rồi gửi lại.&quot;);
+        }
+<span class="fc" id="L408">        long sentLastHour = invitationRepository</span>
+<span class="fc" id="L409">                .countByInvitedByIdAndLastSentAtAfter(inv.getTrip().getUser().getId(), now.minusHours(1));</span>
+<span class="pc bpc" id="L410" title="1 of 2 branches missed.">        if (sentLastHour &gt;= MAX_INVITES_PER_HOUR) {</span>
+<span class="nc" id="L411">            throw new InvitationException(HttpStatus.TOO_MANY_REQUESTS,</span>
+                    &quot;Bạn đã gửi quá nhiều lời mời trong 1 giờ qua. Vui lòng thử lại sau.&quot;);
+        }
+
+<span class="fc" id="L415">        String token = newToken();</span>
+<span class="fc" id="L416">        inv.setTokenHash(hash(token));</span>
+<span class="fc" id="L417">        inv.setExpiresAt(now.plusDays(expiryDays));</span>
+<span class="fc" id="L418">        inv.setLastSentAt(now);</span>
+<span class="fc" id="L419">        inv.setSendCount(inv.getSendCount() + 1);</span>
+<span class="fc" id="L420">        invitationRepository.save(inv);</span>
+
+<span class="fc" id="L422">        TripInvitationMail mail = toMail(inv, token);</span>
+<span class="fc" id="L423">        afterCommit(() -&gt; mailService.sendTripInvitation(mail));</span>
+<span class="fc" id="L424">        return toInfo(inv, now);</span>
+    }
+
+    private TripInvitation loadOwnedInvitation(Long tripId, Long invitationId, String ownerEmail) {
+<span class="fc" id="L428">        TripInvitation inv = invitationRepository.findByIdForUpdate(invitationId)</span>
+<span class="pc" id="L429">                .orElseThrow(() -&gt; notFound(&quot;Không tìm thấy lời mời.&quot;));</span>
+<span class="fc bfc" id="L430" title="All 2 branches covered.">        if (!inv.getTrip().getId().equals(tripId)) throw notFound(&quot;Không tìm thấy lời mời.&quot;);</span>
+<span class="fc" id="L431">        requireOwner(inv.getTrip(), ownerEmail);</span>
+<span class="fc" id="L432">        return inv;</span>
+    }
+
+    // ==================================================================
+    // HÀM HỖ TRỢ
+    // ==================================================================
+
+    private Trip loadTrip(Long tripId) {
+<span class="pc" id="L440">        return tripRepository.findById(tripId).orElseThrow(() -&gt; notFound(&quot;Không tìm thấy chuyến đi&quot;));</span>
+    }
+
+    private User requireOwner(Trip trip, String email) {
+<span class="pc bpc" id="L444" title="1 of 4 branches missed.">        if (email == null || !trip.getUser().getEmail().equalsIgnoreCase(email)) {</span>
+<span class="fc" id="L445">            throw new InvitationException(HttpStatus.FORBIDDEN, &quot;Chỉ chủ chuyến đi mới được quản lý lời mời.&quot;);</span>
+        }
+<span class="fc" id="L447">        return trip.getUser();</span>
+    }
+
+    private User requireUser(String email) {
+<span class="pc bpc" id="L451" title="1 of 2 branches missed.">        if (email == null) throw new InvitationException(HttpStatus.UNAUTHORIZED, &quot;Vui lòng đăng nhập.&quot;);</span>
+<span class="fc" id="L452">        return userRepository.findByEmail(email)</span>
+<span class="pc" id="L453">                .orElseThrow(() -&gt; new InvitationException(HttpStatus.UNAUTHORIZED, &quot;Vui lòng đăng nhập lại.&quot;));</span>
+    }
+
+    private TripInvitation findByToken(String rawToken, boolean forUpdate) {
+<span class="pc bpc" id="L457" title="2 of 6 branches missed.">        if (rawToken == null || rawToken.isBlank() || rawToken.length() &gt; 200) {</span>
+<span class="fc" id="L458">            throw notFound(&quot;Lời mời không tồn tại hoặc đã bị thu hồi.&quot;);</span>
+        }
+<span class="fc" id="L460">        String hash = hash(rawToken.trim());</span>
+<span class="fc bfc" id="L461" title="All 2 branches covered.">        Optional&lt;TripInvitation&gt; found = forUpdate</span>
+<span class="fc" id="L462">                ? invitationRepository.findByTokenHashForUpdate(hash)</span>
+<span class="fc" id="L463">                : invitationRepository.findByTokenHashWithTrip(hash);</span>
+<span class="fc" id="L464">        return found.orElseThrow(() -&gt; notFound(&quot;Lời mời không tồn tại hoặc đã bị thu hồi.&quot;));</span>
+    }
+
+    private boolean isOwnerOrMember(Trip trip, String email) {
+<span class="pc bpc" id="L468" title="1 of 2 branches missed.">        return trip.getUser().getEmail().equalsIgnoreCase(email)</span>
+<span class="pc bpc" id="L469" title="1 of 2 branches missed.">                || memberRepository.existsByTripIdAndUserEmail(trip.getId(), email);</span>
+    }
+
+    /**
+     * memberCount = số thành viên đã chấp nhận, không tính người chỉ xem
+     * (+ chủ chuyến đi nếu chưa có dòng trip_members, vd chuyến đi nhân bản).
+     */
+    public void recalculateMemberCount(Trip trip) {
+<span class="fc" id="L477">        long joined = memberRepository.countByTripIdAndStatusAndRoleNot(trip.getId(), &quot;ACCEPTED&quot;, &quot;VIEWER&quot;);</span>
+<span class="fc" id="L478">        boolean ownerHasRow = memberRepository.findByTripIdAndUserId(trip.getId(), trip.getUser().getId())</span>
+<span class="fc" id="L479">                .filter(m -&gt; &quot;ACCEPTED&quot;.equals(m.getStatus())).isPresent();</span>
+<span class="pc bpc" id="L480" title="1 of 2 branches missed.">        trip.setMemberCount((int) joined + (ownerHasRow ? 0 : 1));</span>
+<span class="fc" id="L481">        tripRepository.save(trip);</span>
+<span class="fc" id="L482">    }</span>
+
+    private static String normalizeRole(String role) {
+<span class="pc bpc" id="L485" title="2 of 4 branches missed.">        String r = (role == null || role.isBlank()) ? &quot;EDITOR&quot; : role.trim().toUpperCase(Locale.ROOT);</span>
+<span class="fc bfc" id="L486" title="All 2 branches covered.">        if (!INVITE_ROLES.contains(r)) throw bad(&quot;Quyền không hợp lệ (chỉ EDITOR hoặc VIEWER).&quot;);</span>
+<span class="fc" id="L487">        return r;</span>
+    }
+
+    private static int rank(String role) {
+<span class="nc bnc" id="L491" title="All 2 branches missed.">        if (role == null) return 0;</span>
+<span class="nc bnc" id="L492" title="All 5 branches missed.">        switch (role) {</span>
+<span class="nc" id="L493">            case &quot;OWNER&quot;: return 4;</span>
+<span class="nc" id="L494">            case &quot;EDITOR&quot;: return 3;</span>
+<span class="nc" id="L495">            case &quot;MEMBER&quot;: return 2;</span>
+<span class="nc" id="L496">            case &quot;VIEWER&quot;: return 1;</span>
+<span class="nc" id="L497">            default: return 0;</span>
+        }
+    }
+
+    private static String effectiveStatus(TripInvitation inv, LocalDateTime now) {
+<span class="pc bpc" id="L502" title="2 of 4 branches missed.">        if (&quot;PENDING&quot;.equals(inv.getStatus()) &amp;&amp; inv.getExpiresAt().isBefore(now)) return &quot;EXPIRED&quot;;</span>
+<span class="fc" id="L503">        return inv.getStatus();</span>
+    }
+
+    private TripInvitationInfo toInfo(TripInvitation inv, LocalDateTime now) {
+<span class="fc" id="L507">        return new TripInvitationInfo(inv.getId(), inv.getEmail(), inv.getRole(),</span>
+<span class="fc" id="L508">                effectiveStatus(inv, now), inv.getInvitedBy().getFullName(),</span>
+<span class="fc" id="L509">                inv.getExpiresAt(), inv.getLastSentAt(), inv.getSendCount());</span>
+    }
+
+    private TripInvitationMail toMail(TripInvitation inv, String token) {
+<span class="fc" id="L513">        Trip trip = inv.getTrip();</span>
+<span class="fc" id="L514">        return new TripInvitationMail(inv.getEmail(), inv.getInvitedBy().getFullName(),</span>
+<span class="fc" id="L515">                trip.getTitle(), trip.getDestination(), trip.getStartDate(), trip.getEndDate(),</span>
+<span class="fc" id="L516">                inv.getRole(), token, inv.getExpiresAt());</span>
+    }
+
+    /** Chỉ gửi mail sau khi giao dịch commit, để không gửi thư cho lời mời bị rollback. */
+    private static void afterCommit(Runnable action) {
+<span class="fc bfc" id="L521" title="All 2 branches covered.">        if (TransactionSynchronizationManager.isSynchronizationActive()) {</span>
+<span class="fc" id="L522">            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {</span>
+                @Override
+                public void afterCommit() {
+<span class="fc" id="L525">                    action.run();</span>
+<span class="fc" id="L526">                }</span>
+            });
+        } else {
+<span class="fc" id="L529">            action.run();</span>
+        }
+<span class="fc" id="L531">    }</span>
+
+    static String newToken() {
+<span class="fc" id="L534">        byte[] bytes = new byte[32];</span>
+<span class="fc" id="L535">        RANDOM.nextBytes(bytes);</span>
+<span class="fc" id="L536">        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);</span>
+    }
+
+    static String hash(String token) {
+        try {
+<span class="fc" id="L541">            MessageDigest md = MessageDigest.getInstance(&quot;SHA-256&quot;);</span>
+<span class="fc" id="L542">            return HexFormat.of().formatHex(md.digest(token.getBytes(StandardCharsets.UTF_8)));</span>
+<span class="nc" id="L543">        } catch (NoSuchAlgorithmException e) {</span>
+<span class="nc" id="L544">            throw new IllegalStateException(e);</span>
+        }
+    }
+
+    static String maskEmail(String email) {
+<span class="fc bfc" id="L549" title="All 2 branches covered.">        if (email == null) return &quot;&quot;;</span>
+<span class="fc" id="L550">        int at = email.indexOf('@');</span>
+<span class="fc bfc" id="L551" title="All 2 branches covered.">        if (at &lt; 0) return &quot;***&quot;;</span>
+<span class="fc" id="L552">        String local = email.substring(0, at);</span>
+<span class="fc" id="L553">        String domain = email.substring(at);</span>
+<span class="pc bpc" id="L554" title="1 of 2 branches missed.">        return (local.isEmpty() ? &quot;&quot; : local.charAt(0)) + &quot;***&quot; + domain;</span>
+    }
+
+    // Rút gọn + bỏ ký tự điều khiển trước khi đưa email người dùng nhập vào thông báo lỗi
+    private static String clip(String s) {
+<span class="fc" id="L559">        String t = s.replaceAll(&quot;[\\p{Cntrl}]+&quot;, &quot; &quot;);</span>
+<span class="pc bpc" id="L560" title="1 of 2 branches missed.">        return t.length() &gt; 60 ? t.substring(0, 60) + &quot;...&quot; : t;</span>
+    }
+
+    private static InvitationException bad(String msg) {
+<span class="fc" id="L564">        return new InvitationException(HttpStatus.BAD_REQUEST, msg);</span>
+    }
+
+    private static InvitationException notFound(String msg) {
+<span class="fc" id="L568">        return new InvitationException(HttpStatus.NOT_FOUND, msg);</span>
+    }
+
+    private static InvitationException gone(String msg) {
+<span class="fc" id="L572">        return new InvitationException(HttpStatus.GONE, msg);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

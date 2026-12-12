@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuthTokenFilter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Backend</a> &gt; <a href="index.source.html" class="el_package">hcmute.edu.vn.backend.security</a> &gt; <span class="el_source">AuthTokenFilter.java</span></div><h1>AuthTokenFilter.java</h1><pre class="source lang-java linenums">package hcmute.edu.vn.backend.security;
+
+import hcmute.edu.vn.backend.entity.User;
+import hcmute.edu.vn.backend.repository.UserRepository;
+import io.jsonwebtoken.JwtException;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import hcmute.edu.vn.backend.i18n.I18n;
+import java.io.IOException;
+import java.util.List;
+import java.util.Optional;
+
+@Component
+@RequiredArgsConstructor
+public class AuthTokenFilter extends OncePerRequestFilter {
+
+    private final JwtUtils jwtUtils;
+    private final UserRepository userRepository;
+
+    @Override
+    protected void doFilterInternal(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain filterChain
+    ) throws ServletException, IOException {
+
+<span class="fc" id="L37">        String jwt = parseJwt(request);</span>
+
+        // Không có token: để Spring Security quyết định
+        // API nào public và API nào cần đăng nhập.
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        if (jwt == null) {</span>
+<span class="fc" id="L42">            filterChain.doFilter(request, response);</span>
+<span class="fc" id="L43">            return;</span>
+        }
+
+        String email;
+
+        // 1. Xác thực JWT.
+        try {
+
+<span class="fc bfc" id="L51" title="All 2 branches covered.">            if (!jwtUtils.validateJwtToken(jwt)) {</span>
+<span class="fc" id="L52">                writeError(</span>
+                        response,
+                        HttpServletResponse.SC_UNAUTHORIZED,
+                        &quot;Token không hợp lệ hoặc đã hết hạn.&quot;
+                );
+<span class="fc" id="L57">                return;</span>
+            }
+
+<span class="fc" id="L60">            email = jwtUtils.getEmailFromToken(jwt);</span>
+
+<span class="pc bpc" id="L62" title="2 of 4 branches missed.">            if (email == null || email.isBlank()) {</span>
+<span class="nc" id="L63">                writeError(</span>
+                        response,
+                        HttpServletResponse.SC_UNAUTHORIZED,
+                        &quot;Token không chứa thông tin tài khoản.&quot;
+                );
+<span class="nc" id="L68">                return;</span>
+            }
+
+<span class="nc" id="L71">        } catch (JwtException | IllegalArgumentException e) {</span>
+
+<span class="nc" id="L73">            SecurityContextHolder.clearContext();</span>
+
+<span class="nc" id="L75">            writeError(</span>
+                    response,
+                    HttpServletResponse.SC_UNAUTHORIZED,
+                    &quot;Không thể xác thực token.&quot;
+            );
+<span class="nc" id="L80">            return;</span>
+<span class="fc" id="L81">        }</span>
+
+        // 2. Truy vấn tài khoản trực tiếp từ database.
+        // Nhờ vậy, quyền mới sẽ có hiệu lực ngay sau khi Admin cập nhật.
+<span class="fc" id="L85">        Optional&lt;User&gt; userOptional =</span>
+<span class="fc" id="L86">                userRepository.findByEmail(email);</span>
+
+<span class="pc bpc" id="L88" title="1 of 2 branches missed.">        if (userOptional.isEmpty()) {</span>
+
+<span class="nc" id="L90">            writeError(</span>
+                    response,
+                    HttpServletResponse.SC_UNAUTHORIZED,
+                    &quot;Tài khoản không còn tồn tại.&quot;
+            );
+<span class="nc" id="L95">            return;</span>
+        }
+
+<span class="fc" id="L98">        User user = userOptional.get();</span>
+
+        // 3. Kiểm tra trạng thái tài khoản.
+        // code = ACCOUNT_LOCKED: frontend đăng xuất ngay và hiện lý do ở trang đăng nhập.
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        if (!&quot;ACTIVE&quot;.equalsIgnoreCase(user.getStatus())) {</span>
+
+<span class="fc" id="L104">            String reason = user.getLockedReason();</span>
+<span class="fc" id="L105">            writeError(</span>
+                    response,
+                    HttpServletResponse.SC_FORBIDDEN,
+<span class="pc bpc" id="L108" title="2 of 4 branches missed.">                    reason == null || reason.isBlank()</span>
+<span class="nc" id="L109">                            ? &quot;Tài khoản của bạn đã bị khóa hoặc ngừng hoạt động.&quot;</span>
+<span class="fc" id="L110">                            : &quot;Tài khoản của bạn đã bị khóa. Lý do: &quot; + reason,</span>
+                    &quot;ACCOUNT_LOCKED&quot;
+            );
+<span class="fc" id="L113">            return;</span>
+        }
+
+        // 3b. Token phát hành trước lần đổi / đặt lại mật khẩu gần nhất: buộc đăng nhập lại.
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        if (user.getPasswordChangedAt() != null) {</span>
+<span class="fc" id="L118">            java.util.Date issuedAt = jwtUtils.getIssuedAtFromToken(jwt);</span>
+<span class="fc" id="L119">            long changedSec = user.getPasswordChangedAt()</span>
+<span class="fc" id="L120">                    .atZone(java.time.ZoneId.systemDefault()).toEpochSecond();</span>
+<span class="pc bpc" id="L121" title="1 of 4 branches missed.">            if (issuedAt == null || issuedAt.toInstant().getEpochSecond() &lt; changedSec) {</span>
+<span class="fc" id="L122">                writeError(</span>
+                        response,
+                        HttpServletResponse.SC_UNAUTHORIZED,
+                        &quot;Mật khẩu đã được thay đổi. Vui lòng đăng nhập lại.&quot;
+                );
+<span class="fc" id="L127">                return;</span>
+            }
+        }
+
+        // 4. Kiểm tra role.
+<span class="pc bpc" id="L132" title="2 of 4 branches missed.">        if (user.getRole() == null || user.getRole().isBlank()) {</span>
+
+<span class="nc" id="L134">            writeError(</span>
+                    response,
+                    HttpServletResponse.SC_FORBIDDEN,
+                    &quot;Tài khoản chưa được cấp quyền truy cập.&quot;
+            );
+<span class="nc" id="L139">            return;</span>
+        }
+
+        // 5. Đưa role vào Spring Security.
+<span class="fc" id="L143">        List&lt;SimpleGrantedAuthority&gt; authorities = List.of(</span>
+<span class="fc" id="L144">                new SimpleGrantedAuthority(user.getRole())</span>
+        );
+
+<span class="fc" id="L147">        UsernamePasswordAuthenticationToken authentication =</span>
+                new UsernamePasswordAuthenticationToken(
+                        email,
+                        null,
+                        authorities
+                );
+
+<span class="fc" id="L154">        authentication.setDetails(</span>
+                new WebAuthenticationDetailsSource()
+<span class="fc" id="L156">                        .buildDetails(request)</span>
+        );
+
+<span class="fc" id="L159">        SecurityContextHolder.getContext()</span>
+<span class="fc" id="L160">                .setAuthentication(authentication);</span>
+
+<span class="fc" id="L162">        filterChain.doFilter(request, response);</span>
+<span class="fc" id="L163">    }</span>
+
+    /**
+     * Lấy JWT từ Authorization Header.
+     */
+    private String parseJwt(HttpServletRequest request) {
+
+<span class="fc" id="L170">        String headerAuth = request.getHeader(&quot;Authorization&quot;);</span>
+
+<span class="fc bfc" id="L172" title="All 2 branches covered.">        if (headerAuth != null</span>
+<span class="pc bpc" id="L173" title="1 of 2 branches missed.">                &amp;&amp; headerAuth.startsWith(&quot;Bearer &quot;)) {</span>
+
+<span class="fc" id="L175">            return headerAuth.substring(7).trim();</span>
+        }
+
+<span class="fc" id="L178">        return null;</span>
+    }
+
+    /**
+     * Trả về JSON lỗi xác thực.
+     */
+    private void writeError(
+            HttpServletResponse response,
+            int status,
+            String message
+    ) throws IOException {
+<span class="fc" id="L189">        writeError(response, status, message, null);</span>
+<span class="fc" id="L190">    }</span>
+
+    private void writeError(
+            HttpServletResponse response,
+            int status,
+            String message,
+            String code
+    ) throws IOException {
+
+<span class="fc" id="L199">        SecurityContextHolder.clearContext();</span>
+
+<span class="fc" id="L201">        response.setStatus(status);</span>
+<span class="fc" id="L202">        response.setCharacterEncoding(&quot;UTF-8&quot;);</span>
+<span class="fc" id="L203">        response.setContentType(&quot;application/json;charset=UTF-8&quot;);</span>
+
+        // Bộ lọc chạy trước controller nên tự dịch theo Accept-Language (LocalizedResponseAdvice không chạy ở đây)
+<span class="fc" id="L206">        String body = &quot;{\&quot;message\&quot;:\&quot;&quot; + jsonEscape(I18n.tr(message)) + &quot;\&quot;&quot;</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">                + (code == null ? &quot;&quot; : &quot;,\&quot;code\&quot;:\&quot;&quot; + jsonEscape(code) + &quot;\&quot;&quot;)</span>
+                + &quot;}&quot;;
+<span class="fc" id="L209">        response.getWriter().write(body);</span>
+<span class="fc" id="L210">    }</span>
+
+    /** Lý do khóa do admin nhập có thể chứa dấu nháy / xuống dòng: phải escape để JSON hợp lệ. */
+    static String jsonEscape(String value) {
+<span class="fc bfc" id="L214" title="All 2 branches covered.">        if (value == null) return &quot;&quot;;</span>
+<span class="fc" id="L215">        StringBuilder sb = new StringBuilder(value.length() + 8);</span>
+<span class="fc bfc" id="L216" title="All 2 branches covered.">        for (char c : value.toCharArray()) {</span>
+<span class="pc bpc" id="L217" title="1 of 6 branches missed.">            switch (c) {</span>
+<span class="fc" id="L218">                case '&quot;' -&gt; sb.append(&quot;\\\&quot;&quot;);</span>
+<span class="fc" id="L219">                case '\\' -&gt; sb.append(&quot;\\\\&quot;);</span>
+<span class="fc" id="L220">                case '\n' -&gt; sb.append(&quot;\\n&quot;);</span>
+<span class="nc" id="L221">                case '\r' -&gt; sb.append(&quot;\\r&quot;);</span>
+<span class="fc" id="L222">                case '\t' -&gt; sb.append(&quot;\\t&quot;);</span>
+                default -&gt; {
+<span class="fc bfc" id="L224" title="All 2 branches covered.">                    if (c &lt; 0x20) sb.append(String.format(&quot;\\u%04x&quot;, (int) c));</span>
+<span class="fc" id="L225">                    else sb.append(c);</span>
+                }
+            }
+        }
+<span class="fc" id="L229">        return sb.toString();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

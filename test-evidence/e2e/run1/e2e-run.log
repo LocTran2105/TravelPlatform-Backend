@@ -1,0 +1,166 @@
+ƒêang ch·ªù backend ki·ªÉm th·ª≠ kh·ªüi ƒë·ªông ·ªü c·ªïng 8081...
+[seed] 10 t√†i kho·∫£n c·ªë ƒë·ªãnh ƒë√£ s·∫µn s√†ng trong travelplatform_e2e_test
+ƒêang ch·ªù frontend ·ªü c·ªïng 5174...
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------------< hcmute.edu.vn:Backend >------------------------
+[INFO] Building Backend 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.14:prepare-agent (prepare-agent) @ Backend ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ Backend ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 8 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ Backend ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 362 source files with javac [debug parameters release 17] to target\classes
+[INFO] /D:/MY DOCUMENTS/4th_year/TLCN/TravelPlatform-Backend/src/main/java/hcmute/edu/vn/backend/service/TripCoverService.java: D:\MY DOCUMENTS\4th_year\TLCN\TravelPlatform-Backend\src\main\java\hcmute\edu\vn\backend\service\TripCoverService.java uses or overrides a deprecated API.
+[INFO] /D:/MY DOCUMENTS/4th_year/TLCN/TravelPlatform-Backend/src/main/java/hcmute/edu/vn/backend/service/TripCoverService.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ Backend ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ Backend ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 47 source files with javac [debug parameters release 17] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ Backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running hcmute.edu.vn.backend.AUTH.TCAUTH002Test
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 27.16 s <<< FAILURE! -- in hcmute.edu.vn.backend.AUTH.TCAUTH002Test
+[ERROR] hcmute.edu.vn.backend.AUTH.TCAUTH002Test.registerViaUi_showsVerificationScreen -- Time elapsed: 27.07 s <<< ERROR!
+org.openqa.selenium.TimeoutException: 
+Expected condition failed: waiting for element found by By.linkText: –„ng k? to be clickable, but the element was not found: org.openqa.selenium.NoSuchElementException: Unable to locate element: –„ng k?.
+(tried for 10 seconds with 500 milliseconds interval)
+Build info: version: '4.43.0', revision: 'dd0f534'
+System info: os.name: 'Windows 11', os.arch: 'amd64', os.version: '10.0', java.version: '17.0.12'
+Driver info: org.openqa.selenium.firefox.FirefoxDriver
+Capabilities {acceptInsecureCerts: true, browserName: firefox, browserVersion: 161.0.1, moz:accessibilityChecks: false, moz:buildID: 20261130185826, moz:geckodriverVersion: 0.37.1, moz:headless: true, moz:platformVersion: 10.0, moz:processID: 34072, moz:profile: C:\Users\ASUSVI~1\AppData\L..., moz:shutdownTimeout: 73000, moz:webdriverClick: true, moz:windowless: false, pageLoadStrategy: normal, platformName: windows, proxy: Proxy(), setWindowRect: true, strictFileInteractability: false, timeouts: {implicit: 0, pageLoad: 300000, script: 30000}, unhandledPromptBehavior: dismiss and notify, userAgent: Mozilla/5.0 (Windows NT 10....}
+Session ID: 5b411957-d05f-4262-a76b-79ffb709995a
+	at org.openqa.selenium.support.ui.WebDriverWait.timeoutException(WebDriverWait.java:85)
+	at org.openqa.selenium.support.ui.FluentWait.until(FluentWait.java:234)
+	at hcmute.edu.vn.backend.AUTH.TCAUTH002Test.registerViaUi_showsVerificationScreen(TCAUTH002Test.java:55)
+
+[INFO] Running hcmute.edu.vn.backend.AUTH.TCAUTH018Test
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.23 s -- in hcmute.edu.vn.backend.AUTH.TCAUTH018Test
+[INFO] Running hcmute.edu.vn.backend.AUTH.TCAUTH031Test
+[ERROR] Tests run: 2, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 43.42 s <<< FAILURE! -- in hcmute.edu.vn.backend.AUTH.TCAUTH031Test
+[ERROR] hcmute.edu.vn.backend.AUTH.TCAUTH031Test.protectedPageAfterLogoutRedirectsToLogin -- Time elapsed: 30.56 s <<< ERROR!
+org.openqa.selenium.TimeoutException: 
+Expected condition failed: waiting for url to contain "/login". Current url: "http://localhost:5174/home"
+(tried for 15 seconds with 500 milliseconds interval)
+Build info: version: '4.43.0', revision: 'dd0f534'
+System info: os.name: 'Windows 11', os.arch: 'amd64', os.version: '10.0', java.version: '17.0.12'
+Driver info: org.openqa.selenium.firefox.FirefoxDriver
+Capabilities {acceptInsecureCerts: true, browserName: firefox, browserVersion: 161.0.1, moz:accessibilityChecks: false, moz:buildID: 20261130185826, moz:geckodriverVersion: 0.37.1, moz:headless: true, moz:platformVersion: 10.0, moz:processID: 21972, moz:profile: C:\Users\ASUSVI~1\AppData\L..., moz:shutdownTimeout: 73000, moz:webdriverClick: true, moz:windowless: false, pageLoadStrategy: normal, platformName: windows, proxy: Proxy(), setWindowRect: true, strictFileInteractability: false, timeouts: {implicit: 0, pageLoad: 300000, script: 30000}, unhandledPromptBehavior: dismiss and notify, userAgent: Mozilla/5.0 (Windows NT 10....}
+Session ID: 33571a55-2837-4ed9-8c9b-0ec666311be9
+	at org.openqa.selenium.support.ui.WebDriverWait.timeoutException(WebDriverWait.java:85)
+	at org.openqa.selenium.support.ui.FluentWait.until(FluentWait.java:234)
+	at hcmute.edu.vn.backend.AUTH.TCAUTH031Test.protectedPageAfterLogoutRedirectsToLogin(TCAUTH031Test.java:50)
+
+[INFO] Running hcmute.edu.vn.backend.ITIN.TCITIN015Test
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 19.43 s -- in hcmute.edu.vn.backend.ITIN.TCITIN015Test
+[INFO] Running hcmute.edu.vn.backend.MEM.TCMEM026Test
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 36.91 s <<< FAILURE! -- in hcmute.edu.vn.backend.MEM.TCMEM026Test
+[ERROR] hcmute.edu.vn.backend.MEM.TCMEM026Test.inviteByEmailAndAccept -- Time elapsed: 36.91 s <<< ERROR!
+org.openqa.selenium.TimeoutException: 
+Expected condition failed: waiting for element found by By.xpath: //a[contains(@href, '/trips/3')] to be clickable, but the element was not found: org.openqa.selenium.NoSuchElementException: Unable to locate element: //a[contains(@href, '/trips/3')].
+(tried for 15 seconds with 500 milliseconds interval)
+Build info: version: '4.43.0', revision: 'dd0f534'
+System info: os.name: 'Windows 11', os.arch: 'amd64', os.version: '10.0', java.version: '17.0.12'
+Driver info: org.openqa.selenium.firefox.FirefoxDriver
+Capabilities {acceptInsecureCerts: true, browserName: firefox, browserVersion: 161.0.1, moz:accessibilityChecks: false, moz:buildID: 20261130185826, moz:geckodriverVersion: 0.37.1, moz:headless: true, moz:platformVersion: 10.0, moz:processID: 31368, moz:profile: C:\Users\ASUSVI~1\AppData\L..., moz:shutdownTimeout: 73000, moz:webdriverClick: true, moz:windowless: false, pageLoadStrategy: normal, platformName: windows, proxy: Proxy(), setWindowRect: true, strictFileInteractability: false, timeouts: {implicit: 0, pageLoad: 300000, script: 30000}, unhandledPromptBehavior: dismiss and notify, userAgent: Mozilla/5.0 (Windows NT 10....}
+Session ID: e3e5ec30-82ec-4b74-94fd-724516a8ed89
+	at org.openqa.selenium.support.ui.WebDriverWait.timeoutException(WebDriverWait.java:85)
+	at org.openqa.selenium.support.ui.FluentWait.until(FluentWait.java:234)
+	at hcmute.edu.vn.backend.e2e.E2ESupport.clickable(E2ESupport.java:90)
+	at hcmute.edu.vn.backend.MEM.TCMEM026Test.inviteByEmailAndAccept(TCMEM026Test.java:66)
+
+[INFO] Running hcmute.edu.vn.backend.MEM.TCMEM041Test
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 18.01 s -- in hcmute.edu.vn.backend.MEM.TCMEM041Test
+[INFO] Running hcmute.edu.vn.backend.MOD.TCMOD034Test
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 31.61 s <<< FAILURE! -- in hcmute.edu.vn.backend.MOD.TCMOD034Test
+[ERROR] hcmute.edu.vn.backend.MOD.TCMOD034Test.reportHideAndPostDisappears -- Time elapsed: 31.60 s <<< ERROR!
+org.openqa.selenium.TimeoutException: 
+Expected condition failed: waiting for element found by By.xpath: //a[contains(@href, '/moderation/content/') and contains(normalize-space(), 'B‡i qu?ng c·o E2E 179679948674')] to be clickable, but the element was not found: org.openqa.selenium.NoSuchElementException: Unable to locate element: //a[contains(@href, '/moderation/content/') and contains(normalize-space(), 'B‡i qu?ng c·o E2E 179679948674')].
+(tried for 15 seconds with 500 milliseconds interval)
+Build info: version: '4.43.0', revision: 'dd0f534'
+System info: os.name: 'Windows 11', os.arch: 'amd64', os.version: '10.0', java.version: '17.0.12'
+Driver info: org.openqa.selenium.firefox.FirefoxDriver
+Capabilities {acceptInsecureCerts: true, browserName: firefox, browserVersion: 161.0.1, moz:accessibilityChecks: false, moz:buildID: 20261130185826, moz:geckodriverVersion: 0.37.1, moz:headless: true, moz:platformVersion: 10.0, moz:processID: 31440, moz:profile: C:\Users\ASUSVI~1\AppData\L..., moz:shutdownTimeout: 73000, moz:webdriverClick: true, moz:windowless: false, pageLoadStrategy: normal, platformName: windows, proxy: Proxy(), setWindowRect: true, strictFileInteractability: false, timeouts: {implicit: 0, pageLoad: 300000, script: 30000}, unhandledPromptBehavior: dismiss and notify, userAgent: Mozilla/5.0 (Windows NT 10....}
+Session ID: 9d462242-ce85-4b95-b2bc-6c50f73aaf86
+	at org.openqa.selenium.support.ui.WebDriverWait.timeoutException(WebDriverWait.java:85)
+	at org.openqa.selenium.support.ui.FluentWait.until(FluentWait.java:234)
+	at hcmute.edu.vn.backend.e2e.E2ESupport.clickable(E2ESupport.java:90)
+	at hcmute.edu.vn.backend.MOD.TCMOD034Test.reportHideAndPostDisappears(TCMOD034Test.java:48)
+
+[INFO] Running hcmute.edu.vn.backend.NFR.TCNFR005Test
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 21.52 s -- in hcmute.edu.vn.backend.NFR.TCNFR005Test
+[INFO] Running hcmute.edu.vn.backend.TRIP.TCTRIP002Test
+D?n d?p: xÛa chuy?n i 6 ? HTTP 200
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.19 s -- in hcmute.edu.vn.backend.TRIP.TCTRIP002Test
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Errors: 
+[ERROR]   TCAUTH002Test.registerViaUi_showsVerificationScreen:55 ª Timeout Expected condition failed: waiting for element found by By.linkText: –„ng k? to be clickable, but the element was not found: org.openqa.selenium.NoSuchElementException: Unable to locate element: –„ng k?.
+(tried for 10 seconds with 500 milliseconds interval)
+Build info: version: '4.43.0', revision: 'dd0f534'
+System info: os.name: 'Windows 11', os.arch: 'amd64', os.version: '10.0', java.version: '17.0.12'
+Driver info: org.openqa.selenium.firefox.FirefoxDriver
+Capabilities {acceptInsecureCerts: true, browserName: firefox, browserVersion: 161.0.1, moz:accessibilityChecks: false, moz:buildID: 20261130185826, moz:geckodriverVersion: 0.37.1, moz:headless: true, moz:platformVersion: 10.0, moz:processID: 34072, moz:profile: C:\Users\ASUSVI~1\AppData\L..., moz:shutdownTimeout: 73000, moz:webdriverClick: true, moz:windowless: false, pageLoadStrategy: normal, platformName: windows, proxy: Proxy(), setWindowRect: true, strictFileInteractability: false, timeouts: {implicit: 0, pageLoad: 300000, script: 30000}, unhandledPromptBehavior: dismiss and notify, userAgent: Mozilla/5.0 (Windows NT 10....}
+Session ID: 5b411957-d05f-4262-a76b-79ffb709995a
+[ERROR]   TCAUTH031Test.protectedPageAfterLogoutRedirectsToLogin:50 ª Timeout Expected condition failed: waiting for url to contain "/login". Current url: "http://localhost:5174/home"
+(tried for 15 seconds with 500 milliseconds interval)
+Build info: version: '4.43.0', revision: 'dd0f534'
+System info: os.name: 'Windows 11', os.arch: 'amd64', os.version: '10.0', java.version: '17.0.12'
+Driver info: org.openqa.selenium.firefox.FirefoxDriver
+Capabilities {acceptInsecureCerts: true, browserName: firefox, browserVersion: 161.0.1, moz:accessibilityChecks: false, moz:buildID: 20261130185826, moz:geckodriverVersion: 0.37.1, moz:headless: true, moz:platformVersion: 10.0, moz:processID: 21972, moz:profile: C:\Users\ASUSVI~1\AppData\L..., moz:shutdownTimeout: 73000, moz:webdriverClick: true, moz:windowless: false, pageLoadStrategy: normal, platformName: windows, proxy: Proxy(), setWindowRect: true, strictFileInteractability: false, timeouts: {implicit: 0, pageLoad: 300000, script: 30000}, unhandledPromptBehavior: dismiss and notify, userAgent: Mozilla/5.0 (Windows NT 10....}
+Session ID: 33571a55-2837-4ed9-8c9b-0ec666311be9
+[ERROR]   TCMEM026Test.inviteByEmailAndAccept:66->E2ESupport.clickable:90 ª Timeout Expected condition failed: waiting for element found by By.xpath: //a[contains(@href, '/trips/3')] to be clickable, but the element was not found: org.openqa.selenium.NoSuchElementException: Unable to locate element: //a[contains(@href, '/trips/3')].
+(tried for 15 seconds with 500 milliseconds interval)
+Build info: version: '4.43.0', revision: 'dd0f534'
+System info: os.name: 'Windows 11', os.arch: 'amd64', os.version: '10.0', java.version: '17.0.12'
+Driver info: org.openqa.selenium.firefox.FirefoxDriver
+Capabilities {acceptInsecureCerts: true, browserName: firefox, browserVersion: 161.0.1, moz:accessibilityChecks: false, moz:buildID: 20261130185826, moz:geckodriverVersion: 0.37.1, moz:headless: true, moz:platformVersion: 10.0, moz:processID: 31368, moz:profile: C:\Users\ASUSVI~1\AppData\L..., moz:shutdownTimeout: 73000, moz:webdriverClick: true, moz:windowless: false, pageLoadStrategy: normal, platformName: windows, proxy: Proxy(), setWindowRect: true, strictFileInteractability: false, timeouts: {implicit: 0, pageLoad: 300000, script: 30000}, unhandledPromptBehavior: dismiss and notify, userAgent: Mozilla/5.0 (Windows NT 10....}
+Session ID: e3e5ec30-82ec-4b74-94fd-724516a8ed89
+[ERROR]   TCMOD034Test.reportHideAndPostDisappears:48->E2ESupport.clickable:90 ª Timeout Expected condition failed: waiting for element found by By.xpath: //a[contains(@href, '/moderation/content/') and contains(normalize-space(), 'B‡i qu?ng c·o E2E 179679948674')] to be clickable, but the element was not found: org.openqa.selenium.NoSuchElementException: Unable to locate element: //a[contains(@href, '/moderation/content/') and contains(normalize-space(), 'B‡i qu?ng c·o E2E 179679948674')].
+(tried for 15 seconds with 500 milliseconds interval)
+Build info: version: '4.43.0', revision: 'dd0f534'
+System info: os.name: 'Windows 11', os.arch: 'amd64', os.version: '10.0', java.version: '17.0.12'
+Driver info: org.openqa.selenium.firefox.FirefoxDriver
+Capabilities {acceptInsecureCerts: true, browserName: firefox, browserVersion: 161.0.1, moz:accessibilityChecks: false, moz:buildID: 20261130185826, moz:geckodriverVersion: 0.37.1, moz:headless: true, moz:platformVersion: 10.0, moz:processID: 31440, moz:profile: C:\Users\ASUSVI~1\AppData\L..., moz:shutdownTimeout: 73000, moz:webdriverClick: true, moz:windowless: false, pageLoadStrategy: normal, platformName: windows, proxy: Proxy(), setWindowRect: true, strictFileInteractability: false, timeouts: {implicit: 0, pageLoad: 300000, script: 30000}, unhandledPromptBehavior: dismiss and notify, userAgent: Mozilla/5.0 (Windows NT 10....}
+Session ID: 9d462242-ce85-4b95-b2bc-6c50f73aaf86
+[INFO] 
+[ERROR] Tests run: 10, Failures: 0, Errors: 4, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  04:42 min
+[INFO] Finished at: 2026-12-09T13:59:14+07:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project Backend: 
+[ERROR] 
+[ERROR] See D:\MY DOCUMENTS\4th_year\TLCN\TravelPlatform-Backend\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+api-tests/run-e2e-tests.sh: line 54: user.a@example.com: command not found
+api-tests/run-e2e-tests.sh: line 56: dump_coverage: command not found
+K·∫øt qu·∫£ E2E: 127 (0 = t·∫•t c·∫£ pass). B√°o c√°o: target/surefire-reports, ·∫£nh: target/e2e-screenshots
+exit=127

@@ -1,0 +1,376 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ModerationService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Backend</a> &gt; <a href="index.source.html" class="el_package">hcmute.edu.vn.backend.service</a> &gt; <span class="el_source">ModerationService.java</span></div><h1>ModerationService.java</h1><pre class="source lang-java linenums">package hcmute.edu.vn.backend.service;
+
+import hcmute.edu.vn.backend.dto.ModerationDto.ActionInfo;
+import hcmute.edu.vn.backend.dto.ModerationDto.AuthorInfo;
+import hcmute.edu.vn.backend.dto.ModerationDto.PageResult;
+import hcmute.edu.vn.backend.dto.ModerationDto.QueueItem;
+import hcmute.edu.vn.backend.dto.ModerationDto.ReportInfo;
+import hcmute.edu.vn.backend.dto.ModerationDto.Stats;
+import hcmute.edu.vn.backend.dto.ModerationDto.TargetDetail;
+import hcmute.edu.vn.backend.entity.ContentReport;
+import hcmute.edu.vn.backend.entity.ModerationAction;
+import hcmute.edu.vn.backend.entity.User;
+import hcmute.edu.vn.backend.repository.ContentReportRepository;
+import hcmute.edu.vn.backend.repository.ModerationActionRepository;
+import hcmute.edu.vn.backend.repository.UserRepository;
+import hcmute.edu.vn.backend.service.ModerationTargets.Target;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+/**
+ * Kiểm duyệt nội dung bị báo cáo (bài viết, bình luận bài viết, đánh giá địa điểm).
+ * Dành cho ROLE_MODERATOR và ROLE_ADMIN.
+ */
+@Service
+@RequiredArgsConstructor
+public class ModerationService {
+
+    static final int MAX_REASON_LENGTH = 500;
+    static final int MAX_PAGE_SIZE = 50;
+    static final int DEFAULT_PAGE_SIZE = 20;
+    static final int EXCERPT_LENGTH = 140;
+
+    private final ContentReportRepository reportRepository;
+    private final ModerationActionRepository actionRepository;
+    private final UserRepository userRepository;
+    private final ModerationTargets targets;
+    private final NotificationEvents notificationEvents;
+
+    // =====================================================================
+    // ĐỌC
+    // =====================================================================
+
+    @Transactional(readOnly = true)
+    public Stats getStats(String email) {
+<span class="fc" id="L58">        requireStaff(email);</span>
+<span class="fc" id="L59">        Map&lt;String, Long&gt; byType = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L60">        byType.put(ModerationTargets.POST, 0L);</span>
+<span class="fc" id="L61">        byType.put(ModerationTargets.POST_COMMENT, 0L);</span>
+<span class="fc" id="L62">        byType.put(ModerationTargets.PLACE_REVIEW, 0L);</span>
+<span class="fc" id="L63">        long contents = 0;</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        for (Object[] row : reportRepository.countPendingGroupsByType()) {</span>
+<span class="fc" id="L65">            long n = ((Number) row[1]).longValue();</span>
+<span class="fc" id="L66">            byType.merge((String) row[0], n, Long::sum);</span>
+<span class="fc" id="L67">            contents += n;</span>
+<span class="fc" id="L68">        }</span>
+<span class="fc" id="L69">        return new Stats(</span>
+                contents,
+<span class="fc" id="L71">                reportRepository.countByStatus(ContentReport.PENDING),</span>
+                byType,
+<span class="fc" id="L73">                actionRepository.countByCreatedAtAfter(LocalDate.now().atStartOfDay()));</span>
+    }
+
+    /** Hàng đợi: mỗi nội dung đang có báo cáo chờ xử lý là một dòng, nhiều báo cáo nhất lên đầu. */
+    @Transactional(readOnly = true)
+    public PageResult&lt;QueueItem&gt; getQueue(String email, String type, Integer page, Integer size) {
+<span class="fc" id="L79">        requireStaff(email);</span>
+<span class="fc bfc" id="L80" title="All 4 branches covered.">        String filter = (type == null || type.isBlank()) ? null : ModerationTargets.normalizeType(type);</span>
+<span class="fc" id="L81">        int p = normalizePage(page);</span>
+<span class="fc" id="L82">        int s = normalizeSize(size);</span>
+
+<span class="fc" id="L84">        long total = 0;</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        for (Object[] row : reportRepository.countPendingGroupsByType()) {</span>
+<span class="pc bpc" id="L86" title="1 of 4 branches missed.">            if (filter == null || filter.equals(row[0])) {</span>
+<span class="fc" id="L87">                total += ((Number) row[1]).longValue();</span>
+            }
+<span class="fc" id="L89">        }</span>
+
+<span class="fc" id="L91">        List&lt;QueueItem&gt; items = new java.util.ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">        for (Object[] row : reportRepository.findPendingGroups(filter, PageRequest.of(p, s))) {</span>
+<span class="fc" id="L93">            String targetType = (String) row[0];</span>
+<span class="fc" id="L94">            Long targetId = ((Number) row[1]).longValue();</span>
+<span class="fc" id="L95">            long count = ((Number) row[2]).longValue();</span>
+<span class="fc" id="L96">            LocalDateTime last = (LocalDateTime) row[3];</span>
+
+<span class="fc" id="L98">            Target target = targets.load(targetType, targetId, false);</span>
+<span class="fc" id="L99">            items.add(new QueueItem(</span>
+                    targetType, targetId, count, last,
+<span class="fc" id="L101">                    pendingReasons(targetType, targetId),</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">                    !target.exists(), target.hidden(),</span>
+<span class="fc" id="L103">                    excerpt(target),</span>
+<span class="fc" id="L104">                    toAuthor(target.author())));</span>
+<span class="fc" id="L105">        }</span>
+<span class="fc" id="L106">        return new PageResult&lt;&gt;(items, p, s, total);</span>
+    }
+
+    @Transactional(readOnly = true)
+    public TargetDetail getDetail(String email, String type, Long id) {
+<span class="fc" id="L111">        User actor = requireStaff(email);</span>
+<span class="fc" id="L112">        String t = ModerationTargets.normalizeType(type);</span>
+<span class="fc" id="L113">        Target target = targets.load(t, id, false);</span>
+
+        // Chỉ xem được nội dung đã bị báo cáo hoặc đã từng được xử lý: kiểm duyệt viên không được
+        // tự mở bài riêng tư / chỉ bạn bè của người khác bằng id khi chưa ai báo cáo.
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        if (reportRepository.findAllByTarget(t, id).isEmpty()</span>
+<span class="pc bpc" id="L118" title="1 of 2 branches missed.">                &amp;&amp; actionRepository.findByTarget(t, id).isEmpty()) {</span>
+<span class="fc" id="L119">            throw new NoSuchElementException(&quot;Không tìm thấy nội dung.&quot;);</span>
+        }
+<span class="fc" id="L121">        return buildDetail(actor, target);</span>
+    }
+
+    @Transactional(readOnly = true)
+    public PageResult&lt;ActionInfo&gt; getActions(String email, Integer page, Integer size) {
+<span class="fc" id="L126">        requireStaff(email);</span>
+<span class="fc" id="L127">        int p = normalizePage(page);</span>
+<span class="fc" id="L128">        int s = normalizeSize(size);</span>
+<span class="fc" id="L129">        List&lt;ModerationAction&gt; rows = actionRepository.findRecent(PageRequest.of(p, s));</span>
+<span class="fc" id="L130">        return new PageResult&lt;&gt;(toActionInfos(rows), p, s, actionRepository.count());</span>
+    }
+
+    // =====================================================================
+    // THAO TÁC
+    // =====================================================================
+
+    /** Ẩn nội dung (bắt buộc có lý do - tác giả sẽ thấy lý do này) và đóng các báo cáo đang chờ. */
+    @Transactional
+    public TargetDetail hide(String email, String type, Long id, String reason) {
+<span class="fc" id="L140">        User actor = requireStaff(email);</span>
+<span class="fc" id="L141">        String t = ModerationTargets.normalizeType(type);</span>
+<span class="fc" id="L142">        Target target = targets.load(t, id, true);</span>
+
+<span class="fc" id="L144">        requireExists(target);</span>
+<span class="fc" id="L145">        assertCanModerate(actor, target);</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">        if (target.hidden()) {</span>
+<span class="fc" id="L147">            throw new IllegalStateException(&quot;Nội dung này đã bị ẩn từ trước.&quot;);</span>
+        }
+<span class="fc" id="L149">        String note = validateReason(reason, true);</span>
+
+<span class="fc" id="L151">        List&lt;Long&gt; reporterIds = pendingReporterIds(t, id);</span>
+<span class="fc" id="L152">        targets.hide(target, actor, note);</span>
+<span class="fc" id="L153">        int closed = reportRepository.closePending(t, id, ContentReport.RESOLVED, &quot;HIDDEN&quot;, actor, LocalDateTime.now());</span>
+<span class="fc" id="L154">        log(actor, ModerationAction.HIDE, target, note, closed);</span>
+<span class="fc" id="L155">        notifyModerated(true, target, note);</span>
+<span class="fc" id="L156">        notificationEvents.onReportsReviewed(reporterIds, t, id, actor.getId());</span>
+
+<span class="fc" id="L158">        return buildDetail(actor, targets.load(t, id, false));</span>
+    }
+
+    /** Khôi phục nội dung đã ẩn (ví dụ ẩn nhầm). */
+    @Transactional
+    public TargetDetail restore(String email, String type, Long id, String reason) {
+<span class="fc" id="L164">        User actor = requireStaff(email);</span>
+<span class="fc" id="L165">        String t = ModerationTargets.normalizeType(type);</span>
+<span class="fc" id="L166">        Target target = targets.load(t, id, true);</span>
+
+<span class="fc" id="L168">        requireExists(target);</span>
+<span class="fc" id="L169">        assertCanModerate(actor, target);</span>
+<span class="fc bfc" id="L170" title="All 2 branches covered.">        if (!target.hidden()) {</span>
+<span class="fc" id="L171">            throw new IllegalStateException(&quot;Nội dung này không bị ẩn.&quot;);</span>
+        }
+<span class="fc" id="L173">        String note = validateReason(reason, false);</span>
+
+<span class="fc" id="L175">        targets.restore(target, actor, note);</span>
+<span class="fc" id="L176">        log(actor, ModerationAction.RESTORE, target, note, 0);</span>
+<span class="fc" id="L177">        notifyModerated(false, target, note);</span>
+
+<span class="fc" id="L179">        return buildDetail(actor, targets.load(t, id, false));</span>
+    }
+
+    /** Bỏ qua báo cáo: nội dung không vi phạm, đóng các báo cáo đang chờ. Nội dung đã bị xóa vẫn bỏ qua được. */
+    @Transactional
+    public TargetDetail dismiss(String email, String type, Long id, String reason) {
+<span class="fc" id="L185">        User actor = requireStaff(email);</span>
+<span class="fc" id="L186">        String t = ModerationTargets.normalizeType(type);</span>
+<span class="fc" id="L187">        Target target = targets.load(t, id, true);</span>
+
+<span class="fc bfc" id="L189" title="All 2 branches covered.">        if (target.exists()) {</span>
+<span class="fc" id="L190">            assertCanModerate(actor, target);</span>
+        }
+<span class="fc" id="L192">        String note = validateReason(reason, false);</span>
+
+<span class="fc" id="L194">        List&lt;Long&gt; reporterIds = pendingReporterIds(t, id);</span>
+<span class="fc" id="L195">        int closed = reportRepository.closePending(t, id, ContentReport.REJECTED, &quot;DISMISSED&quot;, actor, LocalDateTime.now());</span>
+<span class="fc bfc" id="L196" title="All 2 branches covered.">        if (closed == 0) {</span>
+<span class="fc" id="L197">            throw new IllegalStateException(&quot;Không còn báo cáo nào đang chờ xử lý cho nội dung này.&quot;);</span>
+        }
+<span class="fc" id="L199">        log(actor, ModerationAction.DISMISS, target, note, closed);</span>
+<span class="fc" id="L200">        notificationEvents.onReportsReviewed(reporterIds, t, id, actor.getId());</span>
+
+<span class="fc" id="L202">        return buildDetail(actor, targets.load(t, id, false));</span>
+    }
+
+    // =====================================================================
+    // QUYỀN
+    // =====================================================================
+
+    static boolean isStaff(User user) {
+<span class="fc bfc" id="L210" title="All 6 branches covered.">        return user != null &amp;&amp; (&quot;ROLE_ADMIN&quot;.equals(user.getRole()) || &quot;ROLE_MODERATOR&quot;.equals(user.getRole()));</span>
+    }
+
+    /** Trả về lý do KHÔNG được kiểm duyệt (null nếu được). */
+    static String denyReason(User actor, User author) {
+<span class="fc bfc" id="L215" title="All 2 branches covered.">        if (author == null) {</span>
+<span class="fc" id="L216">            return null;</span>
+        }
+<span class="fc bfc" id="L218" title="All 2 branches covered.">        if (actor.getId().equals(author.getId())) {</span>
+<span class="fc" id="L219">            return &quot;Bạn không thể kiểm duyệt nội dung của chính mình.&quot;;</span>
+        }
+<span class="fc bfc" id="L221" title="All 4 branches covered.">        if (isStaff(author) &amp;&amp; !&quot;ROLE_ADMIN&quot;.equals(actor.getRole())) {</span>
+<span class="fc" id="L222">            return &quot;Chỉ quản trị viên mới được kiểm duyệt nội dung của quản trị viên hoặc kiểm duyệt viên.&quot;;</span>
+        }
+<span class="fc" id="L224">        return null;</span>
+    }
+
+    private void assertCanModerate(User actor, Target target) {
+<span class="fc" id="L228">        String deny = denyReason(actor, target.author());</span>
+<span class="fc bfc" id="L229" title="All 2 branches covered.">        if (deny != null) {</span>
+<span class="fc" id="L230">            throw new AccessDeniedException(deny);</span>
+        }
+<span class="fc" id="L232">    }</span>
+
+    private void requireExists(Target target) {
+<span class="fc bfc" id="L235" title="All 2 branches covered.">        if (!target.exists()) {</span>
+<span class="fc" id="L236">            throw new IllegalStateException(&quot;Nội dung này không còn tồn tại hoặc đã bị xóa.&quot;);</span>
+        }
+<span class="fc" id="L238">    }</span>
+
+    private User requireStaff(String email) {
+<span class="fc" id="L241">        User user = userRepository.findByEmail(email)</span>
+<span class="fc" id="L242">                .orElseThrow(() -&gt; new AccessDeniedException(&quot;Không tìm thấy người dùng.&quot;));</span>
+<span class="fc bfc" id="L243" title="All 2 branches covered.">        if (!&quot;ACTIVE&quot;.equalsIgnoreCase(user.getStatus())) {</span>
+<span class="fc" id="L244">            throw new AccessDeniedException(&quot;Tài khoản hiện không hoạt động.&quot;);</span>
+        }
+<span class="fc bfc" id="L246" title="All 2 branches covered.">        if (!isStaff(user)) {</span>
+<span class="fc" id="L247">            throw new AccessDeniedException(&quot;Bạn không có quyền kiểm duyệt.&quot;);</span>
+        }
+<span class="fc" id="L249">        return user;</span>
+    }
+
+    // =====================================================================
+    // HELPER
+    // =====================================================================
+
+    private String validateReason(String raw, boolean required) {
+<span class="fc bfc" id="L257" title="All 2 branches covered.">        String reason = raw == null ? &quot;&quot; : raw.trim();</span>
+<span class="fc bfc" id="L258" title="All 2 branches covered.">        if (reason.isEmpty()) {</span>
+<span class="fc bfc" id="L259" title="All 2 branches covered.">            if (required) {</span>
+<span class="fc" id="L260">                throw new IllegalArgumentException(&quot;Vui lòng nhập lý do ẩn nội dung.&quot;);</span>
+            }
+<span class="fc" id="L262">            return null;</span>
+        }
+<span class="fc bfc" id="L264" title="All 2 branches covered.">        if (reason.length() &gt; MAX_REASON_LENGTH) {</span>
+<span class="fc" id="L265">            throw new IllegalArgumentException(&quot;Lý do tối đa &quot; + MAX_REASON_LENGTH + &quot; ký tự.&quot;);</span>
+        }
+<span class="fc" id="L267">        return reason;</span>
+    }
+
+    /** Id những người báo cáo còn đang chờ xử lý - phải lấy TRƯỚC khi đóng báo cáo. */
+    private List&lt;Long&gt; pendingReporterIds(String type, Long id) {
+<span class="fc" id="L272">        return reportRepository.findAllByTarget(type, id).stream()</span>
+<span class="fc" id="L273">                .filter(r -&gt; ContentReport.PENDING.equals(r.getStatus()))</span>
+<span class="fc" id="L274">                .map(r -&gt; r.getReporter().getId())</span>
+<span class="fc" id="L275">                .distinct()</span>
+<span class="fc" id="L276">                .toList();</span>
+    }
+
+    /** Báo cho tác giả nội dung bị ẩn / được khôi phục (kèm lý do). Gửi sau khi commit, lỗi không ảnh hưởng thao tác. */
+    private void notifyModerated(boolean hidden, Target target, String note) {
+<span class="pc bpc" id="L281" title="1 of 2 branches missed.">        if (target.author() == null) {</span>
+<span class="nc" id="L282">            return;</span>
+        }
+<span class="pc bpc" id="L284" title="2 of 3 branches missed.">        Long postId = switch (target.type()) {</span>
+<span class="fc" id="L285">            case ModerationTargets.POST -&gt; target.id();</span>
+<span class="nc" id="L286">            case ModerationTargets.POST_COMMENT -&gt; target.postId();</span>
+<span class="pc" id="L287">            default -&gt; null;</span>
+        };
+<span class="fc" id="L289">        notificationEvents.onContentModerated(</span>
+<span class="fc" id="L290">                hidden, target.type(), target.id(), target.author().getId(), postId, note);</span>
+<span class="fc" id="L291">    }</span>
+
+    private void log(User actor, String action, Target target, String reason, int reportCount) {
+<span class="fc" id="L294">        ModerationAction entry = new ModerationAction();</span>
+<span class="fc" id="L295">        entry.setActor(actor);</span>
+<span class="fc" id="L296">        entry.setAction(action);</span>
+<span class="fc" id="L297">        entry.setTargetType(target.type());</span>
+<span class="fc" id="L298">        entry.setTargetId(target.id());</span>
+<span class="fc bfc" id="L299" title="All 2 branches covered.">        entry.setTargetAuthorId(target.author() == null ? null : target.author().getId());</span>
+<span class="fc" id="L300">        entry.setReason(reason);</span>
+<span class="fc" id="L301">        entry.setReportCount(reportCount);</span>
+<span class="fc" id="L302">        actionRepository.save(entry);</span>
+<span class="fc" id="L303">    }</span>
+
+    private Map&lt;String, Long&gt; pendingReasons(String type, Long id) {
+<span class="fc" id="L306">        Map&lt;String, Long&gt; map = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L307" title="All 2 branches covered.">        for (Object[] row : reportRepository.countPendingReasons(type, id)) {</span>
+<span class="fc bfc" id="L308" title="All 2 branches covered.">            String code = row[0] == null ? &quot;OTHER&quot; : (String) row[0]; // báo cáo cũ chưa có reason_code</span>
+<span class="fc" id="L309">            map.merge(code, ((Number) row[1]).longValue(), Long::sum);</span>
+<span class="fc" id="L310">        }</span>
+<span class="fc" id="L311">        return map;</span>
+    }
+
+    private TargetDetail buildDetail(User actor, Target target) {
+<span class="fc bfc" id="L315" title="All 2 branches covered.">        String deny = target.exists() ? denyReason(actor, target.author()) : &quot;Nội dung này không còn tồn tại.&quot;;</span>
+
+<span class="fc" id="L317">        List&lt;ReportInfo&gt; reports = reportRepository.findAllByTarget(target.type(), target.id()).stream()</span>
+<span class="fc" id="L318">                .map(r -&gt; new ReportInfo(</span>
+<span class="fc" id="L319">                        r.getId(), r.getReasonCode(), r.getReason(), r.getStatus(), r.getResolution(),</span>
+<span class="fc" id="L320">                        r.getReporter().getFullName(), r.getReporter().getUsername(),</span>
+<span class="fc" id="L321">                        r.getCreatedAt(), r.getReviewedAt()))</span>
+<span class="fc" id="L322">                .toList();</span>
+<span class="fc" id="L323">        List&lt;ActionInfo&gt; history = toActionInfos(actionRepository.findByTarget(target.type(), target.id()));</span>
+
+<span class="fc" id="L325">        return new TargetDetail(</span>
+<span class="fc bfc" id="L326" title="All 2 branches covered.">                target.type(), target.id(), !target.exists(), target.hidden(),</span>
+<span class="fc" id="L327">                target.text(), target.rating(), target.locationName(), target.postId(),</span>
+<span class="fc" id="L328">                target.media(), target.createdAt(), toAuthor(target.author()),</span>
+<span class="fc bfc" id="L329" title="All 4 branches covered.">                target.hidden() ? target.moderationNote() : null, target.moderatedAt(),</span>
+                deny == null, deny, reports, history);
+    }
+
+    private List&lt;ActionInfo&gt; toActionInfos(List&lt;ModerationAction&gt; rows) {
+<span class="fc" id="L334">        Set&lt;Long&gt; authorIds = rows.stream()</span>
+<span class="fc" id="L335">                .map(ModerationAction::getTargetAuthorId)</span>
+<span class="fc" id="L336">                .filter(java.util.Objects::nonNull)</span>
+<span class="fc" id="L337">                .collect(Collectors.toSet());</span>
+<span class="fc" id="L338">        Map&lt;Long, String&gt; authorNames = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L339" title="All 2 branches covered.">        if (!authorIds.isEmpty()) {</span>
+<span class="fc bfc" id="L340" title="All 2 branches covered.">            for (User u : userRepository.findAllById(authorIds)) {</span>
+<span class="fc" id="L341">                authorNames.put(u.getId(), u.getFullName());</span>
+<span class="fc" id="L342">            }</span>
+        }
+<span class="fc" id="L344">        return rows.stream().map(a -&gt; new ActionInfo(</span>
+<span class="fc" id="L345">                a.getId(), a.getAction(), a.getTargetType(), a.getTargetId(), a.getReason(), a.getReportCount(),</span>
+<span class="pc bpc" id="L346" title="1 of 2 branches missed.">                a.getActor() == null ? null : a.getActor().getFullName(),</span>
+<span class="pc bpc" id="L347" title="1 of 2 branches missed.">                a.getActor() == null ? null : a.getActor().getUsername(),</span>
+<span class="pc bpc" id="L348" title="1 of 2 branches missed.">                a.getTargetAuthorId() == null ? null : authorNames.get(a.getTargetAuthorId()),</span>
+<span class="fc" id="L349">                a.getCreatedAt())).toList();</span>
+    }
+
+    private AuthorInfo toAuthor(User u) {
+<span class="fc bfc" id="L353" title="All 2 branches covered.">        return u == null ? null : new AuthorInfo(u.getId(), u.getFullName(), u.getUsername(), u.getAvatar(), u.getRole());</span>
+    }
+
+    private String excerpt(Target target) {
+<span class="fc bfc" id="L357" title="All 2 branches covered.">        if (!target.exists()) {</span>
+<span class="fc" id="L358">            return null;</span>
+        }
+<span class="pc bpc" id="L360" title="1 of 2 branches missed.">        String text = target.text() == null ? &quot;&quot; : target.text().trim().replaceAll(&quot;\\s+&quot;, &quot; &quot;);</span>
+<span class="fc bfc" id="L361" title="All 2 branches covered.">        if (text.isEmpty()) {</span>
+<span class="pc bpc" id="L362" title="1 of 2 branches missed.">            return target.media().isEmpty() ? &quot;&quot; : &quot;(Chỉ có ảnh / video)&quot;;</span>
+        }
+<span class="fc bfc" id="L364" title="All 2 branches covered.">        return text.length() &gt; EXCERPT_LENGTH ? text.substring(0, EXCERPT_LENGTH) + &quot;…&quot; : text;</span>
+    }
+
+    private int normalizePage(Integer page) {
+<span class="fc bfc" id="L368" title="All 4 branches covered.">        return page == null || page &lt; 0 ? 0 : page;</span>
+    }
+
+    private int normalizeSize(Integer size) {
+<span class="fc bfc" id="L372" title="All 4 branches covered.">        if (size == null || size &lt; 1) return DEFAULT_PAGE_SIZE;</span>
+<span class="fc" id="L373">        return Math.min(size, MAX_PAGE_SIZE);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

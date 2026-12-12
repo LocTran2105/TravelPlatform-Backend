@@ -1,0 +1,537 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TripDestinationService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Backend</a> &gt; <a href="index.source.html" class="el_package">hcmute.edu.vn.backend.service</a> &gt; <span class="el_source">TripDestinationService.java</span></div><h1>TripDestinationService.java</h1><pre class="source lang-java linenums">package hcmute.edu.vn.backend.service;
+
+import hcmute.edu.vn.backend.dto.DestinationRequest;
+import hcmute.edu.vn.backend.dto.ItineraryOrderRequest;
+import hcmute.edu.vn.backend.entity.Place;
+import hcmute.edu.vn.backend.entity.Trip;
+import hcmute.edu.vn.backend.entity.TripDay;
+import hcmute.edu.vn.backend.entity.TripDestination;
+import hcmute.edu.vn.backend.repository.PlaceRepository; // Thêm repo này
+import hcmute.edu.vn.backend.repository.TripDayRepository;
+import hcmute.edu.vn.backend.repository.TripDestinationRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.Objects;
+
+@Service
+<span class="fc" id="L30">public class TripDestinationService {</span>
+    @Autowired
+    private TripDestinationRepository tripDestinationRepository;
+
+    @Autowired
+    private TripDayRepository tripDayRepository;
+
+    @Autowired
+    private TripAccessService accessService;
+
+    @Autowired
+    private TripActivityService activityService;
+
+    @Autowired
+    private PlaceRepository placeRepository; // Inject thêm PlaceRepository
+
+    @Transactional(rollbackFor = Exception.class)
+    public TripDestination addDestinationToDay(Long dayId, DestinationRequest request, String userEmail) throws Exception {
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        if (request == null) {</span>
+<span class="fc" id="L49">            throw new Exception(&quot;Dữ liệu địa điểm không hợp lệ&quot;);</span>
+        }
+        // Cùng quy tắc với khi sửa (updateDestinationProperty): chữ hoa và gạch dưới, tối đa 30 ký tự (cột VARCHAR(30))
+<span class="fc" id="L52">        String requestedType = request.getItemType();</span>
+<span class="pc bpc" id="L53" title="1 of 4 branches missed.">        if (requestedType != null &amp;&amp; !requestedType.isBlank()</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">                &amp;&amp; !requestedType.trim().toUpperCase(Locale.ROOT).matches(&quot;[A-Z_]{1,30}&quot;)) {</span>
+<span class="fc" id="L55">            throw new Exception(&quot;Loại địa điểm không hợp lệ&quot;);</span>
+        }
+
+<span class="fc" id="L58">        TripDay tripDay = tripDayRepository.findById(dayId)</span>
+<span class="fc" id="L59">                .orElseThrow(() -&gt; new Exception(&quot;Không tìm thấy ngày của chuyến đi&quot;));</span>
+
+        // Chủ chuyến đi hoặc tripmate được chỉnh sửa (người chỉ xem bị từ chối)
+<span class="fc" id="L62">        accessService.requireEdit(tripDay.getTrip(), userEmail);</span>
+
+<span class="fc" id="L64">        Place place = null;</span>
+
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        if (request.getPlaceId() != null) {</span>
+<span class="fc" id="L67">            place = placeRepository.findById(request.getPlaceId())</span>
+<span class="fc" id="L68">                    .orElseThrow(() -&gt;</span>
+<span class="fc" id="L69">                            new Exception(&quot;Không tìm thấy địa điểm đề xuất&quot;)</span>
+                    );
+
+<span class="pc bpc" id="L72" title="2 of 4 branches missed.">            if (place.getName() == null || place.getName().isBlank()) {</span>
+<span class="nc" id="L73">                throw new Exception(&quot;Địa điểm không có tên hợp lệ&quot;);</span>
+            }
+            // Place PARTNER chỉ được thêm khi Business đang công khai (đã duyệt, xuất bản, mở cửa).
+            // Chặn việc gửi placeId của địa điểm đối tác bị ẩn/từ chối/đóng cửa.
+<span class="fc bfc" id="L77" title="All 2 branches covered.">            if (&quot;PARTNER&quot;.equalsIgnoreCase(place.getProvider())</span>
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">                    &amp;&amp; placeRepository.countPublicPartnerPlace(place.getId()) == 0) {</span>
+<span class="fc" id="L79">                throw new Exception(&quot;Địa điểm đối tác này hiện không còn công khai nên không thể thêm vào lịch trình&quot;);</span>
+            }
+<span class="pc bpc" id="L81" title="1 of 2 branches missed.">        } else if (request.getPlaceName() == null</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">                || request.getPlaceName().isBlank()) {</span>
+<span class="fc" id="L83">            throw new Exception(&quot;Tên địa điểm không được để trống&quot;);</span>
+        }
+
+<span class="fc bfc" id="L86" title="All 2 branches covered.">        if ((request.getLatitude() == null)</span>
+<span class="fc bfc" id="L87" title="All 4 branches covered.">                != (request.getLongitude() == null)) {</span>
+<span class="fc" id="L88">            throw new Exception(</span>
+                    &quot;Latitude và longitude phải được nhập cùng nhau&quot;
+            );
+        }
+
+<span class="fc bfc" id="L93" title="All 2 branches covered.">        if (request.getLatitude() != null) {</span>
+<span class="fc" id="L94">            double lat = request.getLatitude();</span>
+<span class="fc" id="L95">            double lon = request.getLongitude();</span>
+
+<span class="pc bpc" id="L97" title="3 of 8 branches missed.">            if (lat &lt; -90 || lat &gt; 90 || lon &lt; -180 || lon &gt; 180) {</span>
+<span class="fc" id="L98">                throw new Exception(&quot;Tọa độ địa điểm không hợp lệ&quot;);</span>
+            }
+        }
+
+<span class="fc" id="L102">        boolean customPin = Boolean.TRUE.equals(request.getCustomPin());</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">        if (customPin) {</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">            if (request.getPlaceId() != null) {</span>
+<span class="fc" id="L105">                throw new Exception(&quot;Điểm tự ghim không gắn với địa điểm có sẵn trong hệ thống&quot;);</span>
+            }
+<span class="fc bfc" id="L107" title="All 2 branches covered.">            if (request.getLatitude() == null) {</span>
+<span class="fc" id="L108">                throw new Exception(&quot;Điểm tự ghim cần có vị trí trên bản đồ&quot;);</span>
+            }
+<span class="fc bfc" id="L110" title="All 2 branches covered.">            if (request.getPlaceName().trim().length() &gt; MAX_PIN_NAME_LENGTH) {</span>
+<span class="fc" id="L111">                throw new Exception(&quot;Tên điểm ghim tối đa &quot; + MAX_PIN_NAME_LENGTH + &quot; ký tự&quot;);</span>
+            }
+        }
+        // BUG-9: cột place_name là VARCHAR(255); trước đây tên tự nhập dài rơi xuống lỗi CSDL &quot;Data too long&quot;
+<span class="fc bfc" id="L115" title="All 4 branches covered.">        if (place == null &amp;&amp; request.getPlaceName().trim().length() &gt; MAX_PLACE_NAME_LENGTH) {</span>
+<span class="fc" id="L116">            throw new Exception(&quot;Tên địa điểm dài tối đa &quot; + MAX_PLACE_NAME_LENGTH + &quot; ký tự&quot;);</span>
+        }
+
+<span class="fc bfc" id="L119" title="All 4 branches covered.">        if (request.getOrderIndex() != null &amp;&amp; request.getOrderIndex() &lt; 0) {</span>
+<span class="fc" id="L120">            throw new Exception(&quot;Thứ tự địa điểm không hợp lệ&quot;);</span>
+        }
+
+<span class="fc bfc" id="L123" title="All 2 branches covered.">        if (request.getStartTime() != null</span>
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">                &amp;&amp; request.getEndTime() != null</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">                &amp;&amp; !request.getEndTime().isAfter(request.getStartTime())) {</span>
+<span class="fc" id="L126">            throw new Exception(&quot;Giờ kết thúc phải sau giờ bắt đầu&quot;);</span>
+        }
+
+<span class="fc" id="L129">        TripDestination dest = new TripDestination();</span>
+<span class="fc" id="L130">        dest.setTripDay(tripDay);</span>
+<span class="fc" id="L131">        dest.setPlace(place);</span>
+<span class="fc" id="L132">        dest.setCustomPin(customPin);</span>
+
+<span class="fc bfc" id="L134" title="All 2 branches covered.">        if (place != null) {</span>
+            // Place là nguồn dữ liệu chính thức khi thêm từ Recommendation.
+<span class="fc" id="L136">            dest.setPlaceName(place.getName());</span>
+<span class="fc" id="L137">            dest.setLatitude(place.getLatitude());</span>
+<span class="fc" id="L138">            dest.setLongitude(place.getLongitude());</span>
+
+<span class="fc" id="L140">            String placeType = place.getPlaceType();</span>
+
+<span class="fc" id="L142">            dest.setItemType(</span>
+<span class="pc bpc" id="L143" title="2 of 4 branches missed.">                    placeType == null || placeType.isBlank()</span>
+<span class="nc" id="L144">                            ? &quot;ATTRACTION&quot;</span>
+<span class="fc" id="L145">                            : placeType.trim().toUpperCase(Locale.ROOT)</span>
+            );
+
+<span class="fc" id="L148">            dest.setNote(</span>
+<span class="pc bpc" id="L149" title="3 of 4 branches missed.">                    request.getNote() != null &amp;&amp; !request.getNote().isBlank()</span>
+<span class="nc" id="L150">                            ? request.getNote().trim()</span>
+<span class="fc" id="L151">                            : place.getAddress()</span>
+            );
+
+            // Ưu tiên chi phí tham khảo đã lưu trong Place.
+<span class="fc" id="L155">            dest.setEstimatedCost(</span>
+<span class="pc bpc" id="L156" title="1 of 2 branches missed.">                    place.getEstimatedCostMin() != null</span>
+<span class="fc" id="L157">                            ? place.getEstimatedCostMin()</span>
+<span class="nc" id="L158">                            : request.getEstimatedCost()</span>
+            );
+
+<span class="fc" id="L161">        } else {</span>
+            // Vẫn hỗ trợ địa điểm tự nhập không thuộc bảng places.
+<span class="fc" id="L163">            dest.setPlaceName(request.getPlaceName().trim());</span>
+
+<span class="fc" id="L165">            dest.setLatitude(</span>
+<span class="fc bfc" id="L166" title="All 2 branches covered.">                    request.getLatitude() == null</span>
+<span class="fc" id="L167">                            ? null</span>
+<span class="fc" id="L168">                            : BigDecimal.valueOf(request.getLatitude())</span>
+            );
+
+<span class="fc" id="L171">            dest.setLongitude(</span>
+<span class="fc bfc" id="L172" title="All 2 branches covered.">                    request.getLongitude() == null</span>
+<span class="fc" id="L173">                            ? null</span>
+<span class="fc" id="L174">                            : BigDecimal.valueOf(request.getLongitude())</span>
+            );
+
+<span class="fc" id="L177">            String itemType = request.getItemType();</span>
+
+<span class="fc" id="L179">            dest.setItemType(</span>
+<span class="pc bpc" id="L180" title="1 of 4 branches missed.">                    itemType == null || itemType.isBlank()</span>
+<span class="fc" id="L181">                            ? &quot;ATTRACTION&quot;</span>
+<span class="fc" id="L182">                            : itemType.trim().toUpperCase(Locale.ROOT)</span>
+            );
+
+<span class="fc" id="L185">            dest.setNote(request.getNote());</span>
+<span class="fc" id="L186">            dest.setEstimatedCost(request.getEstimatedCost());</span>
+        }
+
+<span class="fc" id="L189">        BigDecimal cost = dest.getEstimatedCost();</span>
+
+<span class="fc bfc" id="L191" title="All 2 branches covered.">        if (cost != null</span>
+<span class="fc bfc" id="L192" title="All 4 branches covered.">                &amp;&amp; (cost.signum() &lt; 0 || cost.compareTo(MAX_MONEY) &gt; 0)) {</span>
+<span class="fc" id="L193">            throw new Exception(&quot;Chi phí ước tính không hợp lệ&quot;);</span>
+        }
+
+<span class="fc" id="L196">        int nextOrder = tripDestinationRepository</span>
+<span class="fc" id="L197">                .findByTripDay_IdOrderByOrderIndexAsc(dayId)</span>
+<span class="fc" id="L198">                .size();</span>
+
+<span class="fc" id="L200">        dest.setOrderIndex(</span>
+<span class="fc bfc" id="L201" title="All 2 branches covered.">                request.getOrderIndex() != null</span>
+<span class="fc" id="L202">                        ? request.getOrderIndex()</span>
+<span class="fc" id="L203">                        : nextOrder</span>
+        );
+
+<span class="fc" id="L206">        dest.setStartTime(request.getStartTime());</span>
+<span class="fc" id="L207">        dest.setEndTime(request.getEndTime());</span>
+<span class="fc" id="L208">        dest.setIsVisited(Boolean.TRUE.equals(request.getIsVisited()));</span>
+
+<span class="fc" id="L210">        dest.setTimeRange(request.getTimeRange());</span>
+<span class="fc" id="L211">        dest.setCost(request.getCost());</span>
+
+<span class="fc" id="L213">        TripDestination saved = tripDestinationRepository.save(dest);</span>
+<span class="fc" id="L214">        activityService.log(tripDay.getTrip(), userEmail, TripActivityService.DESTINATION_ADDED,</span>
+<span class="fc" id="L215">                &quot;DESTINATION&quot;, saved.getId(), saved.getPlaceName(), &quot;Day &quot; + tripDay.getDayNumber());</span>
+<span class="fc" id="L216">        return saved;</span>
+    }
+
+
+<span class="fc" id="L220">    private static final BigDecimal MAX_MONEY = new BigDecimal(&quot;1000000000000&quot;);</span>
+    private static final int MAX_PIN_NAME_LENGTH = 120;
+    private static final int MAX_PLACE_NAME_LENGTH = 255;
+
+    private static void requireCustomPin(TripDestination dest) throws Exception {
+<span class="fc bfc" id="L225" title="All 2 branches covered.">        if (!Boolean.TRUE.equals(dest.getCustomPin())) {</span>
+<span class="fc" id="L226">            throw new Exception(&quot;Chỉ sửa được tên và vị trí của điểm tự ghim&quot;);</span>
+        }
+<span class="fc" id="L228">    }</span>
+
+    private static BigDecimal parseCoordinate(Object raw, double limit) throws Exception {
+        try {
+<span class="fc" id="L232">            double value = Double.parseDouble(String.valueOf(raw));</span>
+<span class="pc bpc" id="L233" title="2 of 6 branches missed.">            if (!Double.isFinite(value) || value &lt; -limit || value &gt; limit) throw new NumberFormatException();</span>
+<span class="fc" id="L234">            return BigDecimal.valueOf(value).setScale(7, java.math.RoundingMode.HALF_UP);</span>
+<span class="fc" id="L235">        } catch (NumberFormatException e) {</span>
+<span class="fc" id="L236">            throw new Exception(&quot;Tọa độ không hợp lệ&quot;);</span>
+        }
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void updateDestinationProperty(Long destinationId, String field, Object value, String userEmail) throws Exception {
+<span class="fc" id="L242">        TripDestination dest = tripDestinationRepository.findById(destinationId)</span>
+<span class="fc" id="L243">                .orElseThrow(() -&gt; new Exception(&quot;Không tìm thấy địa điểm trong lịch trình&quot;));</span>
+
+<span class="fc" id="L245">        Trip trip = dest.getTripDay().getTrip();</span>
+        // Chủ chuyến đi hoặc tripmate được chỉnh sửa (người chỉ xem bị từ chối)
+<span class="fc" id="L247">        accessService.requireEdit(trip, userEmail);</span>
+
+        // Ghi lại giá trị cũ để chỉ ghi lịch sử khi có thay đổi thật
+        // (ô ghi chú gửi lên mỗi lần rời ô nhập, kể cả khi chưa sửa gì)
+<span class="fc" id="L251">        String action = null;</span>
+<span class="fc" id="L252">        String detail = null;</span>
+<span class="fc" id="L253">        boolean changed = false;</span>
+<span class="fc" id="L254">        boolean coalesce = true;</span>
+
+<span class="fc bfc" id="L256" title="All 11 branches covered.">        switch (field) {</span>
+            case &quot;note&quot;: {
+<span class="pc bpc" id="L258" title="1 of 2 branches missed.">                String newNote = value != null ? value.toString() : null;</span>
+<span class="pc bpc" id="L259" title="1 of 2 branches missed.">                changed = !Objects.equals(blankToNull(dest.getNote()), blankToNull(newNote));</span>
+<span class="fc" id="L260">                dest.setNote(newNote);</span>
+<span class="fc" id="L261">                action = TripActivityService.DESTINATION_NOTE_CHANGED;</span>
+<span class="fc" id="L262">                break;</span>
+            }
+            case &quot;isVisited&quot;: {
+<span class="fc" id="L265">                boolean newVisited = Boolean.parseBoolean(String.valueOf(value));</span>
+<span class="pc bpc" id="L266" title="1 of 2 branches missed.">                changed = !Objects.equals(dest.getIsVisited(), newVisited);</span>
+<span class="fc" id="L267">                dest.setIsVisited(newVisited);</span>
+<span class="pc bpc" id="L268" title="1 of 2 branches missed.">                action = newVisited ? TripActivityService.DESTINATION_VISITED : TripActivityService.DESTINATION_UNVISITED;</span>
+<span class="fc" id="L269">                coalesce = false;</span>
+<span class="fc" id="L270">                break;</span>
+            }
+            case &quot;time&quot;: { // Giờ ghé thăm dạng &quot;08:00 - 10:00&quot; (ô giờ trong TripDetail)
+<span class="pc bpc" id="L273" title="1 of 2 branches missed.">                String newTime = validateTimeRange(value != null ? value.toString() : null);</span>
+<span class="pc bpc" id="L274" title="1 of 2 branches missed.">                changed = !Objects.equals(blankToNull(dest.getTimeRange()), blankToNull(newTime));</span>
+<span class="fc" id="L275">                dest.setTimeRange(newTime);</span>
+<span class="fc" id="L276">                action = TripActivityService.DESTINATION_TIME_CHANGED;</span>
+<span class="fc" id="L277">                detail = blankToNull(newTime);</span>
+<span class="fc" id="L278">                break;</span>
+            }
+            case &quot;cost&quot;: { // Cũ
+<span class="pc bpc" id="L281" title="1 of 2 branches missed.">                String newCost = value != null ? value.toString() : null;</span>
+<span class="pc bpc" id="L282" title="1 of 2 branches missed.">                changed = !Objects.equals(blankToNull(dest.getCost()), blankToNull(newCost));</span>
+<span class="fc" id="L283">                dest.setCost(newCost);</span>
+<span class="fc" id="L284">                action = TripActivityService.DESTINATION_COST_CHANGED;</span>
+<span class="fc" id="L285">                detail = blankToNull(newCost);</span>
+<span class="fc" id="L286">                break;</span>
+            }
+            case &quot;estimatedCost&quot;: {
+<span class="fc" id="L289">                BigDecimal newCost = parseMoney(value);</span>
+<span class="pc bpc" id="L290" title="3 of 4 branches missed.">                changed = dest.getEstimatedCost() == null || dest.getEstimatedCost().compareTo(newCost) != 0;</span>
+<span class="fc" id="L291">                dest.setEstimatedCost(newCost);</span>
+<span class="fc" id="L292">                action = TripActivityService.DESTINATION_COST_CHANGED;</span>
+<span class="fc" id="L293">                detail = newCost.stripTrailingZeros().toPlainString();</span>
+<span class="fc" id="L294">                break;</span>
+            }
+            // --- LOGIC MỚI CHO CÁC TRƯỜNG THỜI GIAN/LOẠI ---
+            case &quot;startTime&quot;: {
+<span class="fc" id="L298">                LocalTime newStart = parseTime(value);</span>
+<span class="pc bpc" id="L299" title="2 of 6 branches missed.">                if (newStart != null &amp;&amp; dest.getEndTime() != null &amp;&amp; !dest.getEndTime().isAfter(newStart)) {</span>
+<span class="fc" id="L300">                    throw new Exception(&quot;Giờ kết thúc phải sau giờ bắt đầu&quot;);</span>
+                }
+<span class="pc bpc" id="L302" title="1 of 2 branches missed.">                changed = !Objects.equals(dest.getStartTime(), newStart);</span>
+<span class="fc" id="L303">                dest.setStartTime(newStart);</span>
+<span class="fc" id="L304">                action = TripActivityService.DESTINATION_TIME_CHANGED;</span>
+<span class="fc" id="L305">                detail = formatTimeSlot(dest.getStartTime(), dest.getEndTime());</span>
+<span class="fc" id="L306">                break;</span>
+            }
+            case &quot;endTime&quot;: {
+<span class="fc" id="L309">                LocalTime newEnd = parseTime(value);</span>
+<span class="pc bpc" id="L310" title="2 of 6 branches missed.">                if (newEnd != null &amp;&amp; dest.getStartTime() != null &amp;&amp; !newEnd.isAfter(dest.getStartTime())) {</span>
+<span class="fc" id="L311">                    throw new Exception(&quot;Giờ kết thúc phải sau giờ bắt đầu&quot;);</span>
+                }
+<span class="pc bpc" id="L313" title="1 of 2 branches missed.">                changed = !Objects.equals(dest.getEndTime(), newEnd);</span>
+<span class="fc" id="L314">                dest.setEndTime(newEnd);</span>
+<span class="fc" id="L315">                action = TripActivityService.DESTINATION_TIME_CHANGED;</span>
+<span class="fc" id="L316">                detail = formatTimeSlot(dest.getStartTime(), dest.getEndTime());</span>
+<span class="fc" id="L317">                break;</span>
+            }
+            case &quot;itemType&quot;: {
+<span class="pc bpc" id="L320" title="2 of 4 branches missed.">                String type = value == null || value.toString().isBlank()</span>
+<span class="pc" id="L321">                        ? &quot;ATTRACTION&quot; : value.toString().trim().toUpperCase(Locale.ROOT);</span>
+<span class="fc bfc" id="L322" title="All 2 branches covered.">                if (!type.matches(&quot;[A-Z_]{1,30}&quot;)) throw new Exception(&quot;Loại địa điểm không hợp lệ&quot;);</span>
+<span class="fc" id="L323">                dest.setItemType(type);</span>
+<span class="fc" id="L324">                break;</span>
+            }
+            // --- Điểm tự ghim: sửa tên / vị trí (điểm có sẵn lấy tên + tọa độ từ places, không sửa tay) ---
+            case &quot;placeName&quot;: {
+<span class="fc" id="L328">                requireCustomPin(dest);</span>
+<span class="pc bpc" id="L329" title="1 of 2 branches missed.">                String name = value == null ? &quot;&quot; : value.toString().trim();</span>
+<span class="fc bfc" id="L330" title="All 2 branches covered.">                if (name.isEmpty()) throw new Exception(&quot;Tên địa điểm không được để trống&quot;);</span>
+<span class="pc bpc" id="L331" title="1 of 2 branches missed.">                if (name.length() &gt; MAX_PIN_NAME_LENGTH) {</span>
+<span class="nc" id="L332">                    throw new Exception(&quot;Tên điểm ghim tối đa &quot; + MAX_PIN_NAME_LENGTH + &quot; ký tự&quot;);</span>
+                }
+<span class="pc bpc" id="L334" title="1 of 2 branches missed.">                changed = !name.equals(dest.getPlaceName());</span>
+<span class="fc" id="L335">                dest.setPlaceName(name);</span>
+<span class="fc" id="L336">                break;</span>
+            }
+            case &quot;location&quot;: {
+<span class="fc" id="L339">                requireCustomPin(dest);</span>
+<span class="fc bfc" id="L340" title="All 2 branches covered.">                if (!(value instanceof java.util.Map&lt;?, ?&gt; location)) throw new Exception(&quot;Vị trí không hợp lệ&quot;);</span>
+<span class="fc" id="L341">                BigDecimal lat = parseCoordinate(location.get(&quot;latitude&quot;), 90);</span>
+<span class="fc" id="L342">                BigDecimal lng = parseCoordinate(location.get(&quot;longitude&quot;), 180);</span>
+<span class="pc bpc" id="L343" title="3 of 4 branches missed.">                changed = dest.getLatitude() == null || dest.getLatitude().compareTo(lat) != 0</span>
+<span class="pc bnc" id="L344" title="All 4 branches missed.">                        || dest.getLongitude() == null || dest.getLongitude().compareTo(lng) != 0;</span>
+<span class="fc" id="L345">                dest.setLatitude(lat);</span>
+<span class="fc" id="L346">                dest.setLongitude(lng);</span>
+<span class="fc" id="L347">                break;</span>
+            }
+            // ------------------------------------------------
+            default:
+<span class="fc" id="L351">                throw new Exception(&quot;Trường cần cập nhật không hợp lệ&quot;);</span>
+        }
+
+<span class="fc" id="L354">        tripDestinationRepository.save(dest);</span>
+
+<span class="fc bfc" id="L356" title="All 4 branches covered.">        if (changed &amp;&amp; action != null) {</span>
+<span class="fc bfc" id="L357" title="All 2 branches covered.">            if (coalesce) {</span>
+<span class="fc" id="L358">                activityService.logCoalesced(trip, userEmail, action, &quot;DESTINATION&quot;, dest.getId(), dest.getPlaceName(), detail);</span>
+            } else {
+<span class="fc" id="L360">                activityService.log(trip, userEmail, action, &quot;DESTINATION&quot;, dest.getId(), dest.getPlaceName(), detail);</span>
+            }
+        }
+<span class="fc" id="L363">    }</span>
+
+    /**
+     * Xóa một địa điểm khỏi lịch trình (chủ chuyến đi hoặc tripmate; người chỉ xem bị từ chối).
+     * Chỉ xóa dòng trip_destinations: Place gốc trong bảng places được giữ nguyên, khoản chi đã gắn
+     * vẫn còn vì FK expenses.trip_destination_id là ON DELETE SET NULL.
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteDestination(Long destinationId, String userEmail) throws Exception {
+<span class="fc" id="L372">        TripDestination dest = tripDestinationRepository.findById(destinationId)</span>
+<span class="fc" id="L373">                .orElseThrow(() -&gt; new Exception(&quot;Không tìm thấy địa điểm trong lịch trình&quot;));</span>
+
+<span class="fc" id="L375">        TripDay tripDay = dest.getTripDay();</span>
+<span class="fc" id="L376">        Trip trip = tripDay.getTrip();</span>
+<span class="fc" id="L377">        accessService.requireEdit(trip, userEmail);</span>
+
+        // TripDay.destinations có cascade ALL: gỡ khỏi collection để Hibernate không lưu lại khi flush.
+<span class="pc bpc" id="L380" title="1 of 2 branches missed.">        if (tripDay.getDestinations() != null) {</span>
+<span class="fc" id="L381">            tripDay.getDestinations().remove(dest);</span>
+        }
+<span class="fc" id="L383">        tripDestinationRepository.delete(dest);</span>
+
+        // Ghi lịch sử thao tác (cùng giao dịch: xóa thất bại thì không có dòng log)
+<span class="fc" id="L386">        activityService.log(trip, userEmail, TripActivityService.DESTINATION_REMOVED,</span>
+<span class="fc" id="L387">                &quot;DESTINATION&quot;, destinationId, dest.getPlaceName(), &quot;Day &quot; + tripDay.getDayNumber());</span>
+<span class="fc" id="L388">    }</span>
+
+    private static String blankToNull(String s) {
+<span class="pc bpc" id="L391" title="1 of 4 branches missed.">        return s == null || s.isBlank() ? null : s.trim();</span>
+    }
+
+    /** &quot;08:00 - 10:00&quot;, &quot;08:00&quot; hoặc null nếu chưa có giờ nào. */
+    private static String formatTimeSlot(LocalTime start, LocalTime end) {
+<span class="pc bpc" id="L396" title="3 of 4 branches missed.">        if (start == null &amp;&amp; end == null) return null;</span>
+<span class="pc bpc" id="L397" title="1 of 4 branches missed.">        if (start != null &amp;&amp; end != null) return start + &quot; - &quot; + end;</span>
+<span class="pc bpc" id="L398" title="1 of 2 branches missed.">        return String.valueOf(start != null ? start : end);</span>
+    }
+
+    private BigDecimal parseMoney(Object value) throws Exception {
+<span class="pc bpc" id="L402" title="1 of 4 branches missed.">        if (value == null || value.toString().isBlank()) return BigDecimal.ZERO;</span>
+        BigDecimal amount;
+        try {
+<span class="fc" id="L405">            amount = new BigDecimal(value.toString().trim());</span>
+<span class="fc" id="L406">        } catch (NumberFormatException e) {</span>
+<span class="fc" id="L407">            throw new Exception(&quot;Số tiền không hợp lệ&quot;);</span>
+<span class="fc" id="L408">        }</span>
+<span class="fc bfc" id="L409" title="All 2 branches covered.">        if (amount.signum() &lt; 0) throw new Exception(&quot;Số tiền không được âm&quot;);</span>
+<span class="fc bfc" id="L410" title="All 2 branches covered.">        if (amount.compareTo(MAX_MONEY) &gt; 0) throw new Exception(&quot;Số tiền quá lớn&quot;);</span>
+<span class="fc" id="L411">        return amount;</span>
+    }
+
+    // Hàm phụ trợ parse chuỗi giờ (vd: &quot;14:30&quot;) sang LocalTime
+    private LocalTime parseTime(Object value) throws Exception {
+<span class="pc bpc" id="L416" title="2 of 4 branches missed.">        if (value == null || value.toString().isBlank()) return null;</span>
+        try {
+<span class="fc" id="L418">            return LocalTime.parse(value.toString().trim());</span>
+<span class="fc" id="L419">        } catch (DateTimeParseException e) {</span>
+<span class="fc" id="L420">            throw new Exception(&quot;Định dạng giờ không hợp lệ (Cần HH:mm)&quot;);</span>
+        }
+    }
+
+    /**
+     * Sắp xếp lại lịch trình sau khi kéo thả: đổi thứ tự trong một ngày và/hoặc chuyển địa điểm sang ngày khác.
+     * Mọi ngày và địa điểm phải thuộc CÙNG một chuyến đi mà người dùng có quyền chỉnh sửa.
+     * Địa điểm đang ở ngày được gửi nhưng không có trong danh sách (vd. vừa được người khác thêm)
+     * được giữ lại và xếp cuối ngày, không bị mất.
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void reorderItinerary(ItineraryOrderRequest request, String userEmail) throws Exception {
+<span class="pc bpc" id="L432" title="1 of 6 branches missed.">        if (request == null || request.days() == null || request.days().isEmpty()) {</span>
+<span class="fc" id="L433">            throw new Exception(&quot;Thiếu thứ tự lịch trình cần lưu&quot;);</span>
+        }
+<span class="pc bpc" id="L435" title="1 of 2 branches missed.">        if (request.days().size() &gt; TripService.MAX_TRIP_DAYS) {</span>
+<span class="nc" id="L436">            throw new Exception(&quot;Quá nhiều ngày trong một lần sắp xếp&quot;);</span>
+        }
+
+        // 1. Nạp các ngày và kiểm tra cùng chuyến đi + quyền chỉnh sửa.
+<span class="fc" id="L440">        Map&lt;Long, TripDay&gt; days = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L441">        Trip trip = null;</span>
+<span class="fc bfc" id="L442" title="All 2 branches covered.">        for (ItineraryOrderRequest.DayOrder order : request.days()) {</span>
+<span class="pc bpc" id="L443" title="2 of 4 branches missed.">            if (order == null || order.dayId() == null) throw new Exception(&quot;Thiếu ID ngày&quot;);</span>
+<span class="fc" id="L444">            TripDay day = tripDayRepository.findById(order.dayId())</span>
+<span class="pc" id="L445">                    .orElseThrow(() -&gt; new Exception(&quot;Không tìm thấy ngày trong lịch trình&quot;));</span>
+<span class="fc bfc" id="L446" title="All 2 branches covered.">            if (trip == null) {</span>
+<span class="fc" id="L447">                trip = day.getTrip();</span>
+<span class="fc" id="L448">                accessService.requireEdit(trip, userEmail);</span>
+<span class="fc bfc" id="L449" title="All 2 branches covered.">            } else if (!Objects.equals(trip.getId(), day.getTrip().getId())) {</span>
+<span class="fc" id="L450">                throw new Exception(&quot;Các ngày không thuộc cùng một chuyến đi&quot;);</span>
+            }
+<span class="fc" id="L452">            days.put(day.getId(), day);</span>
+<span class="fc" id="L453">        }</span>
+
+        // 2. Gán ngày + thứ tự mới cho từng địa điểm được gửi lên.
+<span class="fc" id="L456">        Set&lt;Long&gt; seen = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L457">        List&lt;String&gt; movedLabels = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L458">        TripDay lastTargetDay = null;</span>
+<span class="fc bfc" id="L459" title="All 2 branches covered.">        for (ItineraryOrderRequest.DayOrder order : request.days()) {</span>
+<span class="fc" id="L460">            TripDay targetDay = days.get(order.dayId());</span>
+<span class="pc bpc" id="L461" title="1 of 2 branches missed.">            List&lt;Long&gt; ids = order.destinationIds() == null ? List.of() : order.destinationIds();</span>
+<span class="fc" id="L462">            int index = 0;</span>
+<span class="fc bfc" id="L463" title="All 2 branches covered.">            for (Long destinationId : ids) {</span>
+<span class="pc bpc" id="L464" title="1 of 4 branches missed.">                if (destinationId == null || !seen.add(destinationId)) {</span>
+<span class="fc" id="L465">                    throw new Exception(&quot;Danh sách địa điểm bị trùng hoặc không hợp lệ&quot;);</span>
+                }
+<span class="fc" id="L467">                TripDestination dest = tripDestinationRepository.findById(destinationId)</span>
+<span class="pc" id="L468">                        .orElseThrow(() -&gt; new Exception(&quot;Không tìm thấy địa điểm trong lịch trình&quot;));</span>
+<span class="fc" id="L469">                TripDay currentDay = dest.getTripDay();</span>
+<span class="fc bfc" id="L470" title="All 2 branches covered.">                if (!Objects.equals(currentDay.getTrip().getId(), trip.getId())) {</span>
+<span class="fc" id="L471">                    throw new Exception(&quot;Địa điểm không thuộc chuyến đi này&quot;);</span>
+                }
+<span class="fc bfc" id="L473" title="All 2 branches covered.">                if (!Objects.equals(currentDay.getId(), targetDay.getId())) {</span>
+<span class="pc bpc" id="L474" title="1 of 2 branches missed.">                    if (currentDay.getDestinations() != null) currentDay.getDestinations().remove(dest);</span>
+<span class="pc bpc" id="L475" title="1 of 2 branches missed.">                    if (targetDay.getDestinations() != null) targetDay.getDestinations().add(dest);</span>
+<span class="fc" id="L476">                    dest.setTripDay(targetDay);</span>
+<span class="fc" id="L477">                    movedLabels.add(dest.getPlaceName());</span>
+<span class="fc" id="L478">                    lastTargetDay = targetDay;</span>
+                }
+<span class="fc" id="L480">                dest.setOrderIndex(index++);</span>
+<span class="fc" id="L481">            }</span>
+<span class="fc" id="L482">        }</span>
+
+        // 3. Địa điểm còn lại trong các ngày được gửi nhưng không có trong danh sách -&gt; xếp cuối, giữ thứ tự cũ.
+<span class="fc bfc" id="L485" title="All 2 branches covered.">        for (ItineraryOrderRequest.DayOrder order : request.days()) {</span>
+<span class="fc" id="L486">            TripDay day = days.get(order.dayId());</span>
+<span class="pc bpc" id="L487" title="1 of 2 branches missed.">            if (day.getDestinations() == null) continue;</span>
+<span class="pc bpc" id="L488" title="1 of 2 branches missed.">            int next = order.destinationIds() == null ? 0 : order.destinationIds().size();</span>
+<span class="fc" id="L489">            List&lt;TripDestination&gt; leftovers = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L490" title="All 2 branches covered.">            for (TripDestination dest : day.getDestinations()) {</span>
+<span class="fc bfc" id="L491" title="All 2 branches covered.">                if (!seen.contains(dest.getId())) leftovers.add(dest);</span>
+<span class="fc" id="L492">            }</span>
+<span class="fc" id="L493">            leftovers.sort(Comparator.comparing(TripDestination::getOrderIndex,</span>
+<span class="fc" id="L494">                    Comparator.nullsLast(Comparator.naturalOrder())));</span>
+<span class="fc bfc" id="L495" title="All 2 branches covered.">            for (TripDestination dest : leftovers) dest.setOrderIndex(next++);</span>
+<span class="fc" id="L496">        }</span>
+
+<span class="fc" id="L498">        tripDestinationRepository.flush();</span>
+
+        // 4. Lịch sử thao tác.
+<span class="pc bpc" id="L501" title="1 of 4 branches missed.">        if (movedLabels.size() == 1 &amp;&amp; lastTargetDay != null) {</span>
+<span class="fc" id="L502">            activityService.log(trip, userEmail, TripActivityService.DESTINATION_MOVED,</span>
+<span class="fc" id="L503">                    &quot;DESTINATION&quot;, null, movedLabels.get(0), &quot;Day &quot; + lastTargetDay.getDayNumber());</span>
+<span class="pc bpc" id="L504" title="1 of 2 branches missed.">        } else if (!movedLabels.isEmpty()) {</span>
+<span class="nc" id="L505">            activityService.logCoalesced(trip, userEmail, TripActivityService.ITINERARY_REORDERED,</span>
+<span class="nc" id="L506">                    &quot;TRIP&quot;, trip.getId(), null, movedLabels.size() + &quot; địa điểm&quot;);</span>
+        } else {
+<span class="fc" id="L508">            TripDay only = days.get(request.days().get(0).dayId());</span>
+<span class="fc" id="L509">            activityService.logCoalesced(trip, userEmail, TripActivityService.ITINERARY_REORDERED,</span>
+<span class="fc" id="L510">                    &quot;DAY&quot;, only.getId(), null, &quot;Day &quot; + only.getDayNumber());</span>
+        }
+<span class="fc" id="L512">    }</span>
+
+<span class="fc" id="L514">    private static final java.util.regex.Pattern TIME_RANGE_INPUT =</span>
+<span class="fc" id="L515">            java.util.regex.Pattern.compile(&quot;^(\\d{1,2}):(\\d{2})(?:\\s*-\\s*(\\d{1,2}):(\\d{2}))?$&quot;);</span>
+
+    /** Kiểm tra ô giờ &quot;HH:mm&quot; hoặc &quot;HH:mm - HH:mm&quot; (giờ hợp lệ, kết thúc sau bắt đầu). Trống -&gt; null. */
+    static String validateTimeRange(String raw) throws Exception {
+<span class="fc bfc" id="L519" title="All 4 branches covered.">        if (raw == null || raw.isBlank()) return null;</span>
+<span class="fc" id="L520">        String value = raw.trim();</span>
+<span class="fc" id="L521">        java.util.regex.Matcher m = TIME_RANGE_INPUT.matcher(value);</span>
+<span class="fc bfc" id="L522" title="All 2 branches covered.">        if (!m.matches()) throw new Exception(&quot;Giờ không hợp lệ (dạng 08:00 hoặc 08:00 - 10:00)&quot;);</span>
+<span class="fc" id="L523">        int start = clockMinutes(m.group(1), m.group(2));</span>
+<span class="fc bfc" id="L524" title="All 2 branches covered.">        if (m.group(3) != null) {</span>
+<span class="fc" id="L525">            int end = clockMinutes(m.group(3), m.group(4));</span>
+<span class="fc bfc" id="L526" title="All 2 branches covered.">            if (end &lt;= start) throw new Exception(&quot;Giờ kết thúc phải sau giờ bắt đầu&quot;);</span>
+        }
+<span class="fc" id="L528">        return value;</span>
+    }
+
+    private static int clockMinutes(String h, String m) throws Exception {
+<span class="fc" id="L532">        int hour = Integer.parseInt(h), minute = Integer.parseInt(m);</span>
+<span class="fc bfc" id="L533" title="All 4 branches covered.">        if (hour &gt; 23 || minute &gt; 59) throw new Exception(&quot;Giờ không hợp lệ&quot;);</span>
+<span class="fc" id="L534">        return hour * 60 + minute;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,92 @@
+# TC-NFR-003: quét OWASP ZAP (Automation Framework) trên backend kiểm thử. Sinh bởi run-zap-scan.sh:
+# http://localhost:8081, <jwt-da-an>, 1, 1, 1, D:/MY DOCUMENTS/4th_year/TLCN/TravelPlatform-Backend/nfr/zap/reports được thay trước khi chạy.
+env:
+  contexts:
+    - name: travelplatform-api
+      urls:
+        - http://localhost:8081/api/
+      includePaths:
+        - "http://localhost:8081/api/.*"
+      excludePaths:
+        - "http://localhost:8081/api/auth/.*"        # tránh tự khóa tài khoản bởi bộ giới hạn đăng nhập
+        - ".*/logout.*"
+  parameters:
+    failOnError: true
+    progressToStdout: true
+jobs:
+  - type: replacer
+    parameters:
+      deleteAllRules: true
+    rules:
+      - description: Gắn JWT của user_a vào mọi yêu cầu
+        matchType: req_header
+        matchString: Authorization
+        matchRegex: false
+        replacementString: "Bearer <jwt-da-an>"
+  # Báo động giả đã xác minh (lần quét 09/12/2026): rule 6 Path Traversal, độ tin cậy Low, ZAP gửi tên đoạn cuối URL
+  # ("destinations", "profile") làm giá trị itemType / username và thấy phản hồi khác giá trị ngẫu nhiên. Nguyên nhân là
+  # kiểm tra dữ liệu (giá trị hợp lệ → 200, sai → 400); backend không đọc/ghi tệp theo tham số nào (không dùng File/Path).
+  # Cùng lần quét phát hiện lỗi thật BUG-8 (itemType > 30 ký tự gây lỗi CSDL) – đã sửa, hồi quy TC-ITIN-049.
+  - type: alertFilter
+    alertFilters:
+      - ruleId: 6
+        newRisk: "False Positive"
+        url: "http://localhost:8081/api/(trips/days/[0-9]+/destinations|users/profile)"
+        urlRegex: true
+        parameter: "itemType|username"
+        parameterRegex: true
+  - type: requestor
+    requests:
+      - { url: "http://localhost:8081/api/trips/my-trips", method: GET }
+      - { url: "http://localhost:8081/api/trips/1", method: GET }
+      - { url: "http://localhost:8081/api/trips/1/members", method: GET }
+      - { url: "http://localhost:8081/api/trips/1/invitations", method: GET }
+      - { url: "http://localhost:8081/api/trips/1/share-links", method: GET }
+      - { url: "http://localhost:8081/api/trips/user/user_a", method: GET }
+      - { url: "http://localhost:8081/api/v1/places/search?q=cafe&destination=Da%20Lat", method: GET }
+      - { url: "http://localhost:8081/api/posts?page=0&size=10", method: GET }
+      - { url: "http://localhost:8081/api/posts/1", method: GET }
+      - { url: "http://localhost:8081/api/users/profile", method: GET }
+      - { url: "http://localhost:8081/api/invitations/mine", method: GET }
+      - url: "http://localhost:8081/api/trips"
+        method: POST
+        headers: ["Content-Type: application/json"]
+        data: '{"title":"ZAP","destination":"Hue","startDate":"2027-12-01","endDate":"2027-12-02"}'
+      - url: "http://localhost:8081/api/trips/days/1/destinations"
+        method: POST
+        headers: ["Content-Type: application/json"]
+        data: '{"placeName":"ZAP point","latitude":16.46,"longitude":107.59,"itemType":"OTHER"}'
+      - url: "http://localhost:8081/api/trips/1/invitations"
+        method: POST
+        headers: ["Content-Type: application/json"]
+        data: '{"emails":["user.e@example.com"],"role":"VIEWER"}'
+      - url: "http://localhost:8081/api/reports"
+        method: POST
+        headers: ["Content-Type: application/json"]
+        data: '{"targetType":"POST","targetId":1,"reasonCode":"SPAM"}'
+      - url: "http://localhost:8081/api/users/profile"
+        method: PUT
+        headers: ["Content-Type: application/json"]
+        data: '{"fullName":"Nguoi dung A","username":"user_a"}'
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+  - type: activeScan
+    parameters:
+      context: travelplatform-api
+      maxRuleDurationInMins: 2
+      maxScanDurationInMins: 20
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: "D:/MY DOCUMENTS/4th_year/TLCN/TravelPlatform-Backend/nfr/zap/reports"
+      reportFile: zap-report.html
+      reportTitle: "TravelPlatform – OWASP ZAP (TC-NFR-003)"
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: "D:/MY DOCUMENTS/4th_year/TLCN/TravelPlatform-Backend/nfr/zap/reports"
+      reportFile: zap-report.json

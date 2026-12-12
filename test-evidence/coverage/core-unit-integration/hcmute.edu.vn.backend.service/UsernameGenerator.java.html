@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UsernameGenerator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Backend</a> &gt; <a href="index.source.html" class="el_package">hcmute.edu.vn.backend.service</a> &gt; <span class="el_source">UsernameGenerator.java</span></div><h1>UsernameGenerator.java</h1><pre class="source lang-java linenums">package hcmute.edu.vn.backend.service;
+
+import java.security.SecureRandom;
+import java.util.Locale;
+import java.util.function.Predicate;
+
+/**
+ * Tạo username từ email, luôn khớp CHECK của bảng users:
+ *   ^[a-z0-9][a-z0-9._-]{1,8}[a-z0-9]$   (3-10 ký tự, đầu và cuối là chữ/số)
+ *
+ * Ví dụ: tranhuuloc05@gmail.com -&gt; tranhuuloc; trùng thì tranhuulo1, tranhuulo2...
+ */
+final class UsernameGenerator {
+
+    static final int MIN_LENGTH = 3;
+    static final int MAX_LENGTH = 10;
+    private static final int MAX_COUNTER = 99;
+    private static final String ALNUM = &quot;abcdefghijklmnopqrstuvwxyz0123456789&quot;;
+<span class="fc" id="L19">    private static final SecureRandom RANDOM = new SecureRandom();</span>
+
+    private UsernameGenerator() {}
+
+    /** Phần trước @, chữ thường, chỉ giữ a-z 0-9 . _ - ; luôn trả về chuỗi hợp lệ 3-10 ký tự. */
+    static String baseFromEmail(String email) {
+<span class="pc bpc" id="L25" title="1 of 2 branches missed.">        String local = email == null ? &quot;&quot; : email;</span>
+<span class="fc" id="L26">        int at = local.indexOf('@');</span>
+<span class="fc bfc" id="L27" title="All 2 branches covered.">        if (at &gt;= 0) local = local.substring(0, at);</span>
+
+<span class="fc" id="L29">        String base = trimEdges(local.toLowerCase(Locale.ROOT).replaceAll(&quot;[^a-z0-9._-]&quot;, &quot;&quot;));</span>
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        if (base.length() &gt; MAX_LENGTH) {</span>
+<span class="fc" id="L31">            base = trimEdges(base.substring(0, MAX_LENGTH));</span>
+        }
+<span class="fc bfc" id="L33" title="All 2 branches covered.">        if (base.isEmpty()) {</span>
+<span class="fc" id="L34">            base = &quot;user&quot;;</span>
+        }
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        if (base.length() &lt; MIN_LENGTH) {</span>
+            // Thiếu ký tự thì nối số (giống cách làm cũ: &quot;ab&quot; -&gt; &quot;ab123&quot;)
+<span class="fc" id="L38">            base = (base + &quot;123&quot;).substring(0, Math.min(MAX_LENGTH, base.length() + 3));</span>
+        }
+<span class="fc" id="L40">        return base;</span>
+    }
+
+    /** base + số đếm, tự cắt bớt base cho vừa 10 ký tự. */
+    static String withSuffix(String base, int n) {
+<span class="fc" id="L45">        String suffix = String.valueOf(n);</span>
+<span class="fc" id="L46">        int keep = Math.max(1, MAX_LENGTH - suffix.length());</span>
+<span class="pc bpc" id="L47" title="1 of 2 branches missed.">        String head = base.length() &gt; keep ? base.substring(0, keep) : base;</span>
+<span class="fc" id="L48">        head = trimEdges(head);</span>
+<span class="pc bpc" id="L49" title="1 of 2 branches missed.">        if (head.isEmpty()) head = &quot;u&quot;;</span>
+<span class="fc" id="L50">        String candidate = head + suffix;</span>
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">        while (candidate.length() &lt; MIN_LENGTH) candidate = candidate + &quot;0&quot;;</span>
+<span class="fc" id="L52">        return candidate;</span>
+    }
+
+    /** Thử base, rồi base1..base99, cuối cùng là hậu tố ngẫu nhiên. Trả null nếu vẫn không tìm được. */
+    static String unique(String email, Predicate&lt;String&gt; exists) {
+<span class="fc" id="L57">        String base = baseFromEmail(email);</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        if (!exists.test(base)) return base;</span>
+
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">        for (int i = 1; i &lt;= MAX_COUNTER; i++) {</span>
+<span class="fc" id="L61">            String candidate = withSuffix(base, i);</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">            if (!exists.test(candidate)) return candidate;</span>
+        }
+<span class="nc bnc" id="L64" title="All 2 branches missed.">        for (int attempt = 0; attempt &lt; 20; attempt++) {</span>
+<span class="nc" id="L65">            StringBuilder sb = new StringBuilder();</span>
+<span class="nc bnc" id="L66" title="All 2 branches missed.">            for (int i = 0; i &lt; 4; i++) sb.append(ALNUM.charAt(RANDOM.nextInt(ALNUM.length())));</span>
+<span class="nc" id="L67">            String head = trimEdges(base.substring(0, Math.min(base.length(), MAX_LENGTH - 4)));</span>
+<span class="nc bnc" id="L68" title="All 2 branches missed.">            String candidate = (head.isEmpty() ? &quot;u&quot; : head) + sb;</span>
+<span class="nc bnc" id="L69" title="All 2 branches missed.">            if (!exists.test(candidate)) return candidate;</span>
+        }
+<span class="nc" id="L71">        return null;</span>
+    }
+
+    static boolean isValid(String username) {
+<span class="nc bnc" id="L75" title="All 4 branches missed.">        return username != null &amp;&amp; username.matches(&quot;^[a-z0-9][a-z0-9._-]{1,8}[a-z0-9]$&quot;);</span>
+    }
+
+    /** Bỏ . _ - ở đầu và cuối (DB bắt đầu và kết thúc phải là chữ hoặc số). */
+    private static String trimEdges(String s) {
+<span class="fc" id="L80">        int start = 0;</span>
+<span class="fc" id="L81">        int end = s.length();</span>
+<span class="pc bpc" id="L82" title="1 of 4 branches missed.">        while (start &lt; end &amp;&amp; !isAlnum(s.charAt(start))) start++;</span>
+<span class="pc bpc" id="L83" title="1 of 4 branches missed.">        while (end &gt; start &amp;&amp; !isAlnum(s.charAt(end - 1))) end--;</span>
+<span class="fc" id="L84">        return s.substring(start, end);</span>
+    }
+
+    private static boolean isAlnum(char c) {
+<span class="pc bpc" id="L88" title="3 of 8 branches missed.">        return (c &gt;= 'a' &amp;&amp; c &lt;= 'z') || (c &gt;= '0' &amp;&amp; c &lt;= '9');</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

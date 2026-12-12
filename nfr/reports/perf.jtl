@@ -1,0 +1,903 @@
+timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect
+1796801151724,260,Chuẩn bị – đăng nhập,200,,Chuẩn bị 1-1,text,true,,653,232,1,1,http://localhost:8081/api/auth/login,246,0,65
+1796801152044,85,Chuẩn bị – lấy chuyến đi,200,,Chuẩn bị 1-1,text,true,,6828,302,1,1,http://localhost:8081/api/trips/my-trips,84,0,1
+1796801153422,31,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,1,1,http://localhost:8081/api/trips/my-trips,31,0,2
+1796801153455,32,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,1,1,http://localhost:8081/api/trips/20,32,0,2
+1796801153489,187,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,1,1,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,186,0,2
+1796801153679,40,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,1,1,http://localhost:8081/api/trips/my-trips,39,0,2
+1796801153721,53,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,1,1,http://localhost:8081/api/trips/20,52,0,3
+1796801153776,69,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,1,1,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,69,0,3
+1796801153847,32,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,1,1,http://localhost:8081/api/trips/my-trips,31,0,2
+1796801153880,37,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,1,1,http://localhost:8081/api/trips/20,36,0,2
+1796801153925,34,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,2,2,http://localhost:8081/api/trips/my-trips,33,0,2
+1796801153919,61,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,2,2,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,60,0,3
+1796801153959,32,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,2,2,http://localhost:8081/api/trips/20,32,0,2
+1796801153981,32,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,2,2,http://localhost:8081/api/trips/my-trips,32,0,3
+1796801154015,26,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,2,2,http://localhost:8081/api/trips/20,26,0,2
+1796801153993,54,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,2,2,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,53,0,2
+1796801154048,31,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,2,2,http://localhost:8081/api/trips/my-trips,31,0,1
+1796801154043,57,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,2,2,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,56,0,2
+1796801154081,31,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,2,2,http://localhost:8081/api/trips/20,30,0,2
+1796801154101,33,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,2,2,http://localhost:8081/api/trips/my-trips,33,0,2
+1796801154135,33,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,2,2,http://localhost:8081/api/trips/20,32,0,2
+1796801154112,63,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,2,2,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,63,0,2
+1796801154176,26,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,2,2,http://localhost:8081/api/trips/my-trips,26,0,2
+1796801154169,51,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,2,2,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,50,0,2
+1796801154203,28,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,2,2,http://localhost:8081/api/trips/20,27,0,1
+1796801154221,26,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,2,2,http://localhost:8081/api/trips/my-trips,25,0,2
+1796801154248,29,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,2,2,http://localhost:8081/api/trips/20,28,0,1
+1796801154232,50,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,2,2,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,50,0,2
+1796801154283,22,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,2,2,http://localhost:8081/api/trips/my-trips,21,0,2
+1796801154278,51,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,2,2,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,51,0,2
+1796801154306,28,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,2,2,http://localhost:8081/api/trips/20,28,0,2
+1796801154330,39,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,2,2,http://localhost:8081/api/trips/my-trips,39,0,2
+1796801154335,61,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,2,2,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,61,0,2
+1796801154370,32,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,2,2,http://localhost:8081/api/trips/20,30,0,3
+1796801154397,47,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,3,3,http://localhost:8081/api/trips/my-trips,47,0,2
+1796801154403,56,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,3,3,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,56,0,2
+1796801154428,41,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,3,3,http://localhost:8081/api/trips/my-trips,41,0,2
+1796801154445,37,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,3,3,http://localhost:8081/api/trips/20,37,0,2
+1796801154460,32,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,3,3,http://localhost:8081/api/trips/my-trips,32,0,3
+1796801154471,35,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,3,3,http://localhost:8081/api/trips/20,34,0,3
+1796801154493,31,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,3,3,http://localhost:8081/api/trips/20,30,0,2
+1796801154484,54,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,3,3,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,53,0,2
+1796801154507,42,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,3,3,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,42,0,2
+1796801154539,38,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,3,3,http://localhost:8081/api/trips/my-trips,38,0,1
+1796801154551,34,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,3,3,http://localhost:8081/api/trips/my-trips,33,0,2
+1796801154525,65,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,3,3,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,64,0,1
+1796801154578,35,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,3,3,http://localhost:8081/api/trips/20,35,0,2
+1796801154591,29,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,3,3,http://localhost:8081/api/trips/my-trips,28,0,2
+1796801154586,40,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,3,3,http://localhost:8081/api/trips/20,39,0,3
+1796801154621,41,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,3,3,http://localhost:8081/api/trips/20,40,0,2
+1796801154614,67,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,3,3,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,66,0,2
+1796801154627,70,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,3,3,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,69,0,3
+1796801154682,40,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,3,3,http://localhost:8081/api/trips/my-trips,39,0,2
+1796801154663,62,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,3,3,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,61,0,2
+1796801154698,39,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,3,3,http://localhost:8081/api/trips/my-trips,38,0,2
+1796801154726,33,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,3,3,http://localhost:8081/api/trips/my-trips,32,0,3
+1796801154723,39,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,3,3,http://localhost:8081/api/trips/20,39,0,3
+1796801154738,39,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,3,3,http://localhost:8081/api/trips/20,39,0,2
+1796801154760,42,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,3,3,http://localhost:8081/api/trips/20,42,0,2
+1796801154763,62,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,3,3,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,62,0,3
+1796801154778,62,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,3,3,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,62,0,2
+1796801154826,25,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,3,3,http://localhost:8081/api/trips/my-trips,25,0,2
+1796801154804,58,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,3,3,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,56,0,2
+1796801154842,31,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,3,3,http://localhost:8081/api/trips/my-trips,30,0,2
+1796801154852,40,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,3,3,http://localhost:8081/api/trips/20,39,0,2
+1796801154863,36,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,3,3,http://localhost:8081/api/trips/my-trips,35,0,3
+1796801154875,40,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,3,3,http://localhost:8081/api/trips/20,40,0,2
+1796801154900,44,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,43,0,2
+1796801154923,42,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,41,0,3
+1796801154893,72,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,71,0,2
+1796801154966,26,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,25,0,1
+1796801154916,77,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,77,0,3
+1796801154966,29,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,29,0,1
+1796801154945,55,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,54,0,1
+1796801154994,25,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,25,0,1
+1796801154993,32,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,32,0,1
+1796801155001,30,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,30,0,2
+1796801155020,34,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,33,0,2
+1796801154996,58,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,58,0,2
+1796801155032,31,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,31,0,2
+1796801155055,29,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,29,0,2
+1796801155026,59,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,59,0,2
+1796801155086,25,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,24,0,2
+1796801155085,29,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,28,0,2
+1796801155055,61,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,60,0,2
+1796801155064,57,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,57,0,2
+1796801155117,29,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,29,0,3
+1796801155112,37,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,37,0,3
+1796801155123,27,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,27,0,2
+1796801155147,27,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,26,0,2
+1796801155115,63,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,62,0,2
+1796801155151,27,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,26,0,2
+1796801155178,21,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,21,0,2
+1796801155150,54,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,54,0,2
+1796801155175,45,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,45,0,2
+1796801155206,25,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,25,0,2
+1796801155200,31,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,31,0,1
+1796801155179,56,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,55,0,1
+1796801155221,30,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,30,0,3
+1796801155232,35,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,34,0,2
+1796801155236,32,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,31,0,1
+1796801155252,33,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,33,0,2
+1796801155232,66,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,65,0,2
+1796801155268,31,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,31,0,2
+1796801155299,25,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,24,0,2
+1796801155267,58,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,58,0,2
+1796801155286,58,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,58,0,2
+1796801155327,27,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,26,0,1
+1796801155300,56,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,55,0,2
+1796801155325,34,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,33,0,1
+1796801155346,28,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,27,0,2
+1796801155357,25,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,25,0,1
+1796801155355,33,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,32,0,2
+1796801155375,33,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,32,0,2
+1796801155383,34,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,33,0,2
+1796801155359,59,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,58,0,2
+1796801155390,59,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,58,0,2
+1796801155418,33,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,32,0,2
+1796801155428,38,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,37,0,2
+1796801155409,58,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,57,0,2
+1796801155418,60,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,60,0,2
+1796801155450,31,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,28,0,2
+1796801155451,32,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,31,0,2
+1796801155468,33,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,32,0,1
+1796801155467,38,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,37,0,2
+1796801155480,34,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,34,0,2
+1796801155482,42,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,41,0,2
+1796801155502,40,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,39,0,3
+1796801155485,60,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,59,0,3
+1796801155516,49,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,48,0,3
+1796801155546,29,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,28,0,1
+1796801155506,70,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,70,0,3
+1796801155525,58,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,58,0,3
+1796801155577,26,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,26,0,2
+1796801155544,59,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,59,0,3
+1796801155576,34,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,33,0,3
+1796801155584,26,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,25,0,2
+1796801155566,66,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,65,0,1
+1796801155604,29,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,29,0,2
+1796801155604,32,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,31,0,2
+1796801155611,30,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,30,0,1
+1796801155633,27,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,26,0,1
+1796801155634,31,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,30,0,2
+1796801155611,55,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,55,0,1
+1796801155636,33,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,32,0,2
+1796801155642,35,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,34,0,2
+1796801155667,29,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,28,0,1
+1796801155660,36,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,35,0,2
+1796801155670,29,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,28,0,2
+1796801155678,32,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,32,0,2
+1796801155697,35,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,34,0,2
+1796801155666,67,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,67,0,1
+1796801155700,34,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,33,0,2
+1796801155711,36,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,36,0,2
+1796801155697,62,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,61,0,2
+1796801155734,30,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,30,0,2
+1796801155760,32,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,31,0,2
+1796801155765,35,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,34,0,2
+1796801155733,69,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,68,0,2
+1796801155734,75,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,74,0,2
+1796801155748,70,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,70,0,3
+1796801155803,33,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,33,0,2
+1796801155792,44,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,44,0,3
+1796801155810,36,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,35,0,3
+1796801155819,33,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,32,0,2
+1796801155837,32,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,32,0,2
+1796801155801,69,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,68,0,3
+1796801155846,30,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,30,0,2
+1796801155853,31,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,30,0,1
+1796801155837,57,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,57,0,2
+1796801155871,29,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,29,0,1
+1796801155895,27,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,27,0,2
+1796801155870,60,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,60,0,2
+1796801155901,32,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,32,0,1
+1796801155877,64,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,64,0,2
+1796801155885,60,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,59,0,2
+1796801155925,34,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,33,0,2
+1796801155931,32,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,31,0,2
+1796801155924,39,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,39,0,2
+1796801155943,34,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,34,0,2
+1796801155946,36,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,35,0,2
+1796801155960,34,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,34,0,3
+1796801155964,32,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,32,0,2
+1796801155934,64,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,63,0,3
+1796801155978,38,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,37,0,2
+1796801155982,38,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,38,0,3
+1796801155964,61,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,60,0,2
+1796801155999,36,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,36,0,2
+1796801156027,28,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,27,0,2
+1796801155995,66,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,66,0,2
+1796801155997,64,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,63,0,2
+1796801156037,31,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,31,0,2
+1796801156017,58,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,58,0,2
+1796801156021,64,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,63,0,3
+1796801156056,39,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,38,0,1
+1796801156062,34,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,34,0,2
+1796801156062,34,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,34,0,2
+1796801156077,28,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,27,0,2
+1796801156086,28,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,28,0,2
+1796801156097,28,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,28,0,2
+1796801156097,28,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,28,0,2
+1796801156070,63,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,62,0,3
+1796801156106,32,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,31,0,2
+1796801156096,45,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,44,0,2
+1796801156115,36,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,35,0,2
+1796801156134,28,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,28,0,2
+1796801156142,26,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,25,0,2
+1796801156139,40,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,40,0,2
+1796801156126,60,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,60,0,3
+1796801156126,62,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,61,0,3
+1796801156163,30,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,30,0,2
+1796801156168,30,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,30,0,2
+1796801156151,59,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,59,0,2
+1796801156180,33,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,32,0,2
+1796801156187,29,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,28,0,3
+1796801156189,27,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,26,0,2
+1796801156211,25,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,25,0,2
+1796801156213,25,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,25,0,2
+1796801156194,47,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,46,0,2
+1796801156216,26,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,25,0,2
+1796801156216,29,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,28,0,2
+1796801156199,56,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,55,0,3
+1796801156242,22,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,21,0,1
+1796801156236,30,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,30,0,2
+1796801156239,38,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,37,0,2
+1796801156256,28,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,28,0,2
+1796801156245,55,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,55,0,2
+1796801156264,36,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,36,0,2
+1796801156242,65,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,64,0,3
+1796801156280,42,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,41,0,3
+1796801156267,57,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,56,0,2
+1796801156285,41,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,40,0,2
+1796801156301,38,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,37,0,2
+1796801156309,44,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,43,0,3
+1796801156301,57,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,56,0,2
+1796801156325,36,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,35,0,3
+1796801156324,51,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,50,0,3
+1796801156327,57,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,57,0,2
+1796801156340,55,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,54,0,3
+1796801156359,42,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,41,0,2
+1796801156362,41,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,40,0,4
+1796801156354,49,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,48,0,3
+1796801156385,32,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,31,0,3
+1796801156375,51,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,51,0,3
+1796801156402,35,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,35,0,2
+1796801156404,44,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,44,0,1
+1796801156404,46,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,46,0,1
+1796801156396,57,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,57,0,2
+1796801156417,36,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,36,0,2
+1796801156424,30,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,30,0,3
+1796801156428,32,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,31,0,2
+1796801156455,30,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,29,0,2
+1796801156450,35,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,34,0,2
+1796801156452,33,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,32,0,2
+1796801156455,35,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,34,0,2
+1796801156462,41,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,39,0,2
+1796801156438,66,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,65,0,2
+1796801156454,60,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,59,0,3
+1796801156486,37,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,36,0,2
+1796801156486,37,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,36,0,3
+1796801156486,44,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,44,0,2
+1796801156504,32,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,32,0,2
+1796801156515,33,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,32,0,3
+1796801156491,61,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,61,0,3
+1796801156504,59,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,59,0,2
+1796801156524,45,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,45,0,2
+1796801156538,32,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,31,0,2
+1796801156553,27,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,26,0,2
+1796801156548,33,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,32,0,2
+1796801156524,57,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,56,0,2
+1796801156532,51,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,50,0,2
+1796801156564,33,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,32,0,2
+1796801156570,32,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,32,0,2
+1796801156582,27,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,27,0,1
+1796801156584,28,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,27,0,2
+1796801156581,32,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,32,0,2
+1796801156570,55,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,55,0,2
+1796801156581,47,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,47,0,2
+1796801156596,36,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,35,0,2
+1796801156602,36,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,36,0,3
+1796801156609,34,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,33,0,3
+1796801156612,31,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,30,0,2
+1796801156613,40,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,40,0,2
+1796801156625,32,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,31,0,3
+1796801156628,29,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,29,0,3
+1796801156655,25,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,25,0,2
+1796801156658,24,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,23,0,1
+1796801156658,24,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,23,0,1
+1796801156640,47,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,47,0,2
+1796801156644,49,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,49,0,2
+1796801156633,60,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,60,0,2
+1796801156644,52,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,51,0,2
+1796801156681,34,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,34,0,2
+1796801156688,27,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,27,0,2
+1796801156697,28,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,28,0,2
+1796801156694,31,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,31,0,3
+1796801156694,31,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,31,0,3
+1796801156682,57,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,56,0,2
+1796801156682,58,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,58,0,2
+1796801156716,35,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,34,0,2
+1796801156726,32,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,31,0,2
+1796801156726,32,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,31,0,2
+1796801156726,32,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,31,0,2
+1796801156740,30,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,29,0,2
+1796801156741,29,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,28,0,2
+1796801156716,55,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,55,0,2
+1796801156772,19,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,19,0,1
+1796801156771,22,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,22,0,1
+1796801156771,22,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,22,0,1
+1796801156758,44,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,44,0,2
+1796801156751,51,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,51,0,2
+1796801156758,44,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,44,0,2
+1796801156758,53,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,53,0,2
+1796801156791,28,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,27,0,2
+1796801156803,24,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,23,0,1
+1796801156803,24,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,23,0,1
+1796801156803,24,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,23,0,1
+1796801156812,26,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,25,0,2
+1796801156794,57,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,57,0,1
+1796801156794,57,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,57,0,1
+1796801156827,29,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,28,0,2
+1796801156827,29,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,28,0,2
+1796801156827,29,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,28,0,2
+1796801156839,31,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,30,0,2
+1796801156852,28,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,27,0,2
+1796801156852,28,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,27,0,2
+1796801156820,60,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,60,0,2
+1796801156857,44,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,44,0,1
+1796801156881,21,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,21,0,1
+1796801156881,24,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,24,0,1
+1796801156881,25,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,25,0,1
+1796801156857,50,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,50,0,1
+1796801156857,56,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,56,0,1
+1796801156870,57,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,57,0,2
+1796801156902,28,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,28,0,2
+1796801156908,22,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,22,0,1
+1796801156903,33,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,33,0,1
+1796801156914,29,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,28,0,2
+1796801156925,27,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,27,0,3
+1796801156928,24,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,24,0,2
+1796801156931,29,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,28,0,2
+1796801156931,29,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,28,0,2
+1796801156906,59,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,58,0,2
+1796801156907,58,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,57,0,2
+1796801156944,28,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,27,0,1
+1796801156953,27,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,27,0,2
+1796801156953,28,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,28,0,2
+1796801156966,26,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,26,0,1
+1796801156966,26,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,26,0,1
+1796801156937,61,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,60,0,3
+1796801156960,58,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,57,0,2
+1796801156960,58,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,58,0,2
+1796801156982,37,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,36,0,1
+1796801156993,28,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,27,0,2
+1796801156993,28,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,27,0,2
+1796801156998,28,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,27,0,2
+1796801156973,62,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,61,0,2
+1796801156981,67,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,66,0,2
+1796801157021,29,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,29,0,2
+1796801157019,32,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,31,0,2
+1796801157019,32,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,31,0,2
+1796801157026,39,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,39,0,2
+1796801157036,31,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,31,0,2
+1796801157049,31,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,31,0,2
+1796801157051,31,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,30,0,2
+1796801157051,31,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,30,0,2
+1796801157051,31,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,30,0,2
+1796801157021,66,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,66,0,2
+1796801157021,70,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,70,0,2
+1796801157068,33,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,32,0,2
+1796801157081,29,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,29,0,2
+1796801157088,26,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,26,0,2
+1796801157093,23,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,22,0,2
+1796801157067,59,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,58,0,2
+1796801157082,50,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,50,0,2
+1796801157082,52,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,52,0,2
+1796801157082,56,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,56,0,2
+1796801157115,29,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,29,0,1
+1796801157116,28,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,28,0,2
+1796801157101,44,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,44,0,2
+1796801157127,33,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,33,0,1
+1796801157135,32,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,32,0,2
+1796801157133,34,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,34,0,2
+1796801157139,32,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,31,0,3
+1796801157146,37,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,37,0,2
+1796801157168,30,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,29,0,3
+1796801157168,30,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,30,0,3
+1796801157162,38,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,37,0,4
+1796801157111,90,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,89,0,2
+1796801157172,30,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,29,0,2
+1796801157185,38,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,38,0,2
+1796801157202,29,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,28,0,1
+1796801157145,91,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,91,0,3
+1796801157146,90,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,90,0,2
+1796801157201,52,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,52,0,2
+1796801157199,63,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,63,0,3
+1796801157238,26,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,26,0,2
+1796801157232,32,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,32,0,2
+1796801157238,26,GET my-trips,200,,Hiệu năng 1-1,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,26,0,2
+1796801157199,78,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,77,0,3
+1796801157202,76,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,76,0,2
+1796801157254,34,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,34,0,3
+1796801157225,65,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,65,0,2
+1796801157264,30,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,29,0,2
+1796801157265,31,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,31,0,2
+1796801157265,31,GET chi tiết chuyến đi,200,,Hiệu năng 1-1,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,31,0,2
+1796801157265,39,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,39,0,2
+1796801157279,30,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,30,0,2
+1796801157278,31,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,31,0,2
+1796801157291,30,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,30,0,2
+1796801157290,33,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,33,0,2
+1796801157294,33,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,32,0,3
+1796801157306,29,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,29,0,2
+1796801157310,30,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,30,0,2
+1796801157310,30,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,30,0,2
+1796801157297,51,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,51,0,2
+1796801157322,29,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,29,0,3
+1796801157297,59,GET tìm địa điểm,200,,Hiệu năng 1-1,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,59,0,2
+1796801157327,34,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,33,0,3
+1796801157336,31,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,30,0,2
+1796801157324,59,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,59,0,2
+1796801157349,38,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,38,0,2
+1796801157341,49,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,49,0,2
+1796801157362,37,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,36,0,2
+1796801157341,60,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,59,0,2
+1796801157384,25,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,24,0,1
+1796801157352,60,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,60,0,2
+1796801157388,28,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,27,0,2
+1796801157391,25,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,24,0,1
+1796801157401,27,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,27,0,2
+1796801157367,65,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,64,0,2
+1796801157400,32,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,32,0,2
+1796801157409,33,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,33,0,2
+1796801157413,30,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,29,0,3
+1796801157417,30,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,30,0,2
+1796801157422,29,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,29,0,3
+1796801157433,27,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,27,0,2
+1796801157429,33,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,32,0,3
+1796801157443,28,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,27,0,2
+1796801157417,55,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,55,0,2
+1796801157453,25,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,25,0,2
+1796801157461,25,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,24,0,2
+1796801157433,53,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,53,0,2
+1796801157448,45,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,45,0,2
+1796801157473,23,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,22,0,1
+1796801157443,53,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,52,0,2
+1796801157463,46,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,45,0,1
+1796801157486,24,GET my-trips,200,,Hiệu năng 1-2,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,24,0,2
+1796801157494,26,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,25,0,1
+1796801157496,25,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,25,0,2
+1796801157472,54,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,54,0,2
+1796801157496,31,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,30,0,2
+1796801157486,42,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,41,0,2
+1796801157479,57,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,56,0,1
+1796801157509,31,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,31,0,2
+1796801157511,35,GET chi tiết chuyến đi,200,,Hiệu năng 1-2,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,34,0,2
+1796801157522,33,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,32,0,1
+1796801157527,28,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,27,0,2
+1796801157528,27,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,26,0,1
+1796801157521,34,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,33,0,2
+1796801157537,27,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,27,0,3
+1796801157541,29,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,28,0,2
+1796801157555,27,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,27,0,2
+1796801157555,27,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,27,0,2
+1796801157527,57,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,57,0,2
+1796801157555,32,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,32,0,2
+1796801157565,24,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,23,0,1
+1796801157547,52,GET tìm địa điểm,200,,Hiệu năng 1-2,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,51,0,2
+1796801157585,21,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,20,0,1
+1796801157555,54,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,54,0,2
+1796801157588,22,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,22,0,1
+1796801157570,52,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,52,0,2
+1796801157610,19,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,19,0,1
+1796801157589,40,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,40,0,2
+1796801157606,25,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,24,0,2
+1796801157610,23,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,22,0,2
+1796801157582,54,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,54,0,2
+1796801157582,54,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,54,0,2
+1796801157623,24,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,24,0,1
+1796801157630,23,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,23,0,2
+1796801157630,26,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,26,0,2
+1796801157637,23,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,23,0,2
+1796801157637,23,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,23,0,2
+1796801157647,26,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,25,0,2
+1796801157654,24,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,24,0,2
+1796801157661,22,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,21,0,1
+1796801157661,22,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,21,0,1
+1796801157631,56,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,56,0,2
+1796801157634,53,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,53,0,2
+1796801157657,51,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,51,0,1
+1796801157688,20,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,20,0,2
+1796801157688,20,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,20,0,2
+1796801157673,52,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,51,0,2
+1796801157683,45,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,45,0,2
+1796801157679,53,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,53,0,1
+1796801157709,23,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,23,0,1
+1796801157709,26,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,25,0,1
+1796801157709,26,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,25,0,1
+1796801157683,54,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,53,0,2
+1796801157726,26,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,25,0,2
+1796801157729,24,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,24,0,2
+1796801157733,23,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,22,0,2
+1796801157733,26,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,26,0,2
+1796801157738,22,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,22,0,2
+1796801157736,35,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,35,0,2
+1796801157753,26,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,26,0,1
+1796801157754,25,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,25,0,1
+1796801157757,24,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,23,0,1
+1796801157760,27,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,26,0,1
+1796801157736,54,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,54,0,2
+1796801157760,38,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,38,0,1
+1796801157772,27,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,27,0,2
+1796801157781,32,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,32,0,2
+1796801157791,27,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,26,0,2
+1796801157799,26,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,25,0,2
+1796801157800,28,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,27,0,1
+1796801157780,48,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,48,0,1
+1796801157780,62,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,62,0,1
+1796801157814,28,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,28,0,2
+1796801157818,35,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,35,0,3
+1796801157788,66,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,65,0,2
+1796801157825,31,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,31,0,3
+1796801157829,31,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,30,0,2
+1796801157843,33,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,32,0,2
+1796801157829,47,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,47,0,2
+1796801157843,35,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,35,0,2
+1796801157854,31,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,31,0,3
+1796801157861,31,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,30,0,2
+1796801157877,25,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,24,0,2
+1796801157857,45,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,45,0,3
+1796801157876,30,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,29,0,3
+1796801157854,53,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,53,0,2
+1796801157886,31,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,30,0,1
+1796801157880,42,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,41,0,2
+1796801157903,26,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,26,0,2
+1796801157908,21,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,21,0,1
+1796801157903,33,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,32,0,2
+1796801157893,43,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,43,0,1
+1796801157923,23,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,23,0,1
+1796801157922,24,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,24,0,2
+1796801157907,42,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,42,0,1
+1796801157930,27,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,27,0,1
+1796801157930,27,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,27,0,1
+1796801157937,24,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,24,0,1
+1796801157918,45,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,45,0,1
+1796801157950,25,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,25,0,1
+1796801157947,30,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,29,0,1
+1796801157947,30,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,29,0,1
+1796801157964,24,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,24,0,2
+1796801157962,28,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,27,0,2
+1796801157936,54,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,53,0,1
+1796801157976,26,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,25,0,1
+1796801157990,20,GET my-trips,200,,Hiệu năng 1-3,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,20,0,2
+1796801157989,25,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,25,0,1
+1796801157958,57,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,57,0,2
+1796801157958,59,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,59,0,2
+1796801157977,52,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,52,0,2
+1796801157977,54,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,54,0,2
+1796801158011,24,GET chi tiết chuyến đi,200,,Hiệu năng 1-3,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,24,0,1
+1796801158016,20,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,20,0,1
+1796801158018,19,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,18,0,1
+1796801157990,54,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,53,0,1
+1796801158032,23,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,23,0,1
+1796801158002,53,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,53,0,2
+1796801158030,25,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,25,0,1
+1796801158036,27,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,26,0,2
+1796801158037,26,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,25,0,1
+1796801158015,52,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,52,0,2
+1796801158044,26,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,26,0,2
+1796801158056,26,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,26,0,2
+1796801158056,27,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,26,0,2
+1796801158056,27,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,8,8,http://localhost:8081/api/trips/20,27,0,2
+1796801158068,21,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,8,8,http://localhost:8081/api/trips/my-trips,21,0,1
+1796801158036,58,GET tìm địa điểm,200,,Hiệu năng 1-3,text,true,,2031,372,8,8,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,57,0,1
+1796801158071,26,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,26,0,2
+1796801158083,25,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,24,0,1
+1796801158090,24,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,24,0,1
+1796801158063,53,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,52,0,2
+1796801158063,55,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,55,0,2
+1796801158083,53,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,53,0,2
+1796801158116,20,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,20,0,2
+1796801158083,54,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,53,0,1
+1796801158119,20,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,19,0,0
+1796801158098,52,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,52,0,1
+1796801158137,22,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,21,0,1
+1796801158137,22,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,21,0,1
+1796801158108,53,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,53,0,2
+1796801158137,24,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,24,0,1
+1796801158139,26,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,25,0,1
+1796801158115,57,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,57,0,1
+1796801158151,24,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,24,0,1
+1796801158162,23,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,23,0,1
+1796801158159,27,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,27,0,2
+1796801158159,27,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,27,0,2
+1796801158173,23,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,22,0,2
+1796801158176,27,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,27,0,1
+1796801158162,49,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,48,0,1
+1796801158186,26,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,26,0,2
+1796801158165,51,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,51,0,2
+1796801158196,26,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,26,0,2
+1796801158186,43,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,43,0,2
+1796801158211,25,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,25,0,2
+1796801158186,50,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,50,0,2
+1796801158204,33,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,33,0,1
+1796801158217,24,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,23,0,1
+1796801158230,26,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,25,0,1
+1796801158237,23,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,23,0,1
+1796801158237,23,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,23,0,2
+1796801158236,28,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,28,0,2
+1796801158213,53,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,52,0,1
+1796801158223,43,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,43,0,1
+1796801158241,28,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,27,0,2
+1796801158256,29,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,29,0,2
+1796801158261,29,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,28,0,1
+1796801158266,23,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,23,0,1
+1796801158261,29,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,28,0,1
+1796801158267,23,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,23,0,1
+1796801158269,40,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,40,0,2
+1796801158290,36,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,35,0,1
+1796801158290,36,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,36,0,1
+1796801158265,64,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,63,0,2
+1796801158285,44,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,44,0,2
+1796801158310,22,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,22,0,1
+1796801158290,45,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,45,0,1
+1796801158290,57,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,56,0,1
+1796801158329,23,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,23,0,2
+1796801158330,22,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,22,0,1
+1796801158336,25,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,25,0,1
+1796801158332,29,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,29,0,2
+1796801158347,25,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,25,0,2
+1796801158353,30,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,29,0,1
+1796801158352,31,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,31,0,2
+1796801158326,62,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,61,0,2
+1796801158326,62,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,61,0,2
+1796801158362,31,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,30,0,1
+1796801158373,33,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,32,0,2
+1796801158362,47,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,46,0,1
+1796801158388,23,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,23,0,2
+1796801158388,25,GET my-trips,200,,Hiệu năng 1-4,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,25,0,2
+1796801158383,33,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,32,0,2
+1796801158409,23,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,23,0,2
+1796801158413,23,GET chi tiết chuyến đi,200,,Hiệu năng 1-4,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,22,0,2
+1796801158412,24,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,23,0,1
+1796801158416,22,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,21,0,2
+1796801158383,58,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,58,0,2
+1796801158393,56,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,55,0,3
+1796801158406,45,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,45,0,2
+1796801158433,31,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,30,0,1
+1796801158436,31,GET tìm địa điểm,200,,Hiệu năng 1-4,text,true,,2031,372,7,7,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,30,0,2
+1796801158438,29,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,7,7,http://localhost:8081/api/trips/20,29,0,2
+1796801158442,26,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,7,7,http://localhost:8081/api/trips/my-trips,25,0,1
+1796801158436,35,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,34,0,2
+1796801158449,28,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,28,0,2
+1796801158452,31,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,30,0,2
+1796801158468,27,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,27,0,2
+1796801158471,25,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,24,0,2
+1796801158468,31,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,31,0,2
+1796801158478,25,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,25,0,2
+1796801158483,27,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,27,0,2
+1796801158465,55,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,54,0,2
+1796801158500,21,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,21,0,1
+1796801158496,27,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,26,0,1
+1796801158496,31,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,30,0,1
+1796801158520,23,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,22,0,2
+1796801158522,21,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,21,0,1
+1796801158527,21,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,21,0,1
+1796801158523,30,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,30,0,1
+1796801158504,49,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,49,0,1
+1796801158510,52,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,52,0,2
+1796801158543,26,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,25,0,1
+1796801158554,19,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,18,0,2
+1796801158554,20,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,20,0,2
+1796801158548,27,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,26,0,2
+1796801158544,43,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,43,0,1
+1796801158563,27,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,27,0,2
+1796801158575,25,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,25,0,1
+1796801158573,27,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,27,0,2
+1796801158588,24,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,24,0,2
+1796801158591,25,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,25,0,2
+1796801158575,54,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,54,0,1
+1796801158569,61,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,60,0,2
+1796801158600,33,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,33,0,2
+1796801158613,27,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,26,0,1
+1796801158630,24,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,23,0,1
+1796801158630,24,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,23,0,1
+1796801158634,22,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,21,0,1
+1796801158600,57,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,57,0,2
+1796801158617,51,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,51,0,1
+1796801158640,34,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,33,0,2
+1796801158657,23,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,22,0,1
+1796801158654,26,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,26,0,2
+1796801158656,24,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,24,0,1
+1796801158654,26,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,26,0,2
+1796801158674,23,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,23,0,2
+1796801158669,28,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,27,0,1
+1796801158681,26,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,26,0,1
+1796801158697,22,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,21,0,1
+1796801158697,22,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,21,0,1
+1796801158681,49,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,48,0,2
+1796801158681,51,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,50,0,1
+1796801158681,53,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,52,0,1
+1796801158708,27,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,27,0,1
+1796801158719,27,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,27,0,1
+1796801158734,18,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,18,0,1
+1796801158730,22,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,22,0,1
+1796801158732,20,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,20,0,1
+1796801158736,20,GET my-trips,200,,Hiệu năng 1-5,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,20,0,1
+1796801158719,41,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,41,0,1
+1796801158746,24,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,23,0,2
+1796801158753,24,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,23,0,1
+1796801158753,24,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,23,0,1
+1796801158753,24,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,23,0,1
+1796801158757,23,GET chi tiết chuyến đi,200,,Hiệu năng 1-5,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,22,0,1
+1796801158761,24,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,6,6,http://localhost:8081/api/trips/my-trips,23,0,1
+1796801158770,27,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,27,0,2
+1796801158777,32,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,31,0,2
+1796801158780,31,GET tìm địa điểm,200,,Hiệu năng 1-5,text,true,,2031,372,6,6,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,31,0,2
+1796801158785,27,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,6,6,http://localhost:8081/api/trips/20,26,0,2
+1796801158798,31,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,31,0,1
+1796801158809,22,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,22,0,2
+1796801158777,57,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,56,0,2
+1796801158777,58,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,58,0,2
+1796801158830,22,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,22,0,1
+1796801158812,41,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,40,0,2
+1796801158834,20,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,19,0,1
+1796801158835,19,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,18,0,2
+1796801158832,24,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,23,0,1
+1796801158853,22,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,22,0,1
+1796801158854,24,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,24,0,2
+1796801158854,24,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,24,0,2
+1796801158853,25,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,25,0,1
+1796801158856,29,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,29,0,1
+1796801158876,31,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,30,0,1
+1796801158886,24,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,23,0,2
+1796801158879,35,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,35,0,1
+1796801158879,36,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,35,0,1
+1796801158879,43,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,42,0,1
+1796801158907,32,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,32,0,1
+1796801158910,29,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,29,0,1
+1796801158915,27,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,27,0,1
+1796801158915,27,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,26,0,1
+1796801158922,27,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,26,0,2
+1796801158940,26,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,26,0,1
+1796801158942,26,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,26,0,2
+1796801158942,26,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,26,0,1
+1796801158949,31,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,31,0,2
+1796801158940,49,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,49,0,1
+1796801158967,26,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,26,0,2
+1796801158969,30,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,29,0,1
+1796801158990,21,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,21,0,1
+1796801158969,45,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,45,0,1
+1796801158981,37,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,36,0,1
+1796801158999,29,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,29,0,2
+1796801159015,27,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,27,0,1
+1796801159012,34,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,33,0,2
+1796801159018,29,GET my-trips,200,,Hiệu năng 1-6,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,29,0,3
+1796801158994,65,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,65,0,1
+1796801159029,32,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,32,0,2
+1796801159043,29,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,29,0,2
+1796801159047,25,GET chi tiết chuyến đi,200,,Hiệu năng 1-6,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,25,0,2
+1796801159060,27,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,5,5,http://localhost:8081/api/trips/my-trips,26,0,2
+1796801159046,51,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,51,0,2
+1796801159062,41,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,41,0,1
+1796801159087,22,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,5,5,http://localhost:8081/api/trips/20,22,0,2
+1796801159073,40,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,40,0,2
+1796801159073,44,GET tìm địa điểm,200,,Hiệu năng 1-6,text,true,,2031,372,5,5,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,43,0,2
+1796801159098,27,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,26,0,1
+1796801159104,26,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,26,0,1
+1796801159114,27,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,26,0,2
+1796801159110,37,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,37,0,3
+1796801159125,29,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,28,0,2
+1796801159131,29,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,28,0,1
+1796801159141,32,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,31,0,2
+1796801159148,30,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,29,0,2
+1796801159154,37,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,36,0,2
+1796801159178,25,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,25,0,2
+1796801159160,50,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,50,0,2
+1796801159191,21,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,21,0,2
+1796801159173,53,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,52,0,2
+1796801159210,25,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,24,0,2
+1796801159204,36,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,35,0,2
+1796801159213,27,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,26,0,1
+1796801159227,31,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,30,0,1
+1796801159240,27,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,27,0,2
+1796801159235,37,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,36,0,2
+1796801159240,34,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,33,0,2
+1796801159258,32,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,31,0,3
+1796801159275,21,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,20,0,1
+1796801159268,28,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,27,0,2
+1796801159272,31,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,30,0,3
+1796801159290,34,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,33,0,1
+1796801159296,29,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,28,0,2
+1796801159303,27,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,26,0,3
+1796801159296,46,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,45,0,2
+1796801159324,27,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,27,0,2
+1796801159331,31,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,30,0,1
+1796801159342,25,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,25,0,2
+1796801159325,45,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,45,0,2
+1796801159352,31,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,31,0,2
+1796801159363,32,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,32,0,1
+1796801159371,25,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,25,0,2
+1796801159368,31,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,30,0,2
+1796801159384,30,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,29,0,1
+1796801159396,25,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,24,0,2
+1796801159397,28,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,28,0,1
+1796801159414,24,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,24,0,2
+1796801159399,45,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,45,0,2
+1796801159421,25,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,25,0,2
+1796801159426,35,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,34,0,1
+1796801159438,23,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,22,0,2
+1796801159445,19,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,19,0,1
+1796801159461,20,GET my-trips,200,,Hiệu năng 1-7,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,20,0,1
+1796801159464,25,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,24,0,2
+1796801159447,47,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,46,0,1
+1796801159461,33,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,33,0,1
+1796801159482,27,GET chi tiết chuyến đi,200,,Hiệu năng 1-7,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,27,0,1
+1796801159494,23,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,22,0,1
+1796801159495,22,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,4,4,http://localhost:8081/api/trips/my-trips,21,0,1
+1796801159518,22,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,22,0,1
+1796801159517,24,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,4,4,http://localhost:8081/api/trips/20,23,0,2
+1796801159489,52,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,52,0,2
+1796801159509,48,GET tìm địa điểm,200,,Hiệu năng 1-7,text,true,,2031,372,4,4,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,47,0,2
+1796801159541,27,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,3,3,http://localhost:8081/api/trips/my-trips,27,0,1
+1796801159541,40,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,3,3,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,40,0,1
+1796801159569,24,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,3,3,http://localhost:8081/api/trips/20,23,0,1
+1796801159541,57,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,3,3,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,57,0,1
+1796801159582,22,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,3,3,http://localhost:8081/api/trips/my-trips,22,0,1
+1796801159599,23,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,3,3,http://localhost:8081/api/trips/my-trips,23,0,1
+1796801159605,25,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,3,3,http://localhost:8081/api/trips/20,24,0,1
+1796801159622,26,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,3,3,http://localhost:8081/api/trips/20,26,0,2
+1796801159593,59,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,3,3,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,59,0,1
+1796801159652,18,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,3,3,http://localhost:8081/api/trips/my-trips,18,0,1
+1796801159630,42,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,3,3,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,42,0,1
+1796801159648,38,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,3,3,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,37,0,1
+1796801159673,22,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,3,3,http://localhost:8081/api/trips/my-trips,22,0,1
+1796801159671,26,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,3,3,http://localhost:8081/api/trips/20,25,0,2
+1796801159686,23,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,3,3,http://localhost:8081/api/trips/my-trips,23,0,2
+1796801159696,23,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,3,3,http://localhost:8081/api/trips/20,22,0,1
+1796801159709,21,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,3,3,http://localhost:8081/api/trips/20,21,0,1
+1796801159697,41,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,3,3,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,41,0,1
+1796801159719,38,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,3,3,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,37,0,2
+1796801159739,18,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,3,3,http://localhost:8081/api/trips/my-trips,17,0,1
+1796801159731,34,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,3,3,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,33,0,1
+1796801159757,22,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,3,3,http://localhost:8081/api/trips/my-trips,21,0,1
+1796801159757,24,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,3,3,http://localhost:8081/api/trips/20,23,0,1
+1796801159765,20,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,3,3,http://localhost:8081/api/trips/my-trips,19,0,2
+1796801159779,24,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,3,3,http://localhost:8081/api/trips/20,23,0,2
+1796801159785,19,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,3,3,http://localhost:8081/api/trips/20,18,0,1
+1796801159781,40,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,3,3,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,39,0,2
+1796801159804,24,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,3,3,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,24,0,1
+1796801159803,30,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,3,3,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,29,0,1
+1796801159821,18,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,3,3,http://localhost:8081/api/trips/my-trips,18,0,1
+1796801159828,20,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,3,3,http://localhost:8081/api/trips/my-trips,20,0,1
+1796801159833,21,GET my-trips,200,,Hiệu năng 1-8,text,true,,6828,302,3,3,http://localhost:8081/api/trips/my-trips,20,0,2
+1796801159840,23,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,3,3,http://localhost:8081/api/trips/20,23,0,1
+1796801159848,23,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,3,3,http://localhost:8081/api/trips/20,22,0,2
+1796801159854,22,GET chi tiết chuyến đi,200,,Hiệu năng 1-8,text,true,,5292,296,3,3,http://localhost:8081/api/trips/20,22,0,1
+1796801159877,24,GET tìm địa điểm,200,,Hiệu năng 1-8,text,true,,2031,372,3,3,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,24,0,1
+1796801159863,40,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,2,2,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,40,0,2
+1796801159872,34,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,2,2,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,34,0,1
+1796801159904,19,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,2,2,http://localhost:8081/api/trips/my-trips,19,0,1
+1796801159906,19,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,2,2,http://localhost:8081/api/trips/my-trips,19,0,2
+1796801159926,20,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,2,2,http://localhost:8081/api/trips/20,20,0,1
+1796801159924,23,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,2,2,http://localhost:8081/api/trips/20,23,0,1
+1796801159947,28,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,2,2,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,27,0,1
+1796801159947,42,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,2,2,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,42,0,1
+1796801159975,22,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,2,2,http://localhost:8081/api/trips/my-trips,22,0,1
+1796801159990,25,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,2,2,http://localhost:8081/api/trips/my-trips,25,0,1
+1796801159998,30,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,2,2,http://localhost:8081/api/trips/20,29,0,1
+1796801160023,35,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,2,2,http://localhost:8081/api/trips/20,35,0,1
+1796801160028,46,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,2,2,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,46,0,3
+1796801160075,20,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,2,2,http://localhost:8081/api/trips/my-trips,19,0,1
+1796801160059,45,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,2,2,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,45,0,1
+1796801160095,23,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,2,2,http://localhost:8081/api/trips/20,23,0,1
+1796801160105,21,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,2,2,http://localhost:8081/api/trips/my-trips,20,0,1
+1796801160126,21,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,2,2,http://localhost:8081/api/trips/20,21,0,2
+1796801160119,37,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,2,2,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,37,0,1
+1796801160156,16,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,2,2,http://localhost:8081/api/trips/my-trips,15,0,1
+1796801160147,35,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,2,2,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,35,0,1
+1796801160172,25,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,2,2,http://localhost:8081/api/trips/20,25,0,1
+1796801160182,21,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,2,2,http://localhost:8081/api/trips/my-trips,21,0,2
+1796801160204,20,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,2,2,http://localhost:8081/api/trips/20,20,0,1
+1796801160197,31,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,2,2,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,30,0,2
+1796801160228,19,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,2,2,http://localhost:8081/api/trips/my-trips,18,0,1
+1796801160225,32,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,2,2,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,31,0,1
+1796801160247,23,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,2,2,http://localhost:8081/api/trips/20,23,0,2
+1796801160257,22,GET my-trips,200,,Hiệu năng 1-9,text,true,,6828,302,2,2,http://localhost:8081/api/trips/my-trips,22,0,1
+1796801160271,26,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,2,2,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,26,0,1
+1796801160280,21,GET chi tiết chuyến đi,200,,Hiệu năng 1-9,text,true,,5292,296,2,2,http://localhost:8081/api/trips/20,20,0,1
+1796801160298,20,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,2,2,http://localhost:8081/api/trips/my-trips,20,0,1
+1796801160301,29,GET tìm địa điểm,200,,Hiệu năng 1-9,text,true,,2031,372,2,2,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,28,0,1
+1796801160319,22,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,1,1,http://localhost:8081/api/trips/20,22,0,1
+1796801160341,26,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,1,1,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,26,0,2
+1796801160368,23,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,1,1,http://localhost:8081/api/trips/my-trips,22,0,1
+1796801160391,19,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,1,1,http://localhost:8081/api/trips/20,19,0,1
+1796801160411,26,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,1,1,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,25,0,1
+1796801160437,19,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,1,1,http://localhost:8081/api/trips/my-trips,19,0,1
+1796801160456,26,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,1,1,http://localhost:8081/api/trips/20,25,0,2
+1796801160482,40,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,1,1,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,39,0,2
+1796801160522,24,GET my-trips,200,,Hiệu năng 1-10,text,true,,6828,302,1,1,http://localhost:8081/api/trips/my-trips,24,0,1
+1796801160546,24,GET chi tiết chuyến đi,200,,Hiệu năng 1-10,text,true,,5292,296,1,1,http://localhost:8081/api/trips/20,24,0,1
+1796801160571,36,GET tìm địa điểm,200,,Hiệu năng 1-10,text,true,,2031,372,1,1,http://localhost:8081/api/v1/places/search?q=c%C3%A0%20ph%C3%AA&destination=%C4%90%C3%A0%20L%E1%BA%A1t&limit=6,36,0,1

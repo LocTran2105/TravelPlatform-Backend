@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Backend</a> &gt; <a href="index.source.html" class="el_package">hcmute.edu.vn.backend.service</a> &gt; <span class="el_source">UserService.java</span></div><h1>UserService.java</h1><pre class="source lang-java linenums">package hcmute.edu.vn.backend.service;
+
+import hcmute.edu.vn.backend.dto.EmailVerificationDtos.CodeSentResponse;
+import hcmute.edu.vn.backend.dto.UpdateProfileRequest;
+import hcmute.edu.vn.backend.dto.UserMinimalDTO;
+import hcmute.edu.vn.backend.dto.UserProfileDTO;
+import hcmute.edu.vn.backend.entity.EmailVerificationCode;
+import hcmute.edu.vn.backend.entity.User;
+import hcmute.edu.vn.backend.repository.FollowRepository;
+import hcmute.edu.vn.backend.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Optional;
+
+@Service
+<span class="fc" id="L19">public class UserService {</span>
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private FollowRepository followRepository;
+
+    @Autowired
+    private VerificationCodeService verificationCodeService;
+
+    @Autowired
+    private MailService mailService;
+
+    @Autowired
+    private hcmute.edu.vn.backend.security.JwtUtils jwtUtils;
+
+    @Autowired
+    private CloudinaryService cloudinaryService;
+
+    // 1. Lấy thông tin User
+    public UserProfileDTO getUserProfile(String email) throws Exception {
+<span class="fc" id="L44">        User user = userRepository.findByEmail(email)</span>
+<span class="pc" id="L45">                .orElseThrow(() -&gt; new Exception(&quot;Không tìm thấy người dùng&quot;));</span>
+
+<span class="fc" id="L47">        return UserProfileDTO.builder()</span>
+<span class="fc" id="L48">                .id(user.getId())</span>
+<span class="fc" id="L49">                .email(user.getEmail())</span>
+<span class="fc" id="L50">                .fullName(user.getFullName())</span>
+<span class="fc" id="L51">                .phoneNumber(user.getPhoneNumber())</span>
+<span class="fc" id="L52">                .username(user.getUsername())</span>
+<span class="fc" id="L53">                .avatar(user.getAvatar())</span>
+<span class="fc" id="L54">                .role(user.getRole())</span>
+<span class="fc" id="L55">                .build();</span>
+    }
+
+    // 2. Cập nhật thông tin User
+    @Transactional
+    public void updateProfile(String email, UpdateProfileRequest request) throws Exception {
+<span class="fc" id="L61">        User user = userRepository.findByEmail(email)</span>
+<span class="fc" id="L62">                .orElseThrow(() -&gt; new Exception(&quot;Không tìm thấy người dùng&quot;));</span>
+
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">        String fullName = request.getFullName() == null ? &quot;&quot; : request.getFullName().trim();</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        if (fullName.isEmpty()) throw new Exception(&quot;Họ và tên không được để trống&quot;);</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">        if (fullName.length() &gt; 150) throw new Exception(&quot;Họ và tên quá dài&quot;);</span>
+
+        // Rỗng -&gt; null (cột phone_number là UNIQUE, không cho nhiều giá trị '')
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        String phone = request.getPhoneNumber() == null ? null : request.getPhoneNumber().trim();</span>
+<span class="fc bfc" id="L70" title="All 4 branches covered.">        if (phone != null &amp;&amp; phone.isEmpty()) phone = null;</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        if (phone != null) {</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">            if (phone.length() &gt; 20) throw new Exception(&quot;Số điện thoại không hợp lệ&quot;);</span>
+<span class="fc" id="L73">            Optional&lt;User&gt; holder = userRepository.findByPhoneNumber(phone);</span>
+<span class="pc bpc" id="L74" title="1 of 4 branches missed.">            if (holder.isPresent() &amp;&amp; !holder.get().getId().equals(user.getId())) {</span>
+<span class="fc" id="L75">                throw new Exception(&quot;Số điện thoại đã được sử dụng&quot;);</span>
+            }
+        }
+
+<span class="fc bfc" id="L79" title="All 2 branches covered.">        String newUsername = request.getUsername() == null ? &quot;&quot; : request.getUsername().trim().toLowerCase();</span>
+<span class="fc bfc" id="L80" title="All 4 branches covered.">        if (!newUsername.isEmpty() &amp;&amp; !newUsername.equals(user.getUsername())) {</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">            if (!newUsername.matches(&quot;^[a-z0-9][a-z0-9._-]{1,8}[a-z0-9]$&quot;)) {</span>
+<span class="fc" id="L82">                throw new Exception(&quot;Username dài 3-10 ký tự, chỉ gồm chữ thường, số và . _ - ; phải bắt đầu và kết thúc bằng chữ hoặc số.&quot;);</span>
+            }
+<span class="fc" id="L84">            Optional&lt;User&gt; holder = userRepository.findByUsername(newUsername);</span>
+<span class="pc bpc" id="L85" title="1 of 4 branches missed.">            if (holder.isPresent() &amp;&amp; !holder.get().getId().equals(user.getId())) {</span>
+<span class="fc" id="L86">                throw new Exception(&quot;Username này đã có người sử dụng&quot;);</span>
+            }
+<span class="fc" id="L88">            user.setUsername(newUsername);</span>
+        }
+
+<span class="fc" id="L91">        user.setFullName(fullName);</span>
+<span class="fc" id="L92">        user.setPhoneNumber(phone);</span>
+<span class="fc" id="L93">        userRepository.save(user);</span>
+<span class="fc" id="L94">    }</span>
+
+    private static final long MAX_AVATAR_BYTES = 5L * 1024 * 1024;
+
+    /** Đổi ảnh đại diện (file = null để gỡ ảnh). Trả về URL ảnh mới (hoặc null). */
+    @Transactional
+    public String updateAvatar(String email, org.springframework.web.multipart.MultipartFile file) throws Exception {
+<span class="fc" id="L101">        User user = userRepository.findByEmail(email)</span>
+<span class="pc" id="L102">                .orElseThrow(() -&gt; new Exception(&quot;Không tìm thấy người dùng&quot;));</span>
+<span class="fc" id="L103">        String url = null;</span>
+<span class="pc bpc" id="L104" title="1 of 2 branches missed.">        if (file != null) {</span>
+<span class="nc" id="L105">            MediaFileValidator.requireImage(file);</span>
+<span class="nc bnc" id="L106" title="All 2 branches missed.">            if (file.getSize() &gt; MAX_AVATAR_BYTES) {</span>
+<span class="nc" id="L107">                throw new Exception(&quot;Ảnh đại diện tối đa 5MB.&quot;);</span>
+            }
+<span class="nc" id="L109">            url = cloudinaryService.uploadFile(file, &quot;avatars&quot;);</span>
+        }
+<span class="fc" id="L111">        user.setAvatar(url);</span>
+<span class="fc" id="L112">        userRepository.save(user);</span>
+<span class="fc" id="L113">        return url;</span>
+    }
+
+    // 3. Đổi mật khẩu (2 bước: kiểm tra mật khẩu cũ + gửi mã về email -&gt; nhập đúng mã mới đổi)
+
+    /** Bước 1: kiểm tra mật khẩu hiện tại, giữ mật khẩu mới (đã băm) chờ xác nhận và gửi mã 6 số về email. */
+    public CodeSentResponse requestPasswordChange(String email, String oldPassword, String newPassword) throws Exception {
+<span class="fc" id="L120">        User user = userRepository.findByEmail(email)</span>
+<span class="pc" id="L121">                .orElseThrow(() -&gt; new Exception(&quot;Không tìm thấy người dùng&quot;));</span>
+
+<span class="fc bfc" id="L123" title="All 4 branches covered.">        if (oldPassword == null || !passwordEncoder.matches(oldPassword, user.getPasswordHash())) {</span>
+<span class="fc" id="L124">            throw new Exception(&quot;Mật khẩu hiện tại không chính xác&quot;);</span>
+        }
+<span class="fc" id="L126">        PasswordPolicy.requireValid(newPassword);</span>
+<span class="fc bfc" id="L127" title="All 2 branches covered.">        if (passwordEncoder.matches(newPassword, user.getPasswordHash())) {</span>
+<span class="fc" id="L128">            throw new Exception(&quot;Mật khẩu mới phải khác mật khẩu hiện tại&quot;);</span>
+        }
+
+<span class="fc" id="L131">        return verificationCodeService.sendCode(user, EmailVerificationCode.CHANGE_PASSWORD,</span>
+<span class="fc" id="L132">                passwordEncoder.encode(newPassword));</span>
+    }
+
+    /** Gửi lại mã cho yêu cầu đổi mật khẩu đang chờ (giữ nguyên mật khẩu mới đã nhập). */
+    public CodeSentResponse resendPasswordChangeCode(String email) throws Exception {
+<span class="fc" id="L137">        User user = userRepository.findByEmail(email)</span>
+<span class="pc" id="L138">                .orElseThrow(() -&gt; new Exception(&quot;Không tìm thấy người dùng&quot;));</span>
+<span class="fc" id="L139">        EmailVerificationCode pending = verificationCodeService.findPending(user.getId(), EmailVerificationCode.CHANGE_PASSWORD);</span>
+<span class="pc bpc" id="L140" title="1 of 4 branches missed.">        if (pending == null || pending.getPendingPasswordHash() == null) {</span>
+<span class="fc" id="L141">            throw new Exception(&quot;Không có yêu cầu đổi mật khẩu nào đang chờ. Vui lòng nhập lại mật khẩu.&quot;);</span>
+        }
+<span class="fc" id="L143">        return verificationCodeService.sendCode(user, EmailVerificationCode.CHANGE_PASSWORD,</span>
+<span class="fc" id="L144">                pending.getPendingPasswordHash());</span>
+    }
+
+    /** Bước 2: nhập đúng mã thì áp dụng mật khẩu mới và gửi email thông báo. */
+    @Transactional
+    public String confirmPasswordChange(String email, String code) throws Exception {
+<span class="fc" id="L150">        User user = userRepository.findByEmail(email)</span>
+<span class="pc" id="L151">                .orElseThrow(() -&gt; new Exception(&quot;Không tìm thấy người dùng&quot;));</span>
+
+        // Sai mã: checked Exception nên số lần nhập sai vẫn được lưu (không rollback)
+<span class="fc" id="L154">        EmailVerificationCode record = verificationCodeService.consume(user.getId(), EmailVerificationCode.CHANGE_PASSWORD, code);</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">        if (record.getPendingPasswordHash() == null) {</span>
+<span class="fc" id="L156">            throw new Exception(&quot;Yêu cầu đổi mật khẩu không hợp lệ. Vui lòng thử lại.&quot;);</span>
+        }
+
+<span class="fc" id="L159">        user.setPasswordHash(record.getPendingPasswordHash());</span>
+<span class="fc" id="L160">        user.setPasswordChangedAt(java.time.LocalDateTime.now());</span>
+<span class="fc" id="L161">        userRepository.save(user);</span>
+<span class="fc" id="L162">        mailService.sendPasswordChangedNotice(user.getEmail(), user.getFullName());</span>
+        // Các phiên đăng nhập cũ (thiết bị khác) hết hiệu lực; phiên hiện tại nhận token mới.
+<span class="fc" id="L164">        return jwtUtils.generateJwtTokenFromEmail(user.getEmail());</span>
+    }
+
+    //4. Trang hồ sơ cá nhân, hiển thị thông tin
+    public UserMinimalDTO getPublicProfile(String username, String currentUserEmail) throws Exception {
+<span class="fc" id="L169">        User user = userRepository.findByUsername(username)</span>
+<span class="fc" id="L170">                .orElseThrow(() -&gt; new Exception(&quot;Không tìm thấy người dùng&quot;));</span>
+
+<span class="fc" id="L172">        boolean isFollowedByMe = false;</span>
+<span class="fc" id="L173">        boolean isFollowingMe = false;</span>
+
+        // Nếu có người đang đăng nhập vào xem trang, kiểm tra trạng thái Follow 2 chiều
+<span class="fc bfc" id="L176" title="All 2 branches covered.">        if (currentUserEmail != null) {</span>
+<span class="fc" id="L177">            java.util.Optional&lt;User&gt; currentUserOpt = userRepository.findByEmail(currentUserEmail);</span>
+<span class="pc bpc" id="L178" title="1 of 2 branches missed.">            if (currentUserOpt.isPresent()) {</span>
+<span class="fc" id="L179">                User currentUser = currentUserOpt.get();</span>
+<span class="pc bpc" id="L180" title="1 of 2 branches missed.">                if (!currentUser.getId().equals(user.getId())) {</span>
+<span class="fc" id="L181">                    isFollowedByMe = followRepository.existsByFollowerAndFollowed(currentUser, user); // Mình có follow họ không?</span>
+<span class="fc" id="L182">                    isFollowingMe = followRepository.existsByFollowerAndFollowed(user, currentUser); // Họ có follow mình không?</span>
+                }
+            }
+        }
+
+<span class="fc" id="L187">        return hcmute.edu.vn.backend.dto.UserMinimalDTO.builder()</span>
+<span class="fc" id="L188">                .id(user.getId())</span>
+<span class="fc" id="L189">                .username(user.getUsername())</span>
+<span class="fc" id="L190">                .fullName(user.getFullName())</span>
+<span class="pc bpc" id="L191" title="1 of 2 branches missed.">                .avatar(user.getAvatar() != null ? user.getAvatar() : &quot;&quot;)</span>
+<span class="fc" id="L192">                .FollowedByMe(isFollowedByMe)</span>
+<span class="fc" id="L193">                .FollowingMe(isFollowingMe)</span>
+<span class="fc" id="L194">                .build();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
