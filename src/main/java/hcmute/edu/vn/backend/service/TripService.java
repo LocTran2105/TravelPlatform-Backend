@@ -66,6 +66,28 @@ public class TripService {
         User owner = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new Exception("Không tìm thấy người dùng hiện tại"));
 
+        // BUG-3: chỉ có một trong hai ngày thì trước đây bị bỏ qua và sinh 1 ngày mang ngày hôm nay
+        if ((request.getStartDate() == null) != (request.getEndDate() == null)) {
+            throw new Exception("Vui lòng chọn cả ngày bắt đầu và ngày kết thúc");
+        }
+        // BUG-4: ngân sách lúc tạo phải theo cùng quy tắc với updateBudget
+        if (request.getTotalBudget() != null) {
+            if (request.getTotalBudget().signum() < 0) {
+                throw new Exception("Ngân sách phải lớn hơn hoặc bằng 0");
+            }
+            if (request.getTotalBudget().compareTo(MAX_MONEY) > 0) {
+                throw new Exception("Ngân sách quá lớn");
+            }
+        }
+        // BUG-5: cột title là VARCHAR(255); trước đây tên dài trả lỗi CSDL thô
+        if (request.getTitle() != null && request.getTitle().trim().length() > 255) {
+            throw new Exception("Tên chuyến đi dài tối đa 255 ký tự");
+        }
+        // BUG-9: cột destination là VARCHAR(255); trước đây điểm đến dài rơi xuống lỗi CSDL "Data too long"
+        if (request.getDestination() != null && request.getDestination().length() > 255) {
+            throw new Exception("Điểm đến dài tối đa 255 ký tự");
+        }
+
         if (request.getStartDate() != null && request.getEndDate() != null) {
             if (request.getEndDate().isBefore(request.getStartDate())) {
                 throw new Exception("Ngày kết thúc không được nhỏ hơn ngày bắt đầu");
@@ -86,6 +108,8 @@ public class TripService {
         String finalTitle = (request.getTitle() != null && !request.getTitle().trim().isEmpty())
                 ? request.getTitle().trim()
                 : "Chuyến đi đến " + (request.getDestination() != null ? request.getDestination() : "vùng đất mới");
+        // Tên tự sinh từ điểm đến dài (gần 255 ký tự) có thể vượt cột title VARCHAR(255): cắt bớt
+        if (finalTitle.length() > 255) finalTitle = finalTitle.substring(0, 255).trim();
         trip.setTitle(finalTitle);
 
         trip.setStartDate(request.getStartDate());
