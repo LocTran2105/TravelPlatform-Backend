@@ -65,16 +65,19 @@ public class AuthService {
     @Autowired
     private DemoAccountPolicy demoAccountPolicy;
 
+    @Autowired
+    private EmailAddressPolicy emailAddressPolicy;
+
     /**
      * Logic Đăng ký: tạo tài khoản CHƯA xác minh và gửi mã 6 số về email.
      * Email đã có tài khoản nhưng chưa xác minh (vd. người khác gõ nhầm email của bạn, hoặc bạn đăng ký
      * lại vì không nhận được mã) thì cho đăng ký lại: cập nhật thông tin và gửi mã mới.
      */
     public CodeSentResponse registerUser(SignupRequest signUpRequest) throws Exception {
-        String email = signUpRequest.getEmail() == null ? "" : signUpRequest.getEmail().trim();
-        if (email.isEmpty()) {
-            throw new Exception("Vui lòng nhập email");
-        }
+        String email = EmailAddressPolicy.normalize(signUpRequest.getEmail());
+        // Chỉ nhận email nhận được thư thật: chặn email thử nghiệm (example.com...), hộp thư dùng một lần,
+        // tên miền gõ nhầm hoặc không tồn tại. Tài khoản đã đăng ký trước đó không bị ảnh hưởng.
+        emailAddressPolicy.requireDeliverable(email);
         PasswordPolicy.requireValid(signUpRequest.getPassword());
 
         User existing = userRepository.findByEmail(email).orElse(null);
@@ -95,8 +98,9 @@ public class AuthService {
         user.setPasswordHash(passwordEncoder.encode(signUpRequest.getPassword()));
         user.setRole("ROLE_TRAVELLER");
         user.setStatus("ACTIVE");
-        // Tài khoản demo (vd. partner seed @example.com): không có hộp thư thật nên coi như đã xác minh
-        boolean demo = demoAccountPolicy.isDemoEmail(email);
+        // Mọi tài khoản mới phải nhập mã OTP gửi về email. Ngoại lệ duy nhất: seed dữ liệu demo trên máy dev
+        // (ALLOW_DEMO_SIGNUP=true, mặc định tắt) vì tên miền demo không có hộp thư thật.
+        boolean demo = emailAddressPolicy.isAllowedDemoSignup(email);
         user.setEmailVerified(demo);
 
         // Username tự tạo từ email (đăng ký thường và đăng nhập Google dùng chung một hàm)
@@ -146,7 +150,7 @@ public class AuthService {
 
         assertAccountUsable(user);
 
-        // Tài khoản demo tạo trước khi có ngoại lệ này: tự đánh dấu đã xác minh
+        // Tài khoản demo đã có sẵn (partner seed @example.com, tạo trước khi bắt buộc email thật): giữ đăng nhập được
         if (!user.isEmailVerified() && demoAccountPolicy.isDemoEmail(user.getEmail())) {
             user.setEmailVerified(true);
             user = userRepository.save(user);

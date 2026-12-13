@@ -9,12 +9,11 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Tài khoản demo (partner seed, tài khoản thử): email thuộc các tên miền trong
- * app.auth.demo-email-domains (biến DEMO_EMAIL_DOMAINS) không cần xác minh email bằng OTP.
+ * Tài khoản demo đã có sẵn (partner seed): email thuộc các tên miền trong app.auth.demo-email-domains
+ * (biến DEMO_EMAIL_DOMAINS, mặc định example.com – tên miền dành riêng cho ví dụ theo RFC 2606, không ai
+ * nhận được thư). Các tài khoản này vẫn đăng nhập được và hệ thống không gửi thư tới chúng.
  *
- * Mặc định là example.com – tên miền dành riêng cho ví dụ (RFC 2606), không ai nhận được thư,
- * nên không thể là email thật của người dùng. Khi chạy thật cho người dùng ngoài, đặt
- * DEMO_EMAIL_DOMAINS= (để trống) để mọi tài khoản đều phải xác minh.
+ * Đăng ký MỚI với tên miền này bị chặn (xem EmailAddressPolicy), trừ khi bật ALLOW_DEMO_SIGNUP để seed dữ liệu.
  */
 @Component
 public class DemoAccountPolicy {
