@@ -36,3 +36,9 @@ build/
 .env
 .env.*
 !.env.example
+
+### Deploy (server) ###
+deploy/.env
+deploy/initdb/*
+!deploy/initdb/README.md
+deploy/backups/

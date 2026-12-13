@@ -1,0 +1,11 @@
+# Chi gui pom.xml va src vao Docker; khong gui bi mat, ban build cu hay du lieu seed
+target
+.env
+.env.*
+.git
+.idea
+.vscode
+.mvn/wrapper/*.jar
+database
+deploy
+*.log

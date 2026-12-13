@@ -30,9 +30,15 @@ public class JwtUtils {
     private final long jwtExpirationMs;
 
     public JwtUtils(@Value("${app.jwt.secret:}") String jwtSecret,
-                    @Value("${app.jwt.expiration-ms:86400000}") long jwtExpirationMs) {
+                    @Value("${app.jwt.expiration-ms:86400000}") long jwtExpirationMs,
+                    @Value("${app.jwt.require-secret:false}") boolean requireSecret) {
         this.jwtExpirationMs = jwtExpirationMs;
         if (jwtSecret == null || jwtSecret.isBlank()) {
+            if (requireSecret) {
+                // Profile prod: khóa ngẫu nhiên làm mọi người bị đăng xuất mỗi lần deploy, nên dừng hẳn để sửa cấu hình
+                throw new IllegalStateException("Thiếu JWT_SECRET (chuỗi ngẫu nhiên >= " + MIN_SECRET_BYTES
+                        + " ký tự) trong file .env của server.");
+            }
             byte[] random = new byte[64];
             new SecureRandom().nextBytes(random);
             this.signingKey = Keys.hmacShaKeyFor(random);

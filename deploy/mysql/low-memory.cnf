@@ -1,0 +1,16 @@
+# MySQL cho may chu nho (1-2 GB RAM). Du lieu do an vai chuc MB nen buffer pool nho van du.
+[mysqld]
+innodb_buffer_pool_size = 160M
+innodb_log_buffer_size = 8M
+performance_schema = OFF
+max_connections = 40
+table_open_cache = 400
+table_definition_cache = 400
+tmp_table_size = 16M
+max_heap_table_size = 16M
+key_buffer_size = 8M
+thread_cache_size = 8
+skip-name-resolve
+character-set-server = utf8mb4
+collation-server = utf8mb4_unicode_ci
+default-time-zone = '+07:00'

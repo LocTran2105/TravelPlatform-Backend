@@ -1,0 +1,79 @@
+# Chay toan bo TravelPlatform tren 1 may chu: MySQL + backend + Caddy (frontend + HTTPS).
+#   cd TravelPlatform-Backend/deploy
+#   cp .env.example .env   # roi dien gia tri
+#   docker compose up -d --build
+# Xem huong dan day du: deploy/README.md
+
+name: travelplatform
+
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Ho_Chi_Minh
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Dat MYSQL_ROOT_PASSWORD trong deploy/.env}
+      MYSQL_DATABASE: travel_platform_db
+      MYSQL_USER: ${DB_USERNAME:-travel}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Dat DB_PASSWORD trong deploy/.env}
+    volumes:
+      - db-data:/var/lib/mysql
+      # Chi chay MOT LAN khi volume db-data con trong: file .sql dat trong deploy/initdb/
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+      - ./mysql/low-memory.cnf:/etc/mysql/conf.d/low-memory.cnf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    mem_limit: ${MYSQL_MEM_LIMIT:-450m}
+    # Khong mo cong ra Internet; chi backend trong mang noi bo goi duoc
+
+  backend:
+    build:
+      context: ..
+    image: travelplatform-backend:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:mysql://mysql:3306/travel_platform_db?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Ho_Chi_Minh&allowPublicKeyRetrieval=true&useSSL=false
+      APP_FRONTEND_URL: https://${DOMAIN:?Dat DOMAIN trong deploy/.env}
+      JAVA_OPTS: ${JAVA_OPTS:--Xms192m -Xmx448m -XX:MaxMetaspaceSize=192m -XX:+UseSerialGC -Xss512k}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    mem_limit: ${BACKEND_MEM_LIMIT:-750m}
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "5" }
+
+  web:
+    build:
+      context: ${FRONTEND_DIR:-../../TravelPlatform-Frontend}
+      args:
+        VITE_API_BASE_URL: /
+        VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
+    image: travelplatform-web:latest
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy-data:/data      # chung chi HTTPS: mat volume nay thi Caddy phai xin lai
+      - caddy-config:/config
+    depends_on:
+      - backend
+    mem_limit: 100m
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:

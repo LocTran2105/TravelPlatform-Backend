@@ -44,6 +44,8 @@ public class SecurityConfig {
                                 "/api/map/alerts/approved",
                                 "/error"
                         ).permitAll()
+                        // Docker/Caddy kiểm tra backend còn sống (chỉ trả {"status":"UP"}, không lộ chi tiết)
+                        .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/posts").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/posts/near").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/posts/{id:\\d+}").permitAll()
