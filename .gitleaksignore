@@ -1,0 +1,19 @@
+# Phat hien cua gitleaks da kiem tra va xac nhan KHONG phai khoa that (CI/CD chang 4 bo qua cac dong nay).
+# Moi dong: fingerprint = commit:file:rule:dong. Them dong moi phai ghi ly do va nguoi kiem tra.
+# Kiem tra ngay 13/12/2026.
+
+# "Using generated security password: <uuid>" - mat khau ngau nhien Spring Security tu sinh moi lan khoi dong
+# (khong dung de dang nhap), nam trong log minh chung kiem thu.
+48d91a9cadfe228046f8179b8a5cf8f2e6e618c4:test-evidence/unit/final/TEST-hcmute.edu.vn.backend.AUTH.AuthServiceIntegrationTest.xml:generic-api-key:10843
+48d91a9cadfe228046f8179b8a5cf8f2e6e618c4:test-evidence/unit/BUG6-BUG7-after-fix.txt:generic-api-key:10953
+48d91a9cadfe228046f8179b8a5cf8f2e6e618c4:test-evidence/unit/final/TEST-hcmute.edu.vn.backend.MEM.MemberFlowIntegrationTest.xml:generic-api-key:110
+48d91a9cadfe228046f8179b8a5cf8f2e6e618c4:test-evidence/unit/final/TEST-hcmute.edu.vn.backend.BackendApplicationTests.xml:generic-api-key:114
+48d91a9cadfe228046f8179b8a5cf8f2e6e618c4:nfr/zap/reports/backend.log:generic-api-key:44
+48d91a9cadfe228046f8179b8a5cf8f2e6e618c4:nfr/reports/backend.log:generic-api-key:44
+
+# Khoa gia chi dung trong test (khong ky token that nao)
+8b17e9caa6224a71d92e92926fa3cdbdc2cf3400:src/test/java/hcmute/edu/vn/backend/security/JwtUtilsTest.java:generic-api-key:16
+00e0d12fedfa97c12a7abc146596c616f5b4f083:.github/workflows/ci-cd.yml:generic-api-key:81
+
+# File mau: JWT_SECRET= de trong
+4d7747fde5c200091d66197aa517b992e8ae395c:deploy/.env.example:generic-api-key:13
