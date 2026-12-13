@@ -25,7 +25,7 @@ Người dùng ──HTTPS──> web (Caddy: frontend + chứng chỉ HTTPS) �
    - Instance type: **t3.small** (2 vCPU, 2 GiB). `t3.micro` chỉ có **1 GiB** (xem mục 8).
    - Key pair: tạo mới, tải file `.pem`, cất kỹ.
    - Storage: **20 GiB gp3**.
-   - Security group: SSH 22 (chỉ **My IP**), HTTP 80 và HTTPS 443 (Anywhere).
+   - Security group: HTTP 80 và HTTPS 443 (Anywhere); SSH 22 (Anywhere nếu dùng CI/CD tự deploy: máy GitHub Actions không có IP cố định. Ubuntu trên EC2 chỉ cho đăng nhập bằng khóa nên vẫn an toàn; chưa dùng CI/CD thì để **My IP**).
 3. Elastic IP: cấp một IP rồi gắn vào máy, để IP không đổi khi tắt/bật máy.
 4. Billing → Budgets: tạo budget **10 USD/tháng** có gửi email cảnh báo, tránh tiêu hết credit mà không biết.
 
@@ -123,3 +123,41 @@ Flyway tự chạy migration mới khi backend khởi động. Dữ liệu nằm
   và hạ `innodb_buffer_pool_size` trong `mysql/low-memory.cnf` xuống `96M`.
 
 Dòng t3 là loại "burstable": CPU chỉ chạy hết tốc độ khi còn tín dụng CPU. Web demo phần lớn thời gian rảnh nên tích đủ tín dụng; việc ngốn tín dụng nhất là **build image** trên máy.
+
+## 9. CI/CD: push lên `main` là tự test, build và deploy
+
+Mỗi repo có `.github/workflows/ci-cd.yml` gồm 6 chặng. Backend: build → phân tích tĩnh (CodeQL) → test + độ phủ (JaCoCo) → quét bảo mật (gitleaks, OSV-Scanner) → Docker image (đẩy lên GitHub Container Registry) → deploy. Frontend: lint → build → CodeQL → quét bảo mật (npm audit, gitleaks) → Docker image → deploy.
+
+- Pull Request: chạy 5 chặng đầu (image chỉ build, không đẩy), không deploy.
+- Push vào `main`: chạy đủ 6 chặng. Chặng deploy chỉ chạy khi đã cài như dưới đây; chưa cài thì tự bỏ qua, pipeline vẫn xanh.
+- Ngoài ra, `uptime.yml` (repo backend) kiểm tra web 30 phút một lần. Web sập thì lần chạy đó đỏ và GitHub gửi email báo.
+
+### Cài một lần (làm ở **cả hai** repo, trừ bước 4)
+
+1. **Khóa SSH riêng cho deploy** (trên máy Windows):
+
+   ```powershell
+   ssh-keygen -t ed25519 -f deploy_key -N '""' -C github-actions-deploy
+   type deploy_key.pub | ssh -i travelplatform.pem ubuntu@<ELASTIC_IP> "cat >> ~/.ssh/authorized_keys"
+   ```
+
+2. GitHub repo → **Settings → Secrets and variables → Actions**:
+   - Tab *Secrets*: `DEPLOY_SSH_KEY` = toàn bộ nội dung file `deploy_key` (khóa riêng, gồm cả dòng BEGIN/END).
+   - Tab *Variables*: `DEPLOY_HOST` = Elastic IP, `DEPLOY_USER` = `ubuntu`, `PUBLIC_URL` = `https://<tên-miền>` (không có `/` cuối).
+   - Frontend có thể thêm *Variable* `VITE_GOOGLE_CLIENT_ID` (bỏ trống thì dùng client id mặc định trong code).
+3. Push một commit vào `main`, đợi pipeline xanh. Trên trang GitHub cá nhân, mục **Packages**, sẽ có `travelplatform-backend` và `travelplatform-web`. Vào từng package → *Package settings* → **Change visibility → Public**, để server tải được mà không cần đăng nhập.
+4. Trong `deploy/.env` trên server, thêm:
+
+   ```
+   BACKEND_IMAGE=ghcr.io/loctran2105/travelplatform-backend:latest
+   WEB_IMAGE=ghcr.io/loctran2105/travelplatform-web:latest
+   ```
+
+   Từ đây server **không build nữa** mà tải image CI đã build sẵn. Máy nhỏ không tốn RAM/CPU để build, deploy chỉ mất khoảng 1 phút.
+
+Xong thì xóa file `deploy_key` trên máy (khóa đã nằm trong GitHub Secrets).
+
+### Quay lại bản trước
+
+Mỗi image được gắn tag bằng mã commit. Vào tab **Actions**, mở lần chạy xanh của bản muốn quay về, bấm **Re-run jobs → 6. Deploy staging**. Server sẽ tải đúng image của commit đó.
+

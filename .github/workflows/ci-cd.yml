@@ -1,0 +1,217 @@
+# CI/CD backend: moi lan push / mo Pull Request vao main.
+#   1. Build        bien dich
+#   2. Phan tich    CodeQL (phan tich tinh + lo hong trong code)
+#   3. Test         JUnit + MySQL that, do do phu JaCoCo
+#   4. Bao mat      gitleaks (khoa bi mat lot vao git) + OSV-Scanner (lo hong thu vien)
+#   5. Docker       build image, day len GitHub Container Registry (chi khi push vao main)
+#   6. Deploy       SSH vao may chu, keo image moi, doi backend "healthy", goi /health tu Internet
+# Deploy chi chay khi da dat bien DEPLOY_HOST (Settings > Secrets and variables > Actions), xem deploy/README.md.
+
+name: CI/CD Backend
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/loctran2105/travelplatform-backend
+
+jobs:
+  build:
+    name: 1. Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Bien dich
+        run: ./mvnw -B -ntp -DskipTests compile
+
+  analyze:
+    name: 2. Phan tich tinh (CodeQL)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: java-kotlin
+          build-mode: none
+          queries: security-and-quality
+      - uses: github/codeql-action/analyze@v3
+        with:
+          category: /language:java-kotlin
+
+  test:
+    name: 3. Test + do phu
+    needs: build
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: travel_platform_test
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot --silent"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    env:
+      TZ: Asia/Ho_Chi_Minh
+      DB_URL_TEST: jdbc:mysql://127.0.0.1:3306/travel_platform_test?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      # Gia tri gia cho test (khong goi dich vu that): SMTP, Cloudinary, Google, Gemini deu duoc mock
+      DB_URL: jdbc:mysql://127.0.0.1:3306/travel_platform_test
+      JWT_SECRET: ci-test-secret-khong-dung-o-dau-ca-0123456789
+      GOOGLE_CLIENT_ID: ci-test.apps.googleusercontent.com
+      MAIL_USERNAME: ci@test.invalid
+      MAIL_PASSWORD: ci
+      CLOUDINARY_CLOUD_NAME: ci
+      CLOUDINARY_API_KEY: ci
+      CLOUDINARY_API_SECRET: ci
+      OSM_USER_AGENT: TravelPlatform-CI/1.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Chay test (bo qua test Selenium @Tag("e2e"))
+        run: ./mvnw -B -ntp verify
+      - name: Tom tat ket qua
+        if: always()
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import csv, glob, re
+          run = fail = err = skip = 0
+          for f in glob.glob('target/surefire-reports/TEST-*.xml'):
+              head = open(f, encoding='utf-8').read(2000)
+              m = re.search(r'tests="(\d+)".*?failures="(\d+)"', head, re.S)
+              e = re.search(r'errors="(\d+)"', head); s = re.search(r'skipped="(\d+)"', head)
+              if m:
+                  run += int(m.group(1)); fail += int(m.group(2))
+                  err += int(e.group(1)) if e else 0; skip += int(s.group(1)) if s else 0
+          print('### Ket qua test')
+          print(f'| Tong | Pass | Fail | Error | Skip |\n|---|---|---|---|---|\n| {run} | {run-fail-err-skip} | {fail} | {err} | {skip} |')
+          try:
+              rows = list(csv.DictReader(open('target/site/jacoco/jacoco.csv', encoding='utf-8')))
+              cov = sum(int(r['LINE_COVERED']) for r in rows); tot = cov + sum(int(r['LINE_MISSED']) for r in rows)
+              print(f'\n### Do phu dong lenh (JaCoCo): {100*cov/tot:.1f}% ({cov}/{tot} dong)')
+          except FileNotFoundError:
+              print('\nKhong co bao cao JaCoCo')
+          PY
+      - name: Luu bao cao test va do phu
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bao-cao-test-backend
+          path: |
+            target/surefire-reports/
+            target/site/jacoco/
+          retention-days: 30
+
+  security:
+    name: 4. Quet bao mat
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # gitleaks quet toan bo lich su commit
+      - name: gitleaks - tim khoa bi mat trong lich su git
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest \
+            git /repo --redact --no-banner --verbose
+      - name: OSV-Scanner - lo hong trong thu vien (pom.xml)
+        # Chi bao cao: lo hong thu vien thuong can nang phien ban Spring/Hibernate, xu ly theo dot rieng
+        continue-on-error: true
+        run: |
+          docker run --rm -v "$PWD:/src" ghcr.io/google/osv-scanner:latest \
+            scan source --recursive /src | tee osv.txt
+      - name: Tom tat OSV
+        if: always()
+        run: |
+          { echo '### OSV-Scanner'; echo '```'; tail -n 40 osv.txt 2>/dev/null || echo 'khong co ket qua'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  docker:
+    name: 5. Docker image
+    needs: [test, analyze, security]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Dang nhap GitHub Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build (PR) / build + day image (main)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:latest
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    name: 6. Deploy staging
+    needs: docker
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_HOST != ''
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: ${{ vars.PUBLIC_URL }}
+    steps:
+      - name: Chuan bi SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "${{ vars.DEPLOY_HOST }}" >> ~/.ssh/known_hosts
+      - name: Keo image moi va khoi dong lai backend
+        run: |
+          ssh -i ~/.ssh/deploy_key "${{ vars.DEPLOY_USER || 'ubuntu' }}@${{ vars.DEPLOY_HOST }}" \
+            "IMAGE=${{ env.IMAGE }}:${{ github.sha }} bash -s" <<'REMOTE'
+          set -euo pipefail
+          cd ~/TravelPlatform-Backend && git pull -q --ff-only origin main
+          cd deploy
+          export BACKEND_IMAGE="$IMAGE"
+          docker compose pull -q backend
+          docker compose up -d --no-build --no-deps backend
+          # Doi toi da 3 phut cho backend "healthy" (healthcheck trong Dockerfile)
+          for i in $(seq 1 36); do
+            state=$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose ps -q backend)")
+            echo "backend: $state"; [ "$state" = healthy ] && break; sleep 5
+          done
+          [ "$state" = healthy ] || { docker compose logs --tail=80 backend; exit 1; }
+          docker image prune -f >/dev/null
+          REMOTE
+      - name: Kiem tra tu Internet
+        if: vars.PUBLIC_URL != ''
+        run: curl -fsS --retry 5 --retry-delay 5 "${{ vars.PUBLIC_URL }}/health" | grep -q '"UP"'

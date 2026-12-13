@@ -1,0 +1,28 @@
+# Giam sat sau trien khai: 30 phut kiem tra web mot lan.
+# Loi thi lan chay nay do -> GitHub gui email cho nguoi sua lich cron gan nhat (canh bao).
+# Chi chay khi da dat bien PUBLIC_URL (vd. https://travelplatform.id.vn).
+
+name: Uptime staging
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: vars.PUBLIC_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trang chu tra 200
+        run: |
+          curl -fsS -o /dev/null --retry 3 --retry-delay 10 -w 'trang chu: %{http_code} trong %{time_total}s\n' "${{ vars.PUBLIC_URL }}/"
+      - name: Backend + CSDL song (/health)
+        run: |
+          curl -fsS --retry 3 --retry-delay 10 "${{ vars.PUBLIC_URL }}/health" | tee /dev/stderr | grep -q '"UP"'
+      - name: API cong khai tra loi duoi 3 giay
+        run: |
+          curl -fsS -o /dev/null --max-time 3 -w 'api: %{http_code} trong %{time_total}s\n' "${{ vars.PUBLIC_URL }}/api/posts?size=1"

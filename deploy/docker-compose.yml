@@ -33,7 +33,8 @@ services:
   backend:
     build:
       context: ..
-    image: travelplatform-backend:latest
+    # CI/CD dat BACKEND_IMAGE=ghcr.io/loctran2105/travelplatform-backend:<commit> roi "pull"; khong dat = build tai cho
+    image: ${BACKEND_IMAGE:-travelplatform-backend:latest}
     restart: unless-stopped
     env_file: .env
     environment:
@@ -55,7 +56,7 @@ services:
       args:
         VITE_API_BASE_URL: /
         VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
-    image: travelplatform-web:latest
+    image: ${WEB_IMAGE:-travelplatform-web:latest}
     restart: unless-stopped
     environment:
       DOMAIN: ${DOMAIN}
