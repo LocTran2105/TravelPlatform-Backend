@@ -3,6 +3,7 @@ package hcmute.edu.vn.backend.service.itinerary;
 import hcmute.edu.vn.backend.service.itinerary.EstimatedTravelMatrix.GeoPoint;
 import hcmute.edu.vn.backend.service.itinerary.ItineraryOptimizer.Schedule;
 import hcmute.edu.vn.backend.service.itinerary.VisitProfileResolver.PlaceFacts;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -41,6 +42,7 @@ class ItineraryOptimizerTest {
     }
 
     @Test
+    @DisplayName("TC-ROUTE-006: Thuật toán chọn thứ tự đi ngắn nhất cho ví dụ 3 điểm (1 → 3 → 2)")
     void userExample_goesOneThenThreeThenTwo() {
         // Điểm 1 cách 2 là 5 km, cách 3 là 1 km; 2 cách 3 là 4 km. Lịch hiện tại: 1 → 2 → 3.
         // Nút 3 là nơi ở, gần điểm 1.
@@ -60,6 +62,7 @@ class ItineraryOptimizerTest {
     }
 
     @Test
+    @DisplayName("TC-ROUTE-007: Điểm săn mây được xếp đầu ngày quanh giờ mặt trời mọc")
     void cloudHuntingGoesFirstAroundSunrise() {
         PlaceFacts cloud = new PlaceFacts("Đồi chè Cầu Đất", "ATTRACTION", List.of(), "săn mây", List.of());
         PlaceFacts museum = new PlaceFacts("Bảo tàng Lâm Đồng", "ATTRACTION", List.of("tourism=museum"), null, List.of());
@@ -86,6 +89,7 @@ class ItineraryOptimizerTest {
     }
 
     @Test
+    @DisplayName("TC-ROUTE-008: Nhà hàng được xếp vào khung giờ ăn trưa")
     void restaurantLandsInLunchWindow() {
         VisitProfile meal = VisitProfileResolver.resolve(
                 new PlaceFacts("Nhà hàng Hoa Sen", "RESTAURANT", List.of(), null, List.of()), DAY, DALAT_LAT, DALAT_LNG, "BALANCED");
@@ -103,6 +107,7 @@ class ItineraryOptimizerTest {
     }
 
     @Test
+    @DisplayName("TC-ROUTE-009: Tránh giờ đóng cửa do đối tác khai báo")
     void avoidsPartnerClosingHours() {
         // Điểm 2 chỉ mở 08:00–10:00 nhưng đang xếp cuối ngày.
         Stop early = new Stop(2L, "Mở sáng", 60, List.of(TimeWindow.of("08:00", "10:00")), true, null, flexible(60));
@@ -118,6 +123,7 @@ class ItineraryOptimizerTest {
     }
 
     @Test
+    @DisplayName("TC-ROUTE-010: Địa điểm đóng cửa cả ngày được cảnh báo")
     void closedAllDayIsReported() {
         Stop closed = new Stop(1L, "Nghỉ", 60, List.of(), true, null, flexible(60));
         DayProblem p = new DayProblem(List.of(closed, stop(2, flexible(60))), null, null, 8 * 60, 21 * 60,
@@ -128,6 +134,7 @@ class ItineraryOptimizerTest {
     }
 
     @Test
+    @DisplayName("TC-ROUTE-011: Điểm có giờ hẹn cố định giữ nguyên giờ")
     void fixedAppointmentKeepsItsTime() {
         Stop fixed = new Stop(1L, "Hẹn 15:00", 60, null, false, 15 * 60, flexible(60));
         List<Stop> stops = List.of(fixed, stop(2, flexible(60)), stop(3, flexible(60)));
@@ -142,6 +149,7 @@ class ItineraryOptimizerTest {
     }
 
     @Test
+    @DisplayName("TC-ROUTE-012: Lộ trình xuất phát và kết thúc tại nơi ở")
     void startsAndEndsAtStay() {
         double[][] m = {{0, 3, 4}, {3, 0, 2}, {4, 2, 0}};
         DayProblem p = new DayProblem(List.of(stop(1, flexible(60)), stop(2, flexible(60))), 2, 2, 8 * 60, 21 * 60, matrix(m));
@@ -152,6 +160,7 @@ class ItineraryOptimizerTest {
     }
 
     @Test
+    @DisplayName("TC-ROUTE-013 (biên): Nhiều điểm (tới 15) dùng heuristic, vẫn trả lời giải hợp lệ")
     void heuristicHandlesManyStops() {
         // 12 điểm trên một đường thẳng, xếp ngược: tối ưu phải đi theo thứ tự trên đường.
         int n = 12;
@@ -172,6 +181,7 @@ class ItineraryOptimizerTest {
     }
 
     @Test
+    @DisplayName("TC-ROUTE-014: Giờ mặt trời mọc/lặn ở Đà Lạt nằm trong khoảng hợp lý")
     void sunTimesForDalatAreReasonable() {
         SunCalculator.SunTimes sun = SunCalculator.compute(DAY, DALAT_LAT, DALAT_LNG);
         // Cuối tháng 11 ở Đà Lạt: mặt trời mọc khoảng 05:45–06:00, lặn khoảng 17:15–17:30.
@@ -180,6 +190,7 @@ class ItineraryOptimizerTest {
     }
 
     @Test
+    @DisplayName("TC-ROUTE-015: Nhận diện loại điểm (ăn uống, cà phê, tham quan) và thời gian lưu lại")
     void profileDetection() {
         assertEquals("SUNSET", VisitProfileResolver.resolve(
                 new PlaceFacts("Đồi Robin", "ATTRACTION", List.of(), "ngắm hoàng hôn", List.of()), DAY, DALAT_LAT, DALAT_LNG, null).purpose());
@@ -194,6 +205,7 @@ class ItineraryOptimizerTest {
     }
 
     @Test
+    @DisplayName("TC-ROUTE-016: Chế độ “Đang đi”: xếp lại phần còn lại từ giờ hiện tại")
     void dangDi_xuatPhatDungGioHienTai() {
         // Điểm có giờ hẹn 06:00: bình thường được xuất phát sớm để kịp; chế độ Đang đi lúc 09:00 thì không lùi giờ.
         Stop early = new Stop(1L, "Hẹn sớm", 30, null, false, 6 * 60, flexible(30));
@@ -211,6 +223,7 @@ class ItineraryOptimizerTest {
     }
 
     @Test
+    @DisplayName("TC-ROUTE-017: Chế độ “Đang đi”: đọc giờ giả lập do client gửi")
     void dangDi_docGioGiaLap() {
         assertEquals(14 * 60 + 5, ItineraryOptimizationService.parseClock("14:05"));
         assertEquals(7 * 60, ItineraryOptimizationService.parseClock(" 7:00 "));

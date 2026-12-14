@@ -5,6 +5,7 @@ import hcmute.edu.vn.backend.dto.AdminUserStatusRequest;
 import hcmute.edu.vn.backend.entity.User;
 import hcmute.edu.vn.backend.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 
@@ -52,6 +53,7 @@ class AdminUserServiceTest {
     }
 
     @Test
+    @DisplayName("TC-ADMIN-001: Khóa tài khoản phải có lý do (ít nhất 5 ký tự)")
     void khoaPhaiCoLyDo() {
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
                 () -> service.updateStatus(2L, new AdminUserStatusRequest("LOCKED", " ab "), "admin@gmail.com"));
@@ -61,6 +63,7 @@ class AdminUserServiceTest {
     }
 
     @Test
+    @DisplayName("TC-ADMIN-002 (đơn vị): Admin khóa tài khoản → LOCKED, lưu lý do và người khóa, ghi audit, gửi email thông báo")
     void khoaGhiLyDoNguoiKhoaVaGuiEmail() {
         AdminUserResponse res = service.updateStatus(2L,
                 new AdminUserStatusRequest("locked", "Spam quảng cáo nhiều lần"), "admin@gmail.com");
@@ -74,6 +77,7 @@ class AdminUserServiceTest {
     }
 
     @Test
+    @DisplayName("TC-ADMIN-003: Mở khóa tài khoản → ACTIVE, xóa lý do khóa")
     void moKhoaXoaLyDo() {
         target.setStatus("LOCKED");
         target.setLockedReason("abcdef");
@@ -89,6 +93,7 @@ class AdminUserServiceTest {
     }
 
     @Test
+    @DisplayName("TC-ADMIN-004: Không khóa được tài khoản Admin khác và không tự khóa chính mình")
     void khongKhoaDuocAdminVaChinhMinh() {
         assertThrows(IllegalStateException.class,
                 () -> service.updateStatus(1L, new AdminUserStatusRequest("LOCKED", "lý do đủ dài"), "admin@gmail.com"));
@@ -100,6 +105,7 @@ class AdminUserServiceTest {
     }
 
     @Test
+    @DisplayName("TC-ADMIN-005: Khóa tài khoản demo → không gửi email ra ngoài")
     void taiKhoanDemoKhongGuiEmail() {
         User demo = user(4L, "dlcf01@example.com", "ROLE_PARTNER");
         when(users.findById(4L)).thenReturn(Optional.of(demo));
@@ -112,6 +118,7 @@ class AdminUserServiceTest {
     }
 
     @Test
+    @DisplayName("TC-ADMIN-006: Admin xác minh email thủ công cho người dùng, ghi audit")
     void xacMinhEmailThuCong() {
         target.setEmailVerified(false);
         AdminUserResponse res = service.verifyEmail(2L, "admin@gmail.com");

@@ -1,4 +1,5 @@
-// Sinh bộ Postman collection kiểm thử API cho 5 mô-đun cốt lõi (AUTH, TRIP, ITIN, MEM, MOD) + NFR bảo mật.
+// Sinh bộ Postman collection kiểm thử API cho 5 mô-đun cốt lõi (AUTH, TRIP, ITIN, MEM, MOD), các mô-đun mở rộng
+// (EXP, REV, SOC, PLACE, ROUTE, AI, PART, ADMIN, RECRUIT) + NFR bảo mật.
 // Mỗi request kiểm thử có tên bắt đầu bằng mã test case (TC-<MODULE>-<nnn>) để truy vết về sheet Test Cases.
 // Request có tên "[Chuẩn bị] ..." chỉ dựng dữ liệu, không phải test case.
 // Chạy: node build-collection.js  ->  TravelPlatform.postman_collection.json, local.postman_environment.json
@@ -6,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 const root = { info: {
-  name: 'TravelPlatform – Kiểm thử API mô-đun cốt lõi',
+  name: 'TravelPlatform – Kiểm thử API',
   description: 'Sinh tự động bởi api-tests/build-collection.js. Chạy bằng api-tests/run-api-tests.sh (backend + CSDL kiểm thử riêng).',
   schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
 }, item: [] };
@@ -85,6 +86,7 @@ for (const [tok, idVar, email] of [
   ['tokA', 'idA', 'user.a@example.com'], ['tokB', 'idB', 'user.b@example.com'], ['tokC', 'idC', 'user.c@example.com'],
   ['tokD', 'idD', 'user.d@example.com'], ['tokE', 'idE', 'user.e@example.com'], ['tokM1', 'idM1', 'mod.1@example.com'],
   ['tokM2', 'idM2', 'mod.2@example.com'], ['tokAdmin', 'idAdmin', 'admin.1@example.com'],
+  ['tokP', 'idP', 'partner.1@example.com'], ['tokR', 'idR', 'cand.1@example.com'],
 ]) {
   r(`[Chuẩn bị] Đăng nhập ${email}`, 'POST', '/api/auth/login', {
     body: { email, password: '{{password}}' },
@@ -908,6 +910,311 @@ r('TC-MOD-041: Quản trị viên ẩn bài của kiểm duyệt viên', 'POST',
 });
 r('TC-MOD-043: Mở chi tiết bài chưa bị báo cáo', 'GET', '/api/moderation/targets/POST/{{P2}}', {
   auth: 'tokM1', test: 'status(404); contains("Không tìm thấy nội dung.");',
+});
+
+// =====================================================================================
+// CÁC MÔ-ĐUN MỞ RỘNG (F-04 … F-15): ITIN/MEM bổ sung, EXP, REV, SOC, PLACE, ROUTE, AI, PART, ADMIN, RECRUIT
+// =====================================================================================
+mod('EXP');
+// =====================================================================================
+sub('0. Chuẩn bị chuyến đi X (user_a chủ, user_b EDITOR, user_c VIEWER)');
+r('[Chuẩn bị] user_a tạo chuyến X (PRIVATE, Nha Trang)', 'POST', '/api/trips', {
+  auth: 'tokA', body: { title: 'Chuyến X chi phí', destination: 'Nha Trang', startDate: '2027-08-01', endDate: '2027-08-03' },
+  test: 'status(200); S("X", json.id);',
+});
+r('[Chuẩn bị] Mời user_b (EDITOR) và user_c (VIEWER) vào X', 'POST', '/api/trips/{{X}}/invitations', {
+  auth: 'tokA', pre: 'api("POST", "/api/trips/" + E("X") + "/invitations", "tokA", { emails: ["user.c@example.com"], role: "VIEWER" }, (res) => S("invXC", res.json().invited[0].id));',
+  body: { emails: ['user.b@example.com'], role: 'EDITOR' }, test: 'status(200); S("invXB", json.invited[0].id);',
+});
+r('[Chuẩn bị] user_b và user_c chấp nhận lời mời vào X', 'POST', '/api/invitations/{{invXB}}/accept', {
+  auth: 'tokB', pre: 'api("POST", "/api/invitations/" + E("invXC") + "/accept", "tokC", undefined, () => {});', test: 'status(200);',
+});
+
+sub('1. Khoản chi và quyết toán');
+r('TC-EXP-018: Chủ thêm khoản chi 300.000đ chia đều cho mình và user_b', 'POST', '/api/trips/{{X}}/expenses', {
+  auth: 'tokA', body: '{"title":"Ăn hải sản","amount":300000,"category":"FOOD","payerId":{{idA}},"splitUserIds":[{{idA}},{{idB}}],"expenseDate":"2027-08-01"}',
+  test: `status(200); S('XE1', json.id);
+check('2 phần chia, mỗi phần 150.000', () => { pm.expect(json.splits).to.have.length(2); json.splits.forEach((s) => pm.expect(Number(s.amountOwed)).to.eql(150000)); });`,
+});
+r('TC-EXP-019: Số tiền bằng 0', 'POST', '/api/trips/{{X}}/expenses', {
+  auth: 'tokA', body: '{"title":"Sai","amount":0,"category":"FOOD","expenseDate":"2027-08-01"}', test: 'status(400); contains("Số tiền phải lớn hơn 0");',
+});
+r('TC-EXP-020: Người chỉ xem (VIEWER) thêm khoản chi', 'POST', '/api/trips/{{X}}/expenses', {
+  auth: 'tokC', body: '{"title":"Cà phê","amount":50000,"category":"DRINKS","expenseDate":"2027-08-01"}', test: 'status(403);',
+});
+r('TC-EXP-021: Người ngoài xem chi phí và quyết toán của chuyến đi (BUG-10)', 'GET', '/api/trips/{{X}}/expenses', {
+  auth: 'tokD', test: `status(403);
+api('GET', '/api/trips/' + E('X') + '/expenses/settlement', 'tokD', undefined, (res) => check('quyết toán → 403', () => pm.expect(res.code).to.eql(403)));
+api('GET', '/api/trips/999999/expenses', 'tokD', undefined, (res) => check('chuyến không tồn tại → 404', () => pm.expect(res.code).to.eql(404)));`,
+});
+r('TC-EXP-022: Thành viên không phải người trả tiền sửa khoản chi (BUG-10)', 'PUT', '/api/trips/{{X}}/expenses/{{XE1}}', {
+  auth: 'tokB', body: '{"title":"Sửa trộm","amount":1000,"category":"FOOD","expenseDate":"2027-08-01"}',
+  test: `status(403); contains("Chỉ người trả tiền hoặc chủ chuyến đi");
+api('DELETE', '/api/trips/' + E('X') + '/expenses/' + E('XE1'), 'tokB', undefined, (res) => check('xóa → 403', () => pm.expect(res.code).to.eql(403)));`,
+});
+r('TC-EXP-023: Quyết toán: user_b chuyển 150.000đ cho user_a; người chỉ xem vẫn xem được', 'GET', '/api/trips/{{X}}/expenses/settlement', {
+  auth: 'tokC', test: `status(200);
+check('1 giao dịch B → A 150.000', () => { pm.expect(json.transfers).to.have.length(1); const t = json.transfers[0];
+  pm.expect(t.fromUserId).to.eql(Number(E('idB'))); pm.expect(t.toUserId).to.eql(Number(E('idA'))); pm.expect(Number(t.amount)).to.eql(150000); });`,
+});
+
+// =====================================================================================
+mod('ITIN (bổ sung)');
+// =====================================================================================
+r('TC-ITIN-063: Chủ khai báo nơi ở 2 đêm trong chuyến X', 'POST', '/api/trips/{{X}}/stays', {
+  auth: 'tokA', body: { name: 'Khách sạn biển', address: 'Trần Phú, Nha Trang', latitude: 12.2388, longitude: 109.1967, checkInDate: '2027-08-01', checkOutDate: '2027-08-03' },
+  test: 'status(200); S("XS1", json.id); check("nights = 2", () => pm.expect(json.nights).to.eql(2));',
+});
+r('TC-ITIN-064: Ngày trả phòng trùng ngày nhận phòng', 'POST', '/api/trips/{{X}}/stays', {
+  auth: 'tokA', body: { name: 'Sai ngày', checkInDate: '2027-08-02', checkOutDate: '2027-08-02' }, test: 'status(400);',
+});
+r('TC-ITIN-065: Người chỉ xem khai báo nơi ở', 'POST', '/api/trips/{{X}}/stays', {
+  auth: 'tokC', body: { name: 'Không được', checkInDate: '2027-08-01', checkOutDate: '2027-08-02' }, test: 'status(403);',
+});
+
+// =====================================================================================
+mod('MEM (bổ sung)');
+// =====================================================================================
+r('TC-MEM-058: Chủ xem lịch sử hoạt động (mới nhất trước, có thêm chi phí và nơi ở)', 'GET', '/api/trips/{{X}}/activities?size=50', {
+  auth: 'tokA', test: `status(200);
+check('có STAY_ADDED và EXPENSE_ADDED', () => { const a = json.items.map((i) => i.action); pm.expect(a).to.include('STAY_ADDED'); pm.expect(a).to.include('EXPENSE_ADDED'); });
+api('GET', '/api/trips/' + E('X') + '/activities', 'tokC', undefined, (res) => check('VIEWER → 403', () => pm.expect(res.code).to.eql(403)));`,
+});
+
+// =====================================================================================
+mod('REV');
+// =====================================================================================
+r('TC-REV-022: Người ngoài đọc bình luận của chuyến đi riêng tư (BUG-11)', 'GET', '/api/trips/{{X}}/comments', {
+  auth: 'tokD', test: 'status(404); notContains("content");',
+});
+r('TC-REV-023: Người ngoài bình luận vào chuyến đi riêng tư (BUG-11)', 'POST', '/api/trips/{{X}}/comments', {
+  auth: 'tokD', body: { content: 'Spam vào chuyến riêng tư' }, test: 'status(404);',
+});
+r('TC-REV-024: Thành viên bình luận (cắt khoảng trắng); bình luận rỗng bị từ chối (BUG-12)', 'POST', '/api/trips/{{X}}/comments', {
+  auth: 'tokB', body: { content: '   Lịch trình hợp lý   ' },
+  test: `status(200); check('nội dung đã cắt khoảng trắng', () => pm.expect(json.content).to.eql('Lịch trình hợp lý'));
+api('POST', '/api/trips/' + E('X') + '/comments', 'tokB', { content: '   ' }, (res) => {
+  check('bình luận rỗng → 400', () => pm.expect(res.code).to.eql(400));
+  check('thông báo nội dung trống', () => pm.expect(res.text()).to.include('Nội dung bình luận không được để trống.'));
+});
+api('GET', '/api/trips/' + E('X') + '/comments', 'tokC', undefined, (res) => check('VIEWER đọc được 1 bình luận', () => pm.expect(res.json()).to.have.length(1)));`,
+});
+r('TC-REV-025: Đánh giá địa điểm 5 sao kèm nhận xét', 'POST', '/api/place-reviews', {
+  auth: 'tokA', form: [
+    { key: 'locationName', value: 'Bãi biển Nha Trang', type: 'text' }, { key: 'rating', value: '5', type: 'text' },
+    { key: 'content', value: 'Nước trong, cát mịn', type: 'text' }],
+  test: `status(200); contains('Bãi biển Nha Trang');`,
+});
+r('TC-REV-026: Số sao ngoài khoảng 1–5', 'POST', '/api/place-reviews', {
+  auth: 'tokB', form: [{ key: 'locationName', value: 'Bãi biển Nha Trang', type: 'text' }, { key: 'rating', value: '6', type: 'text' }],
+  test: 'status(400);',
+});
+r('TC-REV-027: Xem đánh giá theo địa điểm: điểm trung bình 5', 'GET', '/api/place-reviews?locationName=B%C3%A3i%20bi%E1%BB%83n%20Nha%20Trang', {
+  auth: 'tokC', test: 'status(200); contains("Nước trong, cát mịn"); check("điểm trung bình 5", () => pm.expect(Number(json.average)).to.eql(5));',
+});
+
+// =====================================================================================
+mod('SOC');
+// =====================================================================================
+r('TC-SOC-017: Tên địa điểm của bài viết 256 ký tự (BUG-13)', 'POST', '/api/posts', {
+  auth: 'tokA', form: [{ key: 'caption', value: 'Bài có địa điểm dài', type: 'text' }, { key: 'locationName', value: 'a'.repeat(256), type: 'text' }],
+  test: 'status(400); contains("Tên địa điểm tối đa 255 ký tự.");',
+});
+r('TC-SOC-018: Bài viết không có nội dung, ảnh hay lịch trình', 'POST', '/api/posts', {
+  auth: 'tokA', form: [{ key: 'caption', value: '   ', type: 'text' }], test: 'status(400); contains("Bài viết cần có nội dung");',
+});
+r('TC-SOC-019: Người khác xem bài riêng tư P2 → 404, không lộ nội dung', 'GET', '/api/posts/{{P2}}', {
+  auth: 'tokB', test: 'status(404); notContains("Bài riêng tư P2");',
+});
+r('TC-SOC-020: Người khác sửa bài của user_a', 'PUT', '/api/posts/{{P1}}', {
+  auth: 'tokB', body: { caption: 'Sửa trộm' }, test: 'status(403);',
+});
+r('TC-SOC-021: Thích bài công khai (lặp lại không lỗi); thích bài riêng tư không xem được → 404', 'POST', '/api/social/likes/POST/{{P1}}', {
+  auth: 'tokC', test: `status(200);
+api('POST', '/api/social/likes/POST/' + E('P1'), 'tokC', undefined, (res) => check('thích lần 2 vẫn 200', () => pm.expect(res.code).to.eql(200)));
+api('POST', '/api/social/likes/POST/' + E('P2'), 'tokC', undefined, (res) => check('bài riêng tư → 404', () => pm.expect(res.code).to.eql(404)));`,
+});
+r('TC-SOC-029: Bình luận bài công khai (cắt khoảng trắng); khách chưa đăng nhập vẫn đọc được bình luận', 'POST', '/api/posts/{{P1}}/comments', {
+  auth: 'tokC', body: { content: '  Bài viết hữu ích quá!  ' },
+  test: `status(200); S('CM1', json.id); check('nội dung đã cắt khoảng trắng', () => pm.expect(json.content).to.eql('Bài viết hữu ích quá!'));
+api('GET', '/api/posts/' + E('P1') + '/comments', undefined, undefined, (res) => check('khách đọc được bình luận', () => {
+  pm.expect(res.code).to.eql(200); pm.expect(res.json().items.map(c => c.id)).to.include(Number(E('CM1'))); }));`,
+});
+r('TC-SOC-030: Bình luận bài riêng tư không xem được → 404; bình luận rỗng → 400', 'POST', '/api/posts/{{P2}}/comments', {
+  auth: 'tokC', body: { content: 'Xin chào' },
+  test: `status(404);
+api('POST', '/api/posts/' + E('P1') + '/comments', 'tokC', { content: '   ' }, (res) => check('bình luận rỗng → 400', () => {
+  pm.expect(res.code).to.eql(400); pm.expect(res.text()).to.include('Nội dung bình luận không được để trống'); }));`,
+});
+r('TC-SOC-031: Người khác xóa bình luận → 403; chủ bài xóa được → 204, bình luận biến mất', 'DELETE', '/api/posts/comments/{{CM1}}', {
+  auth: 'tokB',
+  test: `status(403);
+api('DELETE', '/api/posts/comments/' + E('CM1'), 'tokA', undefined, (res) => {
+  check('chủ bài xóa → 204', () => pm.expect(res.code).to.eql(204));
+  api('GET', '/api/posts/' + E('P1') + '/comments', 'tokA', undefined, (r2) => check('bình luận không còn trong danh sách', () =>
+    pm.expect(r2.json().items.map(c => c.id)).to.not.include(Number(E('CM1')))));
+});`,
+});
+
+// =====================================================================================
+mod('PLACE');
+// =====================================================================================
+r('TC-PLACE-019: Tìm địa điểm với từ khóa 1 ký tự → danh sách rỗng', 'GET', '/api/v1/places/search?q=a', {
+  auth: 'tokA', test: 'status(200); check("rỗng", () => pm.expect(json).to.eql([]));',
+});
+r('TC-PLACE-020: Người ngoài lấy gợi ý địa điểm của chuyến đi riêng tư (BUG-15)', 'GET', '/api/v1/trips/{{X}}/recommendations/places', {
+  auth: 'tokD', test: `status(404); notContains('Nha Trang');
+api('GET', '/api/v1/places/discover?tripId=' + E('X') + '&destination=Hue', 'tokD', undefined, (res) => check('discover kèm tripId riêng tư → 404', () => pm.expect(res.code).to.eql(404)));`,
+});
+r('TC-PLACE-021: Hồ sơ đối tác của địa điểm không gắn cơ sở → 204', 'GET', '/api/v1/places/999999/partner-profile', {
+  auth: 'tokA', test: 'status(204);',
+});
+r('TC-PLACE-022: Tìm địa điểm tại điểm chạm bản đồ khi chưa đăng nhập, tọa độ sai → rỗng', 'GET', '/api/v1/places/at?lat=999&lng=999', {
+  test: 'status(200); check("rỗng", () => pm.expect(json).to.eql([]));',
+});
+
+// =====================================================================================
+mod('ROUTE');
+// =====================================================================================
+r('TC-ROUTE-022: Thành viên tối ưu lộ trình chuyến X (ngày chưa có điểm → SKIPPED)', 'POST', '/api/trips/{{X}}/itinerary/optimize', {
+  auth: 'tokC', body: {}, test: `status(200); S('XSIG', json.signature);
+check('có chữ ký và 3 ngày SKIPPED', () => { pm.expect(json.signature).to.be.a('string'); pm.expect(json.days).to.have.length(3); json.days.forEach((d) => pm.expect(d.status).to.eql('SKIPPED')); });`,
+});
+r('TC-ROUTE-023: Người ngoài tối ưu lộ trình', 'POST', '/api/trips/{{X}}/itinerary/optimize', { auth: 'tokD', body: {}, test: 'status(403);' });
+r('TC-ROUTE-024: Áp dụng với chữ ký cũ → 409; người chỉ xem áp dụng → 403', 'POST', '/api/trips/{{X}}/itinerary/optimize/apply', {
+  auth: 'tokA', body: '{"signature":"cu","days":[{"dayId":1,"destinationIds":[]}]}',
+  test: `status(409); contains('Hãy bấm tối ưu lại');
+api('POST', '/api/trips/' + E('X') + '/itinerary/optimize/apply', 'tokC', { signature: E('XSIG'), days: [] }, (res) => check('VIEWER → 403', () => pm.expect(res.code).to.eql(403)));`,
+});
+
+// =====================================================================================
+mod('AI');
+// =====================================================================================
+r('TC-AI-011: Gửi tin nhắn trống cho trợ lý AI', 'POST', '/api/v1/trips/{{X}}/ai/chat', {
+  auth: 'tokA', body: { userMessage: '   ' }, test: 'status(400); contains("Tin nhắn không được để trống.");',
+});
+r('TC-AI-012: Người ngoài chuyến đi dùng trợ lý AI', 'POST', '/api/v1/trips/{{X}}/ai/chat', {
+  auth: 'tokD', body: { userMessage: 'Gợi ý lịch trình' }, test: 'status(403);',
+});
+r('TC-AI-013: Thành viên xem lịch sử trò chuyện khi chưa hỏi → rỗng; người ngoài → 403', 'GET', '/api/v1/trips/{{X}}/ai/history', {
+  auth: 'tokB', test: `status(200); check('history rỗng', () => pm.expect(json.history).to.eql([]));
+api('GET', '/api/v1/trips/' + E('X') + '/ai/history', 'tokD', undefined, (res) => check('người ngoài → 403', () => pm.expect(res.code).to.eql(403)));`,
+});
+
+// =====================================================================================
+mod('PART');
+// =====================================================================================
+const partnerApp = (taxCode) => ({ displayName: 'Cafe Biển Xanh', legalName: 'Hộ kinh doanh Biển Xanh', taxCode, contactPerson: 'Đối tác Một',
+  contactPhone: '0901234567', contactEmail: 'lienhe@bienxanh.vn', businessAddress: '1 Trần Phú, Nha Trang' });
+sub('1. Đăng ký đối tác và Admin duyệt');
+r('TC-PART-027: Mã số thuế sai định dạng', 'POST', '/api/partner-applications', {
+  auth: 'tokP', body: partnerApp('12345'), test: 'status(400); contains("Mã số thuế không đúng định dạng");',
+});
+r('TC-PART-028: Traveller gửi đơn đối tác hợp lệ → PENDING', 'POST', '/api/partner-applications', {
+  auth: 'tokP', body: partnerApp('0312 345 678'),
+  test: 'status(200); S("APP", json.id); check("PENDING, mã số thuế đã chuẩn hóa", () => { pm.expect(json.verificationStatus).to.eql("PENDING"); pm.expect(json.taxCode).to.eql("0312345678"); });',
+});
+r('TC-PART-029: Gửi đơn thứ hai khi đơn trước đang chờ', 'POST', '/api/partner-applications', {
+  auth: 'tokP', body: partnerApp('0312345679'), test: 'status(400); contains("đang chờ duyệt");',
+});
+r('TC-PART-030: Chưa được duyệt mà gọi API đối tác; Traveller khác gọi API Admin', 'GET', '/api/partner/businesses/mine', {
+  auth: 'tokP', test: `status(403);
+api('GET', '/api/admin/partner-applications', 'tokA', undefined, (res) => check('traveller gọi API Admin → 403', () => pm.expect(res.code).to.eql(403)));`,
+});
+r('TC-PART-031: Admin từ chối đơn mà không nhập lý do', 'PUT', '/api/admin/partner-applications/{{APP}}/reject', {
+  auth: 'tokAdmin', body: { note: ' ' }, test: 'status(400); contains("Vui lòng nhập lý do từ chối");',
+});
+r('TC-PART-032: Admin duyệt đơn → APPROVED, tài khoản dùng được API đối tác ngay', 'PUT', '/api/admin/partner-applications/{{APP}}/approve', {
+  auth: 'tokAdmin', body: { note: 'Hồ sơ đầy đủ' },
+  test: `status(200); check('APPROVED', () => pm.expect(json.verificationStatus).to.eql('APPROVED'));
+api('GET', '/api/partner/businesses/mine', 'tokP', undefined, (res) => check('API đối tác → 200', () => pm.expect(res.code).to.eql(200)));`,
+});
+sub('2. Cơ sở kinh doanh và gửi duyệt');
+r('TC-PART-033: Đối tác tạo cơ sở kinh doanh → DRAFT, slug không dấu', 'POST', '/api/partner/businesses', {
+  auth: 'tokP', body: { name: 'Cafe Biển Xanh', businessType: 'cafe', address: '1 Trần Phú', city: 'Nha Trang', latitude: 12.24, longitude: 109.19 },
+  test: 'status(200); S("BIZ", json.id); check("DRAFT, slug cafe-bien-xanh", () => { pm.expect(json.verificationStatus).to.eql("DRAFT"); pm.expect(json.slug).to.match(/^cafe-bien-xanh/); });',
+});
+r('TC-PART-034: Tiêu đề ghi chú 256 ký tự (BUG-14)', 'POST', '/api/partner/businesses/{{BIZ}}/notes', {
+  auth: 'tokP', body: { title: 'a'.repeat(256), content: 'Mẹo du lịch' }, test: 'status(400); contains("Tiêu đề ghi chú không được vượt quá 255 ký tự.");',
+});
+r('TC-PART-035: Giờ đóng cửa trước giờ mở cửa', 'PUT', '/api/partner/businesses/{{BIZ}}/hours', {
+  auth: 'tokP', body: [{ dayOfWeek: 1, openTime: '22:00', closeTime: '07:00' }], test: 'status(400); contains("Giờ mở cửa phải nhỏ hơn giờ đóng cửa.");',
+});
+r('TC-PART-036: Gửi duyệt → PENDING; đang chờ duyệt thì không sửa được', 'POST', '/api/partner/businesses/{{BIZ}}/submit', {
+  auth: 'tokP', test: `status(200); S('SUB', json.id); check('PENDING', () => pm.expect(json.status).to.eql('PENDING'));
+api('PUT', '/api/partner/businesses/' + E('BIZ'), 'tokP', { name: 'Đổi tên', businessType: 'CAFE', address: '1 Trần Phú', city: 'Nha Trang' },
+  (res) => { check('sửa khi chờ duyệt → 400', () => pm.expect(res.code).to.eql(400)); check('thông báo chờ duyệt', () => pm.expect(res.text()).to.include('đang chờ Admin xét duyệt')); });`,
+});
+r('TC-PART-037: Admin từ chối yêu cầu duyệt kèm lý do → cơ sở REJECTED', 'PUT', '/api/admin/partner-submissions/{{SUB}}/reject', {
+  auth: 'tokAdmin', body: { note: 'Thiếu ảnh mặt tiền' },
+  test: `status(200); check('REJECTED', () => pm.expect(json.status).to.eql('REJECTED'));
+api('GET', '/api/partner/businesses/' + E('BIZ'), 'tokP', undefined, (res) => check('cơ sở REJECTED kèm lý do', () => {
+  pm.expect(res.json().verificationStatus).to.eql('REJECTED'); pm.expect(res.json().rejectionReason).to.eql('Thiếu ảnh mặt tiền'); }));`,
+});
+sub('3. Bảng điều khiển và nhật ký thay đổi');
+r('TC-PART-040: Đối tác xem bảng điều khiển: số cơ sở, lần gửi duyệt gần nhất kèm lý do từ chối', 'GET', '/api/partner/dashboard', {
+  auth: 'tokP', test: `status(200);
+check('1 cơ sở, không còn yêu cầu chờ', () => { pm.expect(json.totalBusinesses).to.eql(1); pm.expect(json.pendingSubmissions).to.eql(0); });
+check('lần gửi gần nhất REJECTED kèm lý do', () => {
+  pm.expect(json.recentSubmissions[0].status).to.eql('REJECTED'); pm.expect(json.recentSubmissions[0].reviewNote).to.eql('Thiếu ảnh mặt tiền');
+  pm.expect(json.businesses[0].lastSubmissionStatus).to.eql('REJECTED'); });`,
+});
+r('TC-PART-041: Đối tác xem nhật ký thay đổi của cơ sở; Traveller gọi API đối tác → 403', 'GET', '/api/partner/businesses/{{BIZ}}/audit-logs', {
+  auth: 'tokP', test: `status(200); check('có thao tác CREATE của cơ sở', () => pm.expect(json.map(l => l.action)).to.include('CREATE'));
+api('GET', '/api/partner/businesses/' + E('BIZ') + '/audit-logs', 'tokA', undefined, (res) => check('traveller → 403', () => pm.expect(res.code).to.eql(403)));`,
+});
+
+// =====================================================================================
+mod('ADMIN');
+// =====================================================================================
+r('TC-ADMIN-012: Admin xem bảng điều khiển: số liệu và hoạt động 14 ngày', 'GET', '/api/admin/dashboard', {
+  auth: 'tokAdmin', test: `status(200);
+check('totalUsers ≥ 12, activity 14 ngày, pendingPartnerApplications = 0', () => { pm.expect(json.totalUsers).to.be.at.least(12); pm.expect(json.activity).to.have.length(14); pm.expect(json.pendingPartnerApplications).to.eql(0); });`,
+});
+r('TC-ADMIN-013: Kiểm duyệt viên xem bảng điều khiển Admin', 'GET', '/api/admin/dashboard', { auth: 'tokM1', test: 'status(403);' });
+r('TC-ADMIN-014: Khóa tài khoản mà không nhập lý do → 400, tài khoản không đổi', 'PATCH', '/api/admin/users/{{idE}}/status', {
+  auth: 'tokAdmin', body: { status: 'LOCKED', reason: '' },
+  test: `status(400); contains('lý do');
+api('GET', '/api/admin/users/' + E('idE'), 'tokAdmin', undefined, (res) => check('user_e vẫn ACTIVE', () => pm.expect(res.text()).to.include('ACTIVE')));`,
+});
+r('TC-ADMIN-018: Admin tra cứu người dùng theo từ khóa và vai trò; xem chi tiết; tham số trang sai → 400', 'GET', '/api/admin/users?keyword=USER.E&role=role_traveller', {
+  auth: 'tokAdmin', test: `status(200);
+check('chỉ có user_e', () => { pm.expect(json.content.map(u => u.email)).to.eql(['user.e@example.com']); });
+api('GET', '/api/admin/users/' + E('idE'), 'tokAdmin', undefined, (res) => check('chi tiết có hoạt động và lịch sử', () => {
+  pm.expect(res.code).to.eql(200); pm.expect(res.json().user.email).to.eql('user.e@example.com'); pm.expect(res.json().activity).to.be.an('object'); pm.expect(res.json().history).to.be.an('array'); }));
+api('GET', '/api/admin/users?size=101', 'tokAdmin', undefined, (res) => check('size 101 → 400', () => pm.expect(res.code).to.eql(400)));
+api('GET', '/api/admin/users?keyword=user', 'tokM1', undefined, (res) => check('kiểm duyệt viên → 403', () => pm.expect(res.code).to.eql(403)));`,
+});
+
+// =====================================================================================
+mod('RECRUIT');
+// =====================================================================================
+r('TC-RECRUIT-015: Admin tạo và đăng bài tuyển kiểm duyệt viên', 'POST', '/api/admin/moderator-recruitments', {
+  auth: 'tokAdmin', body: { title: 'Tuyển kiểm duyệt viên đợt kiểm thử', summary: 'Hỗ trợ cộng đồng', content: 'Mô tả công việc kiểm duyệt nội dung.', slots: 3, deadline: '2027-12-31T23:59:00', publish: true },
+  test: 'status(200); S("REC", json.id); check("PUBLISHED, đang nhận đơn", () => { pm.expect(json.status).to.eql("PUBLISHED"); pm.expect(json.accepting).to.eql(true); });',
+});
+r('TC-RECRUIT-016: Người dùng thấy bài tuyển đang đăng', 'GET', '/api/moderator-recruitments', {
+  auth: 'tokR', test: 'status(200); check("có bài tuyển REC", () => pm.expect(json.map((x) => x.id)).to.include(Number(E("REC"))));',
+});
+r('TC-RECRUIT-017: Lý do ứng tuyển dưới 50 ký tự', 'POST', '/api/moderator-recruitments/{{REC}}/applications', {
+  auth: 'tokR', body: { motivation: 'Muốn thử' }, test: 'status(400); contains("ít nhất 50 ký tự");',
+});
+r('TC-RECRUIT-018: Ứng tuyển hợp lệ → đơn PENDING, không nộp lại được', 'POST', '/api/moderator-recruitments/{{REC}}/applications', {
+  auth: 'tokR', body: { motivation: 'Tôi muốn góp phần giữ cộng đồng du lịch sạch sẽ, an toàn và hữu ích cho mọi người dùng.', weeklyHours: 10 },
+  test: 'status(200); check("myApplication PENDING, canApply = false", () => { pm.expect(json.myApplication.status).to.eql("PENDING"); pm.expect(json.canApply).to.eql(false); });',
+});
+r('TC-RECRUIT-019: Kiểm duyệt viên ứng tuyển → 409', 'POST', '/api/moderator-recruitments/{{REC}}/applications', {
+  auth: 'tokM1', body: { motivation: 'Tôi muốn góp phần giữ cộng đồng du lịch sạch sẽ, an toàn và hữu ích cho mọi người dùng.' },
+  test: 'status(409); contains("Bạn đã là kiểm duyệt viên.");',
+});
+r('TC-RECRUIT-020: Admin duyệt đơn → người ứng tuyển thành kiểm duyệt viên', 'PUT', '/api/admin/moderator-recruitments/applications/{{RAPP}}/approve', {
+  auth: 'tokAdmin', pre: 'api("GET", "/api/admin/moderator-recruitments/" + E("REC") + "/applications", "tokAdmin", undefined, (res) => S("RAPP", res.json().find((a) => a.applicant.email === "cand.1@example.com").id));',
+  body: { note: 'Chào mừng bạn' },
+  test: `status(200); check('APPROVED', () => pm.expect(json.status).to.eql('APPROVED'));
+api('GET', '/api/admin/moderators', 'tokAdmin', undefined, (res) => check('danh sách KDV có cand.1', () => pm.expect(res.text()).to.include('cand.1@example.com')));`,
+});
+r('TC-RECRUIT-021: Traveller gọi API quản trị bài tuyển', 'POST', '/api/admin/moderator-recruitments', {
+  auth: 'tokA', body: { title: 'Không được', content: 'x' }, test: 'status(403);',
 });
 
 // =====================================================================================

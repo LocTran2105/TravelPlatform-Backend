@@ -3,6 +3,7 @@ package hcmute.edu.vn.backend.controller;
 import hcmute.edu.vn.backend.dto.PlaceAtPointResult;
 import hcmute.edu.vn.backend.entity.Place;
 import hcmute.edu.vn.backend.repository.PlaceRepository;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -39,6 +40,7 @@ class PlaceAtPointTest {
     }
 
     @Test
+    @DisplayName("TC-PLACE-001: Tìm địa điểm tại điểm chạm bản đồ: trong bán kính, gần nhất trước")
     void returnsPlacesInsideRadiusNearestFirst() {
         List<PlaceAtPointResult> results = call(List.of(
                 place(1, "Quán xa", "RESTAURANT", 35),
@@ -51,6 +53,7 @@ class PlaceAtPointTest {
     }
 
     @Test
+    @DisplayName("TC-PLACE-002: Gộp địa điểm trùng từ nhiều nguồn, giữ bản gần nhất")
     void mergesDuplicatesFromDifferentSourcesKeepingTheNearest() {
         List<PlaceAtPointResult> results = call(List.of(
                 place(1, "Colline Dalat", "ACCOMMODATION", 20),
@@ -61,6 +64,7 @@ class PlaceAtPointTest {
     }
 
     @Test
+    @DisplayName("TC-PLACE-003 (biên): Giới hạn số kết quả và kẹp bán kính tìm kiếm")
     void limitsAndClampsTheRadius() {
         // Bán kính 5000 m bị chặn còn 150 m: điểm 200 m không được trả
         List<PlaceAtPointResult> far = call(List.of(place(1, "Rất xa", "CAFE", 200)), 5000, 4);
@@ -72,6 +76,7 @@ class PlaceAtPointTest {
     }
 
     @Test
+    @DisplayName("TC-PLACE-004: Tọa độ không hợp lệ → rỗng, không truy vấn DB")
     void invalidCoordinatesReturnNothingWithoutQuerying() {
         PlaceRepository repository = mock(PlaceRepository.class);
         assertTrue(new PlaceSearchController(repository).placesAt(200, LNG, 40, 4).getBody().isEmpty());

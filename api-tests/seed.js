@@ -22,6 +22,8 @@ const USERS = [
   ['admin_1', 'admin.1@example.com', 'Quản trị viên 1', 'ROLE_ADMIN', 'ACTIVE', null],
   ['locked_1', 'locked.1@example.com', 'Tài khoản bị khóa', 'ROLE_TRAVELLER', 'LOCKED', 'Vi phạm quy định cộng đồng'],
   ['rate_1', 'rate.1@example.com', 'Kiểm thử giới hạn', 'ROLE_TRAVELLER', 'ACTIVE', null],
+  ['partner_1', 'partner.1@example.com', 'Đối tác Một', 'ROLE_TRAVELLER', 'ACTIVE', null],
+  ['cand_1', 'cand.1@example.com', 'Ứng viên kiểm duyệt', 'ROLE_TRAVELLER', 'ACTIVE', null],
 ];
 
 async function main() {

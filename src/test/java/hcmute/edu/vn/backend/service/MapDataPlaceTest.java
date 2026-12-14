@@ -1,6 +1,7 @@
 package hcmute.edu.vn.backend.service;
 
 import hcmute.edu.vn.backend.entity.Place;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -22,6 +23,7 @@ class MapDataPlaceTest {
     }
 
     @Test
+    @DisplayName("TC-PLACE-005: Nhãn tin cậy: Overture/OSM là dữ liệu bản đồ, đối tác là đã xác minh")
     void overtureAndOsmAreMapDataButPartnerIsNot() {
         assertTrue(OsmPlaceDiscoveryService.isMapDataProvider("OSM"));
         assertTrue(OsmPlaceDiscoveryService.isMapDataProvider(" overture "));
@@ -30,6 +32,7 @@ class MapDataPlaceTest {
     }
 
     @Test
+    @DisplayName("TC-PLACE-006: Cùng tên, ở gần → coi là một địa điểm giữa các nguồn")
     void sameNameNearbyIsOnePlaceAcrossSources() {
         Place partner = place("PARTNER", "Hôtel Colline Dalat", 11.9423, 108.4372, null);
         Place overture = place("OVERTURE", "Colline Dalat", 11.94235, 108.43725, null);
@@ -37,6 +40,7 @@ class MapDataPlaceTest {
     }
 
     @Test
+    @DisplayName("TC-PLACE-007: Cùng tên nhưng xa, hoặc khác tên → không gộp")
     void sameNameFarAwayOrDifferentNameIsNotTheSamePlace() {
         Place a = place("OVERTURE", "Phở Thìn", 21.0170, 105.8550, null);
         Place branch = place("OVERTURE", "Phở Thìn", 21.0400, 105.8300, null); // chi nhánh khác, cách ~3 km
@@ -46,6 +50,7 @@ class MapDataPlaceTest {
     }
 
     @Test
+    @DisplayName("TC-PLACE-008: Quán cà phê mang tên địa danh không bị nhận nhầm là địa danh")
     void cafeNamedAfterLandmarkIsNotTheLandmark() {
         Place bridge = place("OSM", "Chùa Cầu Hội An", 15.8771, 108.3260, null);
         bridge.setPlaceType("ATTRACTION");
@@ -55,6 +60,7 @@ class MapDataPlaceTest {
     }
 
     @Test
+    @DisplayName("TC-PLACE-009: Độ tin cậy nguồn đọc từ danh mục")
     void sourceConfidenceIsReadFromCategories() {
         assertEquals(0.93, OsmPlaceDiscoveryService.sourceConfidence(
                 place("OVERTURE", "A", 0, 0, List.of("source=overture", "confidence=0.93"))), 1e-9);
@@ -62,6 +68,7 @@ class MapDataPlaceTest {
     }
 
     @Test
+    @DisplayName("TC-PLACE-010: Điểm tham quan được tuyển chọn nhận diện từ danh mục")
     void curatedAttractionIsRecognisedFromCategories() {
         assertTrue(OsmPlaceDiscoveryService.isCurated(
                 place("OSM", "Chùa Cầu", 15.8771, 108.3260, List.of("source=osm", "curated=true"))));
