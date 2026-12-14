@@ -63,7 +63,8 @@ public class PartnerSubmission {
     @Column(name = "review_note", columnDefinition = "TEXT")
     private String reviewNote;
 
-    @Column(name = "submitted_at", insertable = false, updatable = false)
+    @Column(name = "submitted_at", insertable = false, updatable = false,
+            columnDefinition = "DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP")
     private LocalDateTime submittedAt;
 
     @Column(name = "reviewed_at")

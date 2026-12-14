@@ -83,8 +83,7 @@ public class AdminDashboardService {
         LocalDateTime from = start.atStartOfDay();
 
         Map<LocalDate, Long> submissions = countByDay(
-                "SELECT DATE(COALESCE(submitted_at, created_at)), COUNT(*) FROM partner_submissions "
-                        + "WHERE COALESCE(submitted_at, created_at) >= :from GROUP BY 1", from);
+                "SELECT DATE(submitted_at), COUNT(*) FROM partner_submissions WHERE submitted_at >= :from GROUP BY 1", from);
         Map<LocalDate, Long> applications = countByDay(
                 "SELECT DATE(created_at), COUNT(*) FROM partner_applications WHERE created_at >= :from GROUP BY 1", from);
         Map<LocalDate, Long> approvals = countByDay(
@@ -122,7 +121,7 @@ public class AdminDashboardService {
 
         @SuppressWarnings("unchecked")
         List<Object[]> submissions = entityManager.createNativeQuery(
-                        "SELECT s.id, b.name, COALESCE(s.submitted_at, s.created_at), b.latitude, b.longitude "
+                        "SELECT s.id, b.name, s.submitted_at, b.latitude, b.longitude "
                                 + "FROM partner_submissions s JOIN partner_businesses b ON b.id = s.business_id "
                                 + "WHERE s.status = 'PENDING' ORDER BY 3 ASC")
                 .setMaxResults(QUEUE_SIZE)
