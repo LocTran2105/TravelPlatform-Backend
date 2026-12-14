@@ -13,6 +13,8 @@
 
 # Khoa gia chi dung trong test (khong ky token that nao)
 8b17e9caa6224a71d92e92926fa3cdbdc2cf3400:src/test/java/hcmute/edu/vn/backend/security/JwtUtilsTest.java:generic-api-key:16
+# cung commit tren sau khi bo dong Co-Authored-By khoi message (14/12/2026), noi dung khong doi
+14b2ac2969df9c858712e08917df41ca8df0dc60:src/test/java/hcmute/edu/vn/backend/security/JwtUtilsTest.java:generic-api-key:16
 00e0d12fedfa97c12a7abc146596c616f5b4f083:.github/workflows/ci-cd.yml:generic-api-key:81
 
 # File mau: JWT_SECRET= de trong
