@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -20,7 +21,8 @@ import java.time.LocalDateTime;
  * lúc đọc để luôn đúng với dữ liệu hiện tại.
  */
 @Entity
-@Table(name = "notifications")
+@Table(name = "notifications", uniqueConstraints = @UniqueConstraint(
+        name = "uk_notifications_recipient_dedupe", columnNames = {"recipient_id", "dedupe_key"}))
 @Getter
 @Setter
 @NoArgsConstructor
