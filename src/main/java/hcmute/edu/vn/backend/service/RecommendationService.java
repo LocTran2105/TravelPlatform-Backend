@@ -1,5 +1,8 @@
 package hcmute.edu.vn.backend.service;
 
+import org.springframework.http.HttpStatus;
+import hcmute.edu.vn.backend.repository.UserRepository;
+import hcmute.edu.vn.backend.entity.User;
 import hcmute.edu.vn.backend.dto.PlaceDiscoveryDTO;
 import hcmute.edu.vn.backend.dto.PlaceRecommendationDTO;
 import hcmute.edu.vn.backend.entity.Place;
@@ -49,6 +52,8 @@ public class RecommendationService {
     private final TripRepository tripRepository;
     private final TripPreferenceRepository tripPreferenceRepository;
     private final OsmPlaceDiscoveryService osmPlaceDiscoveryService;
+    private final TripService tripService;
+    private final UserRepository userRepository;
 
     /**
      * Broad category search, for example accommodation, restaurants, cafes, attractions.
@@ -428,6 +433,34 @@ public class RecommendationService {
                 BigDecimal.valueOf(divisor),
                 2,
                 RoundingMode.HALF_UP);
+    }
+
+    /**
+     * Gợi ý theo chuyến đi cho người gọi API: chỉ khi người đó xem được chuyến đi.
+     * Chuyến không xem được trả 404 như chuyến không tồn tại (không lộ điểm đến/sở thích của chuyến riêng tư).
+     */
+    @Transactional
+    public List<PlaceRecommendationDTO> getRecommendationsForTrip(Long tripId, String viewerEmail) {
+        requireViewableTrip(tripId, viewerEmail);
+        return getRecommendationsForTrip(tripId);
+    }
+
+    /** Tìm địa điểm theo điểm đến; nếu gửi kèm tripId thì người gọi phải xem được chuyến đi đó. */
+    @Transactional
+    public List<PlaceDiscoveryDTO> discoverForViewer(Long tripId, String explicitDestination, String category,
+                                                     int requestedLimit, String viewerEmail) {
+        if (tripId != null) {
+            requireViewableTrip(tripId, viewerEmail);
+        }
+        return discoverAndRankPlaces(tripId, explicitDestination, category, requestedLimit);
+    }
+
+    private void requireViewableTrip(Long tripId, String viewerEmail) {
+        Trip trip = tripId == null ? null : tripRepository.findById(tripId).orElse(null);
+        User viewer = viewerEmail == null ? null : userRepository.findByEmail(viewerEmail).orElse(null);
+        if (trip == null || !tripService.canView(trip, viewer)) {
+            throw new TripAccessException(HttpStatus.NOT_FOUND, "Không tìm thấy chuyến đi");
+        }
     }
 
     @Transactional

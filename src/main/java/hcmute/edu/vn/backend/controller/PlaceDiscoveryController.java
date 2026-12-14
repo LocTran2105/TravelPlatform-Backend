@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,11 +24,12 @@ public class PlaceDiscoveryController {
             @RequestParam(required = false) Long tripId,
             @RequestParam String destination,
             @RequestParam(defaultValue = "ATTRACTION") String category,
-            @RequestParam(defaultValue = "8") int limit) {
+            @RequestParam(defaultValue = "8") int limit,
+            Principal principal) {
 
         int safeLimit = Math.min(Math.max(limit, 1), 20);
-        List<PlaceDiscoveryDTO> recommendations = recommendationService.discoverAndRankPlaces(
-                tripId, destination, category, safeLimit);
+        List<PlaceDiscoveryDTO> recommendations = recommendationService.discoverForViewer(
+                tripId, destination, category, safeLimit, principal != null ? principal.getName() : null);
 
         Map body = new LinkedHashMap();
         body.put("destination", destination);
