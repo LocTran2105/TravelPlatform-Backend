@@ -51,11 +51,15 @@ public class PartnerDashboardService {
         );
     }
 
-    /** Tất cả lần gửi duyệt của đối tác, mới nhất trước (dùng cho "lần gửi gần nhất" của từng quán). */
+    /**
+     * Tất cả lần gửi duyệt của đối tác, mới nhất trước (dùng cho "lần gửi gần nhất" của từng quán).
+     * submitted_at là NOT NULL (mặc định CURRENT_TIMESTAMP) nên không cần đọc created_at – cột này không có
+     * trong lược đồ sinh từ entity (BUG-16).
+     */
     private List<RecentSubmission> submissions(Long partnerId) {
         @SuppressWarnings("unchecked")
         List<Object[]> rows = entityManager.createNativeQuery(
-                        "SELECT s.id, s.business_id, b.name, s.status, COALESCE(s.reviewed_at, s.submitted_at, s.created_at), s.review_note "
+                        "SELECT s.id, s.business_id, b.name, s.status, COALESCE(s.reviewed_at, s.submitted_at), s.review_note "
                                 + "FROM partner_submissions s JOIN partner_businesses b ON b.id = s.business_id "
                                 + "WHERE b.partner_id = :partnerId ORDER BY s.id DESC")
                 .setParameter("partnerId", partnerId)
