@@ -62,13 +62,20 @@ public class TripSocialController {
             Principal principal) {
         try {
             return ResponseEntity.ok(tripCommentService.addComment(tripId, request, principal.getName()));
+        } catch (hcmute.edu.vn.backend.service.TripAccessException e) {
+            return ResponseEntity.status(e.getStatus()).body(e.getMessage());
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
         }
     }
 
     @GetMapping("/comments")
-    public ResponseEntity<?> getComments(@PathVariable Long tripId) {
-        return ResponseEntity.ok(tripCommentService.getCommentsByTrip(tripId));
+    public ResponseEntity<?> getComments(@PathVariable Long tripId, Principal principal) {
+        try {
+            String viewer = principal != null ? principal.getName() : null;
+            return ResponseEntity.ok(tripCommentService.getCommentsByTrip(tripId, viewer));
+        } catch (hcmute.edu.vn.backend.service.TripAccessException e) {
+            return ResponseEntity.status(e.getStatus()).body(e.getMessage());
+        }
     }
 }
