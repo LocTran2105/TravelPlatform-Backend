@@ -38,7 +38,10 @@ public class PartnerPlaceLinkService {
         Place selected = placeRepository.findById(placeId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy OSM Place được chọn."));
 
-        if (!OsmPlaceDiscoveryService.isMapDataProvider(selected.getProvider())) {
+        // Place PARTNER chỉ được chọn lại khi chính Business này đã liên kết với nó (giữ liên kết khi duyệt lại).
+        boolean ownPartnerPlace = "PARTNER".equalsIgnoreCase(selected.getProvider())
+                && businessId.equals(selected.getPartnerBusinessId());
+        if (!ownPartnerPlace && !OsmPlaceDiscoveryService.isMapDataProvider(selected.getProvider())) {
             throw new IllegalArgumentException("Chỉ được liên kết với địa điểm có sẵn trên bản đồ (OSM hoặc Overture).");
         }
         if (selected.getPartnerBusinessId() != null

@@ -72,8 +72,13 @@ public class PartnerBusinessService {
             business.setSlug(createUniqueSlug(request.getName()));
         }
 
+        // Địa điểm đã duyệt chỉ về bản nháp khi đổi danh tính (tên, loại hình, địa chỉ, tọa độ);
+        // mô tả, liên hệ, giá... cập nhật ngay và địa điểm vẫn công khai.
+        boolean identityChanged = identityChanged(business, request);
         apply(business, request);
-        resetToDraft(business);
+        if (identityChanged || !PartnerChangePolicy.isApproved(business)) {
+            PartnerChangePolicy.resetToDraft(business);
+        }
 
         PartnerBusiness saved = businessRepository.save(business);
         auditService.log(email, businessId, "UPDATE", "BUSINESS", businessId, oldName, saved.getName());
@@ -109,12 +114,34 @@ public class PartnerBusinessService {
         }
     }
 
-    private void resetToDraft(PartnerBusiness business) {
-        business.setVerificationStatus("DRAFT");
-        business.setPublicationStatus("DRAFT");
-        business.setVerifiedBy(null);
-        business.setVerifiedAt(null);
-        business.setRejectionReason(null);
+    /** Các trường Admin đã kiểm tra khi duyệt vị trí: đổi một trong số này thì phải duyệt lại. */
+    static boolean identityChanged(PartnerBusiness business, PartnerBusinessRequest request) {
+        String countryCode = request.getCountryCode() == null || request.getCountryCode().isBlank()
+                ? "VN" : request.getCountryCode().trim().toUpperCase(Locale.ROOT);
+        return !sameText(business.getName(), request.getName())
+                || !sameText(business.getBusinessType(), request.getBusinessType() == null
+                        ? null : request.getBusinessType().trim().toUpperCase(Locale.ROOT))
+                || !sameText(business.getAddress(), request.getAddress())
+                || !sameText(business.getWard(), request.getWard())
+                || !sameText(business.getDistrict(), request.getDistrict())
+                || !sameText(business.getCity(), request.getCity())
+                || !sameText(business.getProvince(), request.getProvince())
+                || !sameText(business.getCountryCode(), countryCode)
+                || !sameNumber(business.getLatitude(), request.getLatitude())
+                || !sameNumber(business.getLongitude(), request.getLongitude());
+    }
+
+    private static boolean sameText(String current, String incoming) {
+        String a = current == null ? "" : current.trim();
+        String b = incoming == null ? "" : incoming.trim();
+        return a.equals(b);
+    }
+
+    /** Tọa độ lưu 7 chữ số thập phân: so sánh sau khi làm tròn như CSDL để không báo đổi vị trí giả. */
+    private static boolean sameNumber(BigDecimal current, BigDecimal incoming) {
+        if (current == null || incoming == null) return current == incoming;
+        return current.setScale(7, java.math.RoundingMode.HALF_UP)
+                .compareTo(incoming.setScale(7, java.math.RoundingMode.HALF_UP)) == 0;
     }
 
     private void validate(PartnerBusinessRequest request) {

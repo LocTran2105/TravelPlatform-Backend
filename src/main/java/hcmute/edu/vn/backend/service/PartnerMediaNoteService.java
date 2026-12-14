@@ -59,6 +59,10 @@ public class PartnerMediaNoteService {
         media.setCaption(trimToNull(request.getCaption()));
         media.setCover(Boolean.TRUE.equals(request.getCover()));
         media.setSortOrder(request.getSortOrder() == null ? 0 : request.getSortOrder());
+        // Đối tác đã được duyệt: ảnh hiện ngay. Ảnh của hồ sơ chưa duyệt chờ Admin duyệt cùng hồ sơ.
+        if (PartnerChangePolicy.isApproved(business)) {
+            media.setModerationStatus("APPROVED");
+        }
 
         PartnerBusinessMedia saved = mediaRepository.save(media);
 
@@ -185,25 +189,14 @@ public class PartnerMediaNoteService {
     }
 
     /**
-     * A submission is a frozen snapshot. Prevent changes while it is waiting
-     * for Admin review; any later edit to an approved/rejected/draft business
-     * must be submitted and reviewed again.
+     * Hồ sơ đang chờ duyệt là bản chụp đã gửi nên khóa chỉnh sửa. Địa điểm đã duyệt thì ảnh và ghi chú
+     * cập nhật ngay, không cần duyệt lại (xem {@link PartnerChangePolicy}).
      */
     private PartnerBusiness prepareBusinessForChange(Long businessId, String email) {
         PartnerBusiness business = requireOwnedBusiness(businessId, email);
-
-        if ("PENDING_REVIEW".equalsIgnoreCase(business.getVerificationStatus())) {
-            throw new IllegalStateException(
-                    "Địa điểm đang chờ Admin xét duyệt. Không thể chỉnh sửa cho đến khi có kết quả."
-            );
-        }
-
-        business.setVerificationStatus("DRAFT");
-        business.setPublicationStatus("DRAFT");
-        business.setVerifiedBy(null);
-        business.setVerifiedAt(null);
-        business.setRejectionReason(null);
-
+        PartnerChangePolicy.ensureNotPendingReview(business,
+                "Địa điểm đang chờ Admin xét duyệt. Không thể chỉnh sửa cho đến khi có kết quả.");
+        PartnerChangePolicy.applyMinorChange(business);
         return businessRepository.save(business);
     }
 

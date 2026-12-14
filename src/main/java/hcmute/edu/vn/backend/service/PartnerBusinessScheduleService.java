@@ -191,19 +191,10 @@ public class PartnerBusinessScheduleService {
 
     private PartnerBusiness prepareBusinessForChange(Long businessId, String email) {
         PartnerBusiness business = requireOwnedBusiness(businessId, email);
-
-        if ("PENDING_REVIEW".equalsIgnoreCase(business.getVerificationStatus())) {
-            throw new IllegalStateException(
-                    "Địa điểm đang chờ Admin xét duyệt. Không thể chỉnh sửa cho đến khi có kết quả."
-            );
-        }
-
-        business.setVerificationStatus("DRAFT");
-        business.setPublicationStatus("DRAFT");
-        business.setVerifiedBy(null);
-        business.setVerifiedAt(null);
-        business.setRejectionReason(null);
-
+        PartnerChangePolicy.ensureNotPendingReview(business,
+                "Địa điểm đang chờ Admin xét duyệt. Không thể chỉnh sửa cho đến khi có kết quả.");
+        // Địa điểm đã duyệt: giờ mở cửa cập nhật ngay, không cần duyệt lại.
+        PartnerChangePolicy.applyMinorChange(business);
         return businessRepository.save(business);
     }
 

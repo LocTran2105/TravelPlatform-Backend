@@ -136,10 +136,25 @@ public class AdminPartnerBusinessService {
             return List.of();
         }
 
-        List<Place> candidates = osmPlaceDiscoveryService.discoverNearbyPlacesForAdmin(
-                business.getCity(), business.getName(), business.getLatitude(), business.getLongitude(),
-                businessType, radiusMeters, 50);
+        // Địa điểm đã duyệt trước đây (OSM, Overture hoặc PARTNER) luôn đứng đầu để Admin giữ nguyên liên kết.
+        // Place PARTNER không có trên OSM nên trước đây không hiện, Admin tưởng địa điểm chưa có.
+        Place currentLink = linkedPlaces(List.of(business.getId())).get(business.getId());
+        List<Place> discovered;
+        try {
+            discovered = osmPlaceDiscoveryService.discoverNearbyPlacesForAdmin(
+                    business.getCity(), business.getName(), business.getLatitude(), business.getLongitude(),
+                    businessType, radiusMeters, 50);
+        } catch (IllegalStateException overpassDown) {
+            if (currentLink == null) throw overpassDown;
+            discovered = List.of();
+        }
+        List<Place> candidates = new java.util.ArrayList<>();
+        if (currentLink != null) candidates.add(currentLink);
+        for (Place place : discovered) {
+            if (currentLink == null || !currentLink.getId().equals(place.getId())) candidates.add(place);
+        }
 
+        Long currentLinkId = currentLink == null ? null : currentLink.getId();
         return candidates.stream()
                 .filter(place -> place.getPartnerBusinessId() == null
                         || place.getPartnerBusinessId().equals(business.getId()))
@@ -148,10 +163,14 @@ public class AdminPartnerBusinessService {
                         place.getAddress(), place.getPlaceType(), place.getLatitude(),
                         place.getLongitude(), distanceMeters(
                         business.getLatitude(), business.getLongitude(),
-                        place.getLatitude(), place.getLongitude())))
-                .sorted((a, b) -> Double.compare(
-                        a.distanceMeters() == null ? Double.MAX_VALUE : a.distanceMeters(),
-                        b.distanceMeters() == null ? Double.MAX_VALUE : b.distanceMeters()))
+                        place.getLatitude(), place.getLongitude()),
+                        place.getId().equals(currentLinkId)))
+                .sorted((a, b) -> {
+                    if (a.currentLink() != b.currentLink()) return a.currentLink() ? -1 : 1;
+                    return Double.compare(
+                            a.distanceMeters() == null ? Double.MAX_VALUE : a.distanceMeters(),
+                            b.distanceMeters() == null ? Double.MAX_VALUE : b.distanceMeters());
+                })
                 .toList();
     }
 

@@ -2,7 +2,10 @@ package hcmute.edu.vn.backend.dto;
 
 import java.math.BigDecimal;
 
-/** Địa điểm bản đồ (OSM hoặc Overture) đề xuất cho Admin xác nhận khi duyệt Business. */
+/**
+ * Địa điểm đề xuất cho Admin xác nhận khi duyệt Business: dữ liệu bản đồ (OSM, Overture) quanh vị trí,
+ * cộng địa điểm Business đang liên kết từ lần duyệt trước (currentLink = true, có thể là Place PARTNER).
+ */
 public record AdminOsmPlaceCandidateResponse(
         Long id,
         String provider,
@@ -12,5 +15,6 @@ public record AdminOsmPlaceCandidateResponse(
         String placeType,
         BigDecimal latitude,
         BigDecimal longitude,
-        Double distanceMeters
+        Double distanceMeters,
+        boolean currentLink
 ) { }
