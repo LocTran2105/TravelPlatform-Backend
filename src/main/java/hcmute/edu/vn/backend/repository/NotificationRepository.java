@@ -60,7 +60,7 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
                    1, 0, :dedupeKey, :now, :now
             FROM users u
             WHERE u.role = 'ROLE_TRAVELLER' AND u.status = 'ACTIVE'
-            ON DUPLICATE KEY UPDATE id = id
+            ON DUPLICATE KEY UPDATE notifications.id = notifications.id
             """, nativeQuery = true)
     int broadcastToActiveTravellers(@Param("type") String type,
                                     @Param("targetType") String targetType,
