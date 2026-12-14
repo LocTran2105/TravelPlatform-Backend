@@ -17,3 +17,7 @@
 
 # File mau: JWT_SECRET= de trong
 4d7747fde5c200091d66197aa517b992e8ae395c:deploy/.env.example:generic-api-key:13
+
+# Khoa Cloudinary THAT bi lo trong commit c99bd53 (05/09/2026). Da tao khoa moi, tat khoa Root cu ngay 14/12/2026;
+# kiem tra lai: khoa cu bi Cloudinary tu choi (HTTP 401), khoa moi hoat dong (HTTP 200). Khoa cu khong con dung duoc.
+c99bd53441ced9094727c2b0b619e9becdd61ed5:src/main/java/hcmute/edu/vn/backend/config/CloudinaryConfig.java:generic-api-key:19
