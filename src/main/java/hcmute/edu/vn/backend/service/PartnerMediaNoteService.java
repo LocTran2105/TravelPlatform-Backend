@@ -209,6 +209,10 @@ public class PartnerMediaNoteService {
         }
 
         normalizeMediaType(request.getMediaType());
+        // Giới hạn theo độ dài cột DB: báo lỗi nhập liệu thay vì để DB từ chối (lỗi 500).
+        requireMaxLength(request.getMediaUrl(), 1000, "Đường dẫn media");
+        requireMaxLength(request.getThumbnailUrl(), 1000, "Đường dẫn ảnh thu nhỏ");
+        requireMaxLength(request.getCaption(), 500, "Chú thích media");
 
         if (request.getSortOrder() != null && request.getSortOrder() < 0) {
             throw new IllegalArgumentException(
@@ -240,6 +244,14 @@ public class PartnerMediaNoteService {
             throw new IllegalArgumentException(
                     "Tiêu đề và nội dung ghi chú không được để trống."
             );
+        }
+        requireMaxLength(request.getTitle(), 255, "Tiêu đề ghi chú");
+        requireMaxLength(request.getNoteType(), 40, "Loại ghi chú");
+    }
+
+    private static void requireMaxLength(String value, int max, String label) {
+        if (value != null && value.trim().length() > max) {
+            throw new IllegalArgumentException(label + " không được vượt quá " + max + " ký tự.");
         }
     }
 

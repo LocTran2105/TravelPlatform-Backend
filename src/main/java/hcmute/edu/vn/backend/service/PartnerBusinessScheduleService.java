@@ -222,6 +222,10 @@ public class PartnerBusinessScheduleService {
                     "Ngày đặc biệt không được để trống."
             );
         }
+        // Cột reason (lưu trong field note) là VARCHAR(255).
+        if (request.getNote() != null && request.getNote().trim().length() > 255) {
+            throw new IllegalArgumentException("Lý do không được vượt quá 255 ký tự.");
+        }
 
         if (!Boolean.TRUE.equals(request.getClosed())
                 && (request.getOpenTime() == null
