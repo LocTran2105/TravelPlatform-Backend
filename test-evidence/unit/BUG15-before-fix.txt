@@ -1,0 +1,13 @@
+# BUG-15 – Goi y dia diem theo chuyen di (/api/v1/trips/{tripId}/recommendations/places, /api/v1/places/discover?tripId=) khong kiem tra quyen xem chuyen di
+# Lenh: ./mvnw -o test -Dtest=RecommendationAccessTest  (ban tam, nhanh test/extended-modules, truoc khi sua)
+# Ngay: 2026-12-12 17:55
+# Ket qua: chuyen di PRIVATE cua nguoi khac van duoc dung lam dau vao goi y (khong nem loi quyen).
+
+[INFO] Running hcmute.edu.vn.backend.service.RecommendationAccessTest
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 5.802 s <<< FAILURE! -- in hcmute.edu.vn.backend.service.RecommendationAccessTest
+[ERROR] hcmute.edu.vn.backend.service.RecommendationAccessTest.privateTrip_isRejected -- Time elapsed: 5.701 s <<< FAILURE!
+Expecting code to raise a throwable.
+	at hcmute.edu.vn.backend.service.RecommendationAccessTest.privateTrip_isRejected(RecommendationAccessTest.java:52)
+Expecting code to raise a throwable.
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

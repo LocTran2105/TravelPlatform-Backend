@@ -1,0 +1,64 @@
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running hcmute.edu.vn.backend.service.ExpenseServiceTest
+[INFO] Running AC-EXP-01 – thêm kho?n chi
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 20.02 s -- in AC-EXP-01 – thêm kho?n chi
+[INFO] Running AC-EXP-03 – quy?t toán
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.700 s -- in AC-EXP-03 – quy?t toán
+[INFO] Running AC-EXP-02 – xem, s?a, xóa kho?n chi
+[ERROR] Tests run: 5, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.950 s <<< FAILURE! -- in AC-EXP-02 – xem, s?a, xóa kho?n chi
+[ERROR] hcmute.edu.vn.backend.service.ExpenseServiceTest.stranger_isForbidden -- Time elapsed: 0.307 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  hcmute.edu.vn.backend.service.TripAccessException
+but was:
+  java.lang.Exception: B?n không có quy?n truy c?p chi phí c?a chuy?n ði này
+	at hcmute.edu.vn.backend.service.ExpenseService.loadTripForMember(ExpenseService.java:52)
+	at hcmute.edu.vn.backend.service.ExpenseService.getOverview(ExpenseService.java:201)
+	at hcmute.edu.vn.backend.service.ExpenseServiceTest$ViewEditDelete.lambda$stranger_isForbidden$0(ExpenseServiceTest.java:267)
+	...(100 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at hcmute.edu.vn.backend.service.ExpenseServiceTest$ViewEditDelete.stranger_isForbidden(ExpenseServiceTest.java:268)
+
+[ERROR] hcmute.edu.vn.backend.service.ExpenseServiceTest.otherMember_isForbidden -- Time elapsed: 0.088 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  hcmute.edu.vn.backend.service.TripAccessException
+but was:
+  java.lang.Exception: Ch? ngý?i tr? ti?n ho?c ch? chuy?n ði m?i ðý?c s?a kho?n chi này
+	at hcmute.edu.vn.backend.service.ExpenseService.updateExpense(ExpenseService.java:234)
+	at hcmute.edu.vn.backend.service.ExpenseServiceTest$ViewEditDelete.lambda$otherMember_isForbidden$2(ExpenseServiceTest.java:290)
+	at org.assertj.core.api.ThrowableAssert.catchThrowable(ThrowableAssert.java:66)
+	...(99 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at hcmute.edu.vn.backend.service.ExpenseServiceTest$ViewEditDelete.otherMember_isForbidden(ExpenseServiceTest.java:291)
+
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 21.93 s -- in hcmute.edu.vn.backend.service.ExpenseServiceTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   ExpenseServiceTest.otherMember_isForbidden 
+Expecting actual throwable to be an instance of:
+  hcmute.edu.vn.backend.service.TripAccessException
+but was:
+  java.lang.Exception: Ch? ngý?i tr? ti?n ho?c ch? chuy?n ði m?i ðý?c s?a kho?n chi này
+	at hcmute.edu.vn.backend.service.ExpenseService.updateExpense(ExpenseService.java:234)
+	at hcmute.edu.vn.backend.service.ExpenseServiceTest$ViewEditDelete.lambda$otherMember_isForbidden$2(ExpenseServiceTest.java:290)
+	at org.assertj.core.api.ThrowableAssert.catchThrowable(ThrowableAssert.java:66)
+	...(99 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   ExpenseServiceTest.stranger_isForbidden 
+Expecting actual throwable to be an instance of:
+  hcmute.edu.vn.backend.service.TripAccessException
+but was:
+  java.lang.Exception: B?n không có quy?n truy c?p chi phí c?a chuy?n ði này
+	at hcmute.edu.vn.backend.service.ExpenseService.loadTripForMember(ExpenseService.java:52)
+	at hcmute.edu.vn.backend.service.ExpenseService.getOverview(ExpenseService.java:201)
+	at hcmute.edu.vn.backend.service.ExpenseServiceTest$ViewEditDelete.lambda$stranger_isForbidden$0(ExpenseServiceTest.java:267)
+	...(100 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[INFO] 
+[ERROR] Tests run: 16, Failures: 2, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE

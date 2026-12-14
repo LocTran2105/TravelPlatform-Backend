@@ -1,0 +1,2 @@
+BUG-16 – sau khi sửa (12/12/2026): ./mvnw test -Dtest=AdminDashboardIntegrationTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 33.65 s -- in hcmute.edu.vn.backend.ADMIN.AdminDashboardIntegrationTest

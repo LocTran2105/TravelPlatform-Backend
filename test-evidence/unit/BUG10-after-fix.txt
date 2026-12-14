@@ -1,0 +1,9 @@
+# BUG-10 â€“ ExpenseService tra 403/404 (TripAccessException) cho nguoi ngoai / khong phai nguoi tra tien
+# Lenh: ./mvnw -o test -Dtest=ExpenseServiceTest  (sau khi sua, nhanh test/extended-modules)
+# Ngay: 2026-12-12 17:59
+
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.131 s -- in AC-EXP-03 – quy?t toán
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.289 s -- in AC-EXP-01 – thêm kho?n chi
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.144 s -- in AC-EXP-02 – xem, s?a, xóa kho?n chi
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.642 s -- in hcmute.edu.vn.backend.service.ExpenseServiceTest
+[INFO] Tests run: 52, Failures: 0, Errors: 0, Skipped: 0

@@ -1,0 +1,6 @@
+# BUG-15 – Goi y dia diem theo chuyen di kiem tra quyen xem chuyen di
+# Lenh: ./mvnw -o test -Dtest=RecommendationAccessTest  (sau khi sua, nhanh test/extended-modules)
+# Ngay: 2026-12-12 17:59
+
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.853 s -- in hcmute.edu.vn.backend.service.RecommendationAccessTest
+[INFO] Tests run: 52, Failures: 0, Errors: 0, Skipped: 0

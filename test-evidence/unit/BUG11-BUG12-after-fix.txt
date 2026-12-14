@@ -1,0 +1,6 @@
+# BUG-11/BUG-12 – binh luan chuyen di kiem tra quyen xem + kiem tra noi dung/parent
+# Lenh: ./mvnw -o test -Dtest=TripCommentServiceTest  (sau khi sua, nhanh test/extended-modules)
+# Ngay: 2026-12-12 17:59
+
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.159 s -- in hcmute.edu.vn.backend.service.TripCommentServiceTest
+[INFO] Tests run: 52, Failures: 0, Errors: 0, Skipped: 0

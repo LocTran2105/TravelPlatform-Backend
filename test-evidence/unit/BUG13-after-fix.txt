@@ -1,0 +1,6 @@
+# BUG-13 – PostService kiem tra locationName <= 255
+# Lenh: ./mvnw -o test -Dtest=PostServiceTest  (sau khi sua, nhanh test/extended-modules)
+# Ngay: 2026-12-12 17:59
+
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.855 s -- in hcmute.edu.vn.backend.service.PostServiceTest
+[INFO] Tests run: 52, Failures: 0, Errors: 0, Skipped: 0

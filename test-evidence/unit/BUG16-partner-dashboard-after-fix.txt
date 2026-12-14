@@ -1,0 +1,10 @@
+# BUG-16 (phạm vi mở rộng) – sau khi sửa PartnerDashboardService (bỏ s.created_at)
+# Lệnh: ./mvnw -o verify (nhánh test/extended-modules, sau khi sửa)
+# Ngày: 2026-12-14 14:07
+
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 79.38 s -- in hcmute.edu.vn.backend.ADMIN.AdminDashboardIntegrationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.938 s -- in hcmute.edu.vn.backend.ADMIN.AdminUserLookupIntegrationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.057 s -- in hcmute.edu.vn.backend.PART.PartnerDashboardIntegrationTest
+[INFO] Tests run: 488, Failures: 0, Errors: 0, Skipped: 0
+[INFO] All coverage checks have been met.
+[INFO] BUILD SUCCESS

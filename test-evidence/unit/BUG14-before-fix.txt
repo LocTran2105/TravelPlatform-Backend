@@ -1,0 +1,19 @@
+# BUG-14 – Doi tac: tieu de ghi chu (255), chu thich/duong dan media (500/1000), ly do gio dac biet (255) khong kiem tra do dai
+# Lenh: ./mvnw -o test -Dtest='Partner*Test'  (nhanh test/extended-modules, truoc khi sua)
+# Ngay: 2026-12-12 12:22
+
+[INFO] Running hcmute.edu.vn.backend.service.PartnerBusinessFlowTest
+[ERROR] Tests run: 16, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 21.34 s <<< FAILURE! -- in hcmute.edu.vn.backend.service.PartnerBusinessFlowTest
+[ERROR] hcmute.edu.vn.backend.service.PartnerBusinessFlowTest.specialHourNote_tooLong -- Time elapsed: 0.243 s <<< FAILURE!
+Expecting code to raise a throwable.
+[ERROR] hcmute.edu.vn.backend.service.PartnerBusinessFlowTest.mediaLengths -- Time elapsed: 0.112 s <<< FAILURE!
+Expecting code to raise a throwable.
+[ERROR] hcmute.edu.vn.backend.service.PartnerBusinessFlowTest.notes -- Time elapsed: 0.076 s <<< FAILURE!
+Expecting code to raise a throwable.
+[INFO] Running hcmute.edu.vn.backend.service.PartnerOnboardingServiceTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.110 s -- in hcmute.edu.vn.backend.service.PartnerOnboardingServiceTest
+Expecting code to raise a throwable.
+Expecting code to raise a throwable.
+Expecting code to raise a throwable.
+[ERROR] Tests run: 32, Failures: 3, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

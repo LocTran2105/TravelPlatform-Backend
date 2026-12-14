@@ -1,0 +1,6 @@
+# BUG-14 – Doi tac: kiem tra do dai ghi chu/media/ly do gio dac biet
+# Lenh: ./mvnw -o test -Dtest=PartnerBusinessFlowTest  (sau khi sua, nhanh test/extended-modules)
+# Ngay: 2026-12-12 17:59
+
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.279 s -- in hcmute.edu.vn.backend.service.PartnerBusinessFlowTest
+[INFO] Tests run: 52, Failures: 0, Errors: 0, Skipped: 0

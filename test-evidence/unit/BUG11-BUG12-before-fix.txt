@@ -1,0 +1,48 @@
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Running hcmute.edu.vn.backend.service.TripCommentServiceTest
+[ERROR] Tests run: 4, Failures: 4, Errors: 0, Skipped: 0, Time elapsed: 6.329 s <<< FAILURE! -- in hcmute.edu.vn.backend.service.TripCommentServiceTest
+[ERROR] hcmute.edu.vn.backend.service.TripCommentServiceTest.stranger_cannotComment -- Time elapsed: 5.914 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting code to raise a throwable.
+	at hcmute.edu.vn.backend.service.TripCommentServiceTest.stranger_cannotComment(TripCommentServiceTest.java:108)
+
+[ERROR] hcmute.edu.vn.backend.service.TripCommentServiceTest.replyToOtherTrip_isRejected -- Time elapsed: 0.073 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting code to raise a throwable.
+	at hcmute.edu.vn.backend.service.TripCommentServiceTest.replyToOtherTrip_isRejected(TripCommentServiceTest.java:132)
+
+[ERROR] hcmute.edu.vn.backend.service.TripCommentServiceTest.content_isValidated -- Time elapsed: 0.079 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting code to raise a throwable.
+	at hcmute.edu.vn.backend.service.TripCommentServiceTest.content_isValidated(TripCommentServiceTest.java:117)
+
+[ERROR] hcmute.edu.vn.backend.service.TripCommentServiceTest.viewerOfTrip_canCommentAndReply -- Time elapsed: 0.173 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "L?ch tr?nh hay"
+ but was: "  L?ch tr?nh hay  "
+	at hcmute.edu.vn.backend.service.TripCommentServiceTest.viewerOfTrip_canCommentAndReply(TripCommentServiceTest.java:98)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   TripCommentServiceTest.content_isValidated:117 
+Expecting code to raise a throwable.
+[ERROR]   TripCommentServiceTest.replyToOtherTrip_isRejected:132 
+Expecting code to raise a throwable.
+[ERROR]   TripCommentServiceTest.stranger_cannotComment:108 
+Expecting code to raise a throwable.
+[ERROR]   TripCommentServiceTest.viewerOfTrip_canCommentAndReply:98 
+expected: "L?ch tr?nh hay"
+ but was: "  L?ch tr?nh hay  "
+[INFO] 
+[ERROR] Tests run: 20, Failures: 4, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
