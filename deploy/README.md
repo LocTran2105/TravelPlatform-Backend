@@ -126,7 +126,7 @@ Dòng t3 là loại "burstable": CPU chỉ chạy hết tốc độ khi còn tí
 
 ## 9. CI/CD: push lên `main` là tự test, build và deploy
 
-Mỗi repo có `.github/workflows/ci-cd.yml` gồm 6 chặng. Backend: build → phân tích tĩnh (CodeQL) → test + độ phủ (JaCoCo) → quét bảo mật (gitleaks, OSV-Scanner) → Docker image (đẩy lên GitHub Container Registry) → deploy. Frontend: lint → build → CodeQL → quét bảo mật (npm audit, gitleaks) → Docker image → deploy.
+Mỗi repo có một workflow gồm 6 chặng (backend: `.github/workflows/ci.yml`, frontend: `.github/workflows/ci-cd.yml`). Backend: build → phân tích tĩnh (CodeQL) → test + độ phủ (JaCoCo) → quét bảo mật (gitleaks, OSV-Scanner) → Docker image (đẩy lên GitHub Container Registry) → deploy. Frontend: lint → build → CodeQL → quét bảo mật (npm audit, gitleaks) → Docker image → deploy.
 
 - Pull Request: chạy 5 chặng đầu (image chỉ build, không đẩy), không deploy.
 - Push vào `main`: chạy đủ 6 chặng. Chặng deploy chỉ chạy khi đã cài như dưới đây; chưa cài thì tự bỏ qua, pipeline vẫn xanh.

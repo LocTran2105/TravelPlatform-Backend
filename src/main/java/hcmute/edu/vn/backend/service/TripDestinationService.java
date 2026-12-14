@@ -48,6 +48,12 @@ public class TripDestinationService {
         if (request == null) {
             throw new Exception("Dữ liệu địa điểm không hợp lệ");
         }
+        // Cùng quy tắc với khi sửa (updateDestinationProperty): chữ hoa và gạch dưới, tối đa 30 ký tự (cột VARCHAR(30))
+        String requestedType = request.getItemType();
+        if (requestedType != null && !requestedType.isBlank()
+                && !requestedType.trim().toUpperCase(Locale.ROOT).matches("[A-Z_]{1,30}")) {
+            throw new Exception("Loại địa điểm không hợp lệ");
+        }
 
         TripDay tripDay = tripDayRepository.findById(dayId)
                 .orElseThrow(() -> new Exception("Không tìm thấy ngày của chuyến đi"));
@@ -104,6 +110,10 @@ public class TripDestinationService {
             if (request.getPlaceName().trim().length() > MAX_PIN_NAME_LENGTH) {
                 throw new Exception("Tên điểm ghim tối đa " + MAX_PIN_NAME_LENGTH + " ký tự");
             }
+        }
+        // BUG-9: cột place_name là VARCHAR(255); trước đây tên tự nhập dài rơi xuống lỗi CSDL "Data too long"
+        if (place == null && request.getPlaceName().trim().length() > MAX_PLACE_NAME_LENGTH) {
+            throw new Exception("Tên địa điểm dài tối đa " + MAX_PLACE_NAME_LENGTH + " ký tự");
         }
 
         if (request.getOrderIndex() != null && request.getOrderIndex() < 0) {
@@ -209,6 +219,7 @@ public class TripDestinationService {
 
     private static final BigDecimal MAX_MONEY = new BigDecimal("1000000000000");
     private static final int MAX_PIN_NAME_LENGTH = 120;
+    private static final int MAX_PLACE_NAME_LENGTH = 255;
 
     private static void requireCustomPin(TripDestination dest) throws Exception {
         if (!Boolean.TRUE.equals(dest.getCustomPin())) {

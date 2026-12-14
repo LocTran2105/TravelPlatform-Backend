@@ -52,7 +52,9 @@ class TCAUTH002Test {
 
         // Mở trang chủ, vào trang đăng ký
         driver.get(BASE_URL + "/");
-        wait.until(ExpectedConditions.elementToBeClickable(By.linkText("Đăng ký"))).click();
+        // Giao diện theo ngôn ngữ trình duyệt: tìm liên kết theo cả tiếng Việt và tiếng Anh
+        wait.until(ExpectedConditions.elementToBeClickable(
+                By.xpath("//a[normalize-space()='Đăng ký' or normalize-space()='Sign up']"))).click();
 
         // Điền form
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.name("fullName"))).sendKeys("Nguyen Van A");

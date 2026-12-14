@@ -93,8 +93,20 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
-      - name: Chay test (bo qua test Selenium @Tag("e2e"))
+      # Tang 1 + 2: don vi (JUnit 5 + Mockito) va tich hop (Spring Boot Test + MySQL);
+      # verify con chay cong JaCoCo: do phu dong cua cac lop cot loi phai >= 70%
+      - name: Unit + Integration + JaCoCo (bo qua test Selenium @Tag("e2e"))
         run: ./mvnw -B -ntp verify
+      # Tang 3: kiem thu API (Postman/Newman) tren backend chay that + CSDL kiem thu rieng
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: api-tests/package-lock.json
+      - name: API tests (Newman)
+        run: |
+          cd api-tests && npm ci && cd ..
+          SKIP_BUILD=1 API_TEST_DB=travelplatform_api_test bash api-tests/run-api-tests.sh
       - name: Tom tat ket qua
         if: always()
         run: |
@@ -116,6 +128,11 @@ jobs:
               print(f'\n### Do phu dong lenh (JaCoCo): {100*cov/tot:.1f}% ({cov}/{tot} dong)')
           except FileNotFoundError:
               print('\nKhong co bao cao JaCoCo')
+          import json, os
+          p = 'api-tests/reports/newman-report.json'
+          if os.path.exists(p):
+              st = json.load(open(p, encoding='utf-8'))['run']['stats']
+              print(f"\n### API (Newman): {st['requests']['total']} request, {st['assertions']['total']} assertion, {st['assertions']['failed']} fail")
           PY
       - name: Luu bao cao test va do phu
         if: always()
@@ -125,6 +142,8 @@ jobs:
           path: |
             target/surefire-reports/
             target/site/jacoco/
+            target/site/jacoco-core/
+            api-tests/reports/
           retention-days: 30
 
   security:

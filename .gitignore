@@ -42,3 +42,7 @@ deploy/.env
 deploy/initdb/*
 !deploy/initdb/README.md
 deploy/backups/
+
+# Kiểm thử API (Newman)
+api-tests/node_modules/
+api-tests/reports/
