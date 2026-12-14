@@ -22,6 +22,8 @@ public class ExpenseController {
     public ResponseEntity<?> getExpenses(@PathVariable Long tripId, Principal principal) {
         try {
             return ResponseEntity.ok(expenseService.getOverview(tripId, principal.getName()));
+        } catch (TripAccessException e) {
+            return ResponseEntity.status(e.getStatus()).body(ApiErrors.safeMessage(e));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
         }
@@ -81,6 +83,8 @@ public class ExpenseController {
             Principal principal) {
         try {
             return ResponseEntity.ok(expenseService.calculateSettlement(tripId, principal.getName()));
+        } catch (TripAccessException e) {
+            return ResponseEntity.status(e.getStatus()).body(ApiErrors.safeMessage(e));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Lỗi: " + ApiErrors.safeMessage(e));
         }

@@ -7,6 +7,7 @@ import hcmute.edu.vn.backend.dto.SettlementResponse;
 import hcmute.edu.vn.backend.entity.*;
 import hcmute.edu.vn.backend.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,11 +46,11 @@ public class ExpenseService {
     // Chỉ chủ chuyến đi hoặc thành viên mới được xem/sửa chi phí
     private Trip loadTripForMember(Long tripId, String email) throws Exception {
         Trip trip = tripRepository.findById(tripId)
-                .orElseThrow(() -> new Exception("Không tìm thấy chuyến đi"));
+                .orElseThrow(() -> new TripAccessException(HttpStatus.NOT_FOUND, "Không tìm thấy chuyến đi"));
         boolean isOwner = trip.getUser().getEmail().equalsIgnoreCase(email);
         boolean isMember = tripMemberRepository.existsByTripIdAndUserEmail(tripId, email);
         if (!isOwner && !isMember) {
-            throw new Exception("Bạn không có quyền truy cập chi phí của chuyến đi này");
+            throw new TripAccessException(HttpStatus.FORBIDDEN, "Bạn không có quyền truy cập chi phí của chuyến đi này");
         }
         return trip;
     }
@@ -231,7 +232,8 @@ public class ExpenseService {
         boolean isOwner = trip.getUser().getEmail().equalsIgnoreCase(email);
         boolean isPayer = expense.getPayer().getEmail().equalsIgnoreCase(email);
         if (!isOwner && !isPayer) {
-            throw new Exception("Chỉ người trả tiền hoặc chủ chuyến đi mới được sửa khoản chi này");
+            throw new TripAccessException(HttpStatus.FORBIDDEN,
+                    "Chỉ người trả tiền hoặc chủ chuyến đi mới được sửa khoản chi này");
         }
         // Xóa phần chia cũ và ghi xuống DB TRƯỚC: Hibernate chèn trước khi xóa trong cùng một lần flush,
         // nên chia lại cho cùng người sẽ vướng khóa duy nhất (expense_id, user_id).
@@ -258,7 +260,8 @@ public class ExpenseService {
         boolean isOwner = trip.getUser().getEmail().equalsIgnoreCase(email);
         boolean isPayer = expense.getPayer().getEmail().equalsIgnoreCase(email);
         if (!isOwner && !isPayer) {
-            throw new Exception("Chỉ người trả tiền hoặc chủ chuyến đi mới được xóa khoản chi này");
+            throw new TripAccessException(HttpStatus.FORBIDDEN,
+                    "Chỉ người trả tiền hoặc chủ chuyến đi mới được xóa khoản chi này");
         }
         activityService.log(trip, email, TripActivityService.EXPENSE_DELETED, "EXPENSE", expense.getId(),
                 expense.getTitle(), expense.getAmount().toPlainString());
