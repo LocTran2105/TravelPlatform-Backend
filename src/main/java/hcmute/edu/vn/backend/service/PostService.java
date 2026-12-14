@@ -43,6 +43,8 @@ public class PostService {
             Set.of("PUBLIC", "FOLLOWERS", "FRIENDS", "PRIVATE");
 
     private static final String STATUS_PUBLISHED = "PUBLISHED";
+
+    private static final int MAX_LOCATION_NAME = 255;
     private static final String STATUS_DELETED = "DELETED";
 
     /** Số ảnh/video tối đa cho một bài (frontend giới hạn giống vậy). */
@@ -95,6 +97,7 @@ public class PostService {
         User user = requireActiveUser(email);
 
         validatePostData(latitude, longitude, rating);
+        String location = normalizeLocationName(locationName);
         String normalizedVisibility = normalizeVisibility(visibility);
         Trip attachedTrip = resolveAttachableTrip(user, tripId);
         TripSnapshot snapshot = attachedTrip != null ? tripSnapshotService.capture(attachedTrip) : null;
@@ -135,7 +138,7 @@ public class PostService {
             applySnapshot(post, attachedTrip, snapshot);
         }
         post.setCaption(hasCaption ? caption.trim() : null);
-        post.setLocationName(locationName);
+        post.setLocationName(location);
         post.setLatitude(latitude != null ? BigDecimal.valueOf(latitude) : null);
         post.setLongitude(longitude != null ? BigDecimal.valueOf(longitude) : null);
         post.setRating(rating);
@@ -674,6 +677,16 @@ public class PostService {
 
     private String normalizeMediaType(Image image) {
         return "VIDEO".equalsIgnoreCase(image.getMediaType()) ? "VIDEO" : "IMAGE";
+    }
+
+    /** Cột location_name là VARCHAR(255): báo lỗi nhập liệu thay vì để DB từ chối (lỗi 500). */
+    private static String normalizeLocationName(String locationName) {
+        if (locationName == null || locationName.isBlank()) return null;
+        String value = locationName.trim();
+        if (value.length() > MAX_LOCATION_NAME) {
+            throw new IllegalArgumentException("Tên địa điểm tối đa " + MAX_LOCATION_NAME + " ký tự.");
+        }
+        return value;
     }
 
     private void validatePostData(Double latitude, Double longitude, Integer rating) {
