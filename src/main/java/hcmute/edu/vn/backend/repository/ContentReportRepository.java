@@ -68,8 +68,12 @@ public interface ContentReportRepository extends JpaRepository<ContentReport, Lo
     List<Object[]> countPendingReasons(@Param("targetType") String targetType,
                                        @Param("targetId") Long targetId);
 
-    /** Đóng toàn bộ báo cáo chờ của một nội dung. Trả về số báo cáo đã đóng. */
-    @Modifying
+    /**
+     * Đóng toàn bộ báo cáo chờ của một nội dung. Trả về số báo cáo đã đóng.
+     * flush trước để không mất thay đổi đang chờ; clear sau để lần đọc tiếp theo trong cùng giao dịch
+     * thấy trạng thái mới thay vì bản PENDING còn trong bộ nhớ đệm JPA.
+     */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("""
             UPDATE ContentReport r
             SET r.status = :status, r.resolution = :resolution,

@@ -36,6 +36,8 @@ public final class ApiErrors {
                 || type == IllegalArgumentException.class
                 || type == IllegalStateException.class
                 || type == SecurityException.class
+                // Dịch vụ tự ném khi người dùng không đủ quyền: thông báo được viết cho người dùng đọc
+                || type == org.springframework.security.access.AccessDeniedException.class
                 || e instanceof NoSuchElementException
                 || type.getName().startsWith("hcmute.edu.vn.backend.");
     }

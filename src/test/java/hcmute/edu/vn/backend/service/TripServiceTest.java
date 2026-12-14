@@ -20,6 +20,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
@@ -179,6 +180,79 @@ class TripServiceTest {
         assertThatThrownBy(() -> tripService.createTrip(req, OWNER_EMAIL))
                 .hasMessage("Chuyến đi dài tối đa 60 ngày.");
         verify(tripRepository, never()).save(any());
+    }
+
+    // ------------------------------------------------------------------
+    // Hồi quy BUG-3 / BUG-4 / BUG-5: createTrip thiếu kiểm tra dữ liệu (đơn vị cho TC-TRIP-013 → 016)
+    // ------------------------------------------------------------------
+
+    @Test
+    @DisplayName("TC-TRIP-013 (hồi quy BUG-3): Chỉ chọn ngày bắt đầu bị từ chối, không lưu")
+    void onlyStartDate_isRejected() {
+        TripRequest onlyStart = request("Đà Lạt", "Đà Lạt", LocalDate.of(2027, 1, 10), null);
+        TripRequest onlyEnd = request("Đà Lạt", "Đà Lạt", null, LocalDate.of(2027, 1, 10));
+
+        assertThatThrownBy(() -> tripService.createTrip(onlyStart, OWNER_EMAIL))
+                .hasMessage("Vui lòng chọn cả ngày bắt đầu và ngày kết thúc");
+        assertThatThrownBy(() -> tripService.createTrip(onlyEnd, OWNER_EMAIL))
+                .hasMessage("Vui lòng chọn cả ngày bắt đầu và ngày kết thúc");
+        verify(tripRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("TC-TRIP-014 (hồi quy BUG-4): Ngân sách âm bị từ chối; ngân sách 0 được chấp nhận")
+    void negativeBudget_isRejected() throws Exception {
+        TripRequest negative = request("Đà Lạt", "Đà Lạt", LocalDate.of(2027, 1, 10), LocalDate.of(2027, 1, 12));
+        negative.setTotalBudget(new BigDecimal("-1"));
+        assertThatThrownBy(() -> tripService.createTrip(negative, OWNER_EMAIL))
+                .hasMessage("Ngân sách phải lớn hơn hoặc bằng 0");
+        verify(tripRepository, never()).save(any());
+
+        TripRequest zero = request("Đà Lạt", "Đà Lạt", LocalDate.of(2027, 1, 10), LocalDate.of(2027, 1, 12));
+        zero.setTotalBudget(BigDecimal.ZERO);
+        assertThat(tripService.createTrip(zero, OWNER_EMAIL).getTotalBudget()).isEqualByComparingTo("0");
+    }
+
+    @Test
+    @DisplayName("TC-TRIP-015 (hồi quy BUG-4): Ngân sách 1.000.000.000.001 bị từ chối; đúng 1.000.000.000.000 được chấp nhận")
+    void hugeBudget_isRejected() throws Exception {
+        TripRequest over = request("Đà Lạt", "Đà Lạt", LocalDate.of(2027, 1, 10), LocalDate.of(2027, 1, 12));
+        over.setTotalBudget(new BigDecimal("1000000000001"));
+        assertThatThrownBy(() -> tripService.createTrip(over, OWNER_EMAIL))
+                .hasMessage("Ngân sách quá lớn");
+        verify(tripRepository, never()).save(any());
+
+        TripRequest max = request("Đà Lạt", "Đà Lạt", LocalDate.of(2027, 1, 10), LocalDate.of(2027, 1, 12));
+        max.setTotalBudget(new BigDecimal("1000000000000"));
+        assertThat(tripService.createTrip(max, OWNER_EMAIL).getTotalBudget()).isEqualByComparingTo("1000000000000");
+    }
+
+    @Test
+    @DisplayName("TC-TRIP-016 (hồi quy BUG-5): Tên 256 ký tự bị từ chối; đúng 255 ký tự được chấp nhận")
+    void title256_isRejected() throws Exception {
+        TripRequest tooLong = request("a".repeat(256), "Đà Lạt", LocalDate.of(2027, 1, 10), LocalDate.of(2027, 1, 12));
+        assertThatThrownBy(() -> tripService.createTrip(tooLong, OWNER_EMAIL))
+                .hasMessage("Tên chuyến đi dài tối đa 255 ký tự");
+        verify(tripRepository, never()).save(any());
+
+        TripRequest max = request("a".repeat(255), "Đà Lạt", LocalDate.of(2027, 1, 10), LocalDate.of(2027, 1, 12));
+        assertThat(tripService.createTrip(max, OWNER_EMAIL).getTitle()).hasSize(255);
+    }
+
+    @Test
+    @DisplayName("TC-TRIP-036 (hồi quy BUG-9): Điểm đến 256 ký tự bị từ chối; đúng 255 ký tự được chấp nhận, tên tự sinh không vượt 255")
+    void destination256_isRejected() throws Exception {
+        TripRequest tooLong = request("Đi xa", "a".repeat(256), LocalDate.of(2027, 1, 10), LocalDate.of(2027, 1, 12));
+        assertThatThrownBy(() -> tripService.createTrip(tooLong, OWNER_EMAIL))
+                .hasMessage("Điểm đến dài tối đa 255 ký tự");
+        verify(tripRepository, never()).save(any());
+
+        TripRequest max = request("Đi xa", "a".repeat(255), LocalDate.of(2027, 1, 10), LocalDate.of(2027, 1, 12));
+        assertThat(tripService.createTrip(max, OWNER_EMAIL).getDestination()).hasSize(255);
+
+        // Không nhập tên: tên tự sinh "Chuyến đi đến " + điểm đến 255 ký tự được cắt cho vừa cột title
+        TripRequest noTitle = request(null, "a".repeat(255), LocalDate.of(2027, 1, 10), LocalDate.of(2027, 1, 12));
+        assertThat(tripService.createTrip(noTitle, OWNER_EMAIL).getTitle()).startsWith("Chuyến đi đến ").hasSize(255);
     }
 
     // ------------------------------------------------------------------
