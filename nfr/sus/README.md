@@ -37,3 +37,7 @@ python nfr/sus/sus_score.py nfr/sus/responses.csv
 ```
 
 Công thức: câu lẻ = điểm − 1, câu chẵn = 5 − điểm; tổng × 2,5 → thang 0–100.
+
+## 4. Thực nghiệm hai vòng (TC2.7)
+
+Kế hoạch, kịch bản, biểu mẫu và script so sánh trước/sau cải tiến nằm ở [`tc2.7/`](tc2.7/README.md).
