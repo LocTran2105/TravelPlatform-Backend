@@ -16,6 +16,23 @@ Người dùng ──HTTPS──> web (Caddy: frontend + chứng chỉ HTTPS) �
 | `deploy/.env.example` | Mẫu biến môi trường của server |
 | `deploy/initdb/` | Dữ liệu nạp vào MySQL lần đầu |
 | `deploy/backup-db.sh` | Sao lưu CSDL hằng ngày |
+| `deploy/setup-server.sh` | Cài máy chủ mới bằng một script (gộp mục 2–7) |
+
+## Cách nhanh: `setup-server.sh`
+
+Làm mục 1 (tạo EC2, Elastic IP) và trỏ tên miền về Elastic IP trước, rồi:
+
+```bash
+ssh -i travelplatform.pem ubuntu@<ELASTIC_IP>
+curl -fsSLO https://raw.githubusercontent.com/LocTran2105/TravelPlatform-Backend/main/deploy/setup-server.sh
+bash setup-server.sh <tên-miền>      # lần 1: swap, Docker, clone 2 repo, tạo deploy/.env (tự sinh mật khẩu MySQL, JWT_SECRET)
+nano ~/TravelPlatform-Backend/deploy/.env   # điền Gmail, Cloudinary, Gemini, Google client id
+bash setup-server.sh                 # lần 2: kiểm tra .env và DNS, nạp dữ liệu lần đầu, tải image, chạy, cài sao lưu
+```
+
+Chạy lại script bao nhiêu lần cũng được: bước nào đã xong thì bỏ qua. Mặc định server **tải image CI đã build sẵn** (GHCR, công khai), không build trên máy nên ~1 phút là chạy. Dữ liệu lần đầu: chép `01-data.sql` vào `deploy/initdb/` trước lần 2 (mục 4); không có thì script hỏi có dùng cấu trúc rỗng không (`INIT_DATA=schema` để khỏi hỏi). Cuối cùng script in sẵn lệnh tạo khóa SSH và giá trị cần điền vào GitHub để bật tự deploy (mục 9).
+
+Các mục dưới đây là từng bước thủ công, để hiểu script làm gì hoặc sửa khi có lỗi.
 
 ## 1. Tạo máy EC2
 
@@ -145,8 +162,8 @@ Mỗi repo có một workflow gồm 6 chặng (backend: `.github/workflows/ci.ym
    - Tab *Secrets*: `DEPLOY_SSH_KEY` = toàn bộ nội dung file `deploy_key` (khóa riêng, gồm cả dòng BEGIN/END).
    - Tab *Variables*: `DEPLOY_HOST` = Elastic IP, `DEPLOY_USER` = `ubuntu`, `PUBLIC_URL` = `https://<tên-miền>` (không có `/` cuối).
    - Frontend có thể thêm *Variable* `VITE_GOOGLE_CLIENT_ID` (bỏ trống thì dùng client id mặc định trong code).
-3. Push một commit vào `main`, đợi pipeline xanh. Trên trang GitHub cá nhân, mục **Packages**, sẽ có `travelplatform-backend` và `travelplatform-web`. Vào từng package → *Package settings* → **Change visibility → Public**, để server tải được mà không cần đăng nhập.
-4. Trong `deploy/.env` trên server, thêm:
+3. Push một commit vào `main`, đợi pipeline xanh. Trên trang GitHub cá nhân, mục **Packages**, sẽ có `travelplatform-backend` và `travelplatform-web`. Vào từng package → *Package settings* → **Change visibility → Public**, để server tải được mà không cần đăng nhập. (Đã làm: ngày 14/12/2026 cả hai image tải ẩn danh được.)
+4. Trong `deploy/.env` trên server, thêm (`setup-server.sh` tự thêm):
 
    ```
    BACKEND_IMAGE=ghcr.io/loctran2105/travelplatform-backend:latest
