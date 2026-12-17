@@ -1,4 +1,4 @@
-# Chay toan bo TravelPlatform tren 1 may chu: MySQL + backend + Caddy (frontend + HTTPS).
+# Chay toan bo TripMates tren 1 may chu: MySQL + backend + Caddy (frontend + HTTPS).
 #   cd TravelPlatform-Backend/deploy
 #   cp .env.example .env   # roi dien gia tri
 #   docker compose up -d --build

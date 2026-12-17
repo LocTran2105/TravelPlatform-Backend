@@ -245,7 +245,7 @@ public class AuthService {
         String resetLink = frontendUrl.replaceAll("/+$", "") + "/reset-password?token=" + token; // Link trỏ về ReactJS
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(user.getEmail());
-        message.setSubject("[TravelPlatform] Yêu cầu khôi phục mật khẩu");
+        message.setSubject("[TripMates] Yêu cầu khôi phục mật khẩu");
         message.setText("Chào " + user.getFullName() + ",\n\n"
                 + "Bạn đã yêu cầu đặt lại mật khẩu. Vui lòng click vào link dưới đây để tiến hành:\n"
                 + resetLink + "\n\n"

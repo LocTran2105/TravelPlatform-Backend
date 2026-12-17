@@ -1,4 +1,4 @@
-# Deploy TravelPlatform lên một máy chủ (AWS EC2) bằng Docker
+# Deploy TripMates lên một máy chủ (AWS EC2) bằng Docker
 
 Toàn bộ hệ thống chạy trên **một máy chủ Ubuntu**, gồm 3 container:
 

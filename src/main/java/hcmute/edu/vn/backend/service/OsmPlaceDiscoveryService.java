@@ -78,7 +78,7 @@ public class OsmPlaceDiscoveryService {
     @Value("${osm.overpass.fallback-urls:}")
     private String overpassFallbackUrls;
 
-    @Value("${osm.user-agent:TravelPlatform-HCMUTE/1.0 (contact: configure-your-contact-email)}")
+    @Value("${osm.user-agent:TripMates-HCMUTE/1.0 (contact: configure-your-contact-email)}")
     private String userAgent;
 
     @Value("${osm.cache.ttl-seconds:21600}")
@@ -1479,7 +1479,7 @@ public class OsmPlaceDiscoveryService {
         HttpHeaders headers = new HttpHeaders();
         headers.set(HttpHeaders.USER_AGENT, hasText(userAgent)
                 ? userAgent.trim()
-                : "TravelPlatform-HCMUTE/1.0 (contact: configure-your-contact-email)");
+                : "TripMates-HCMUTE/1.0 (contact: configure-your-contact-email)");
         return headers;
     }
 

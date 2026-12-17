@@ -1,7 +1,7 @@
 # TC-NFR-009 – Khảo sát mức độ dễ dùng (SUS)
 
 **Tiêu chí đạt:** điểm SUS trung bình của 5 người tham gia ≥ 68.
-**Người tham gia:** 5 người chưa từng dùng TravelPlatform. Ghi mã người tham gia (P1…P5), không ghi họ tên.
+**Người tham gia:** 5 người chưa từng dùng TripMates. Ghi mã người tham gia (P1…P5), không ghi họ tên.
 
 ## 1. Năm tác vụ chính (người tham gia tự làm, người điều phối chỉ quan sát)
 
