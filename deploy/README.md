@@ -80,6 +80,8 @@ docker compose logs -f backend    # Ctrl+C để thoát
 
 Mở `https://<tên-miền>`. Caddy tự xin chứng chỉ HTTPS trong lần truy cập đầu.
 
+**Tên miền phụ (`www`, tên miền cũ):** liệt kê trong `REDIRECT_DOMAINS`, cách nhau dấu phẩy, ví dụ `REDIRECT_DOMAINS=www.<tên-miền>, <tên-miền-cũ>`. Mỗi tên được cấp HTTPS riêng và chuyển hướng vĩnh viễn (301) về `https://<tên-miền>`, giữ nguyên đường dẫn, nên link đã gửi trước đó vẫn mở được. Bản ghi A của các tên này cũng phải trỏ về Elastic IP. Sửa xong chạy `docker compose up -d web`.
+
 **Chưa có tên miền:** đặt `DOMAIN=:80` rồi mở `http://<ELASTIC_IP>`. Chỉ dùng để thử: không có HTTPS thì trình duyệt không cho đăng nhập Google và không cho lấy vị trí (chế độ "Đang đi"). Có thể dùng tạm tên miền miễn phí kiểu DuckDNS để có HTTPS.
 
 ## 6. Cập nhật phiên bản mới

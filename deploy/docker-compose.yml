@@ -60,6 +60,9 @@ services:
     restart: unless-stopped
     environment:
       DOMAIN: ${DOMAIN}
+      # Ten mien phu (www, ten mien cu) -> chuyen 301 ve DOMAIN. Khong dat thi dung ten noi bo vo hai:
+      # bien rong lam Caddy hieu nham khoi chuyen huong thanh cau hinh chung va khong khoi dong duoc.
+      REDIRECT_DOMAINS: ${REDIRECT_DOMAINS:-http://redirect.localhost}
     ports:
       - "80:80"
       - "443:443"
