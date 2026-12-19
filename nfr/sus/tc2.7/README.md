@@ -12,7 +12,7 @@
 
 ## Nhập số liệu
 
-- `participants.csv`: danh sách ẩn danh, mỗi người một dòng. `cung_truong` ghi `C` hoặc `K`.
+- `participants.csv`: danh sách ẩn danh, mỗi người một dòng. `cung_lop` ghi `C` nếu là bạn cùng lớp của nhóm, `K` nếu không.
 - `tasks.csv`: mỗi người 8 dòng (T1–T8). `hoan_thanh` là 1 hoặc 0; tác vụ bị dừng vẫn ghi thời gian đã dùng.
 - `sus.csv`: chép câu trả lời Form B vào Q1–Q10, giữ nguyên số 1–5, không đảo điểm câu chẵn.
 - `issues.csv`: `diem_uu_tien` = `so_nguoi_gap` × `muc_nghiem_trong`.

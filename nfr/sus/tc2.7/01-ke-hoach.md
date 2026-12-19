@@ -20,7 +20,7 @@ Tài liệu này chốt **trước buổi đầu tiên** của vòng 1. Sau đó
 - Đã đi du lịch tự túc ít nhất 1 lần trong 12 tháng qua.
 - Chưa từng dùng TravelPlatform và không tham gia làm đề tài.
 
-Mỗi vòng có ít nhất một nửa số người không phải sinh viên cùng trường. Một người chỉ tham gia một vòng.
+Mỗi vòng có ít nhất một nửa số người không phải bạn cùng lớp của nhóm. Một người chỉ tham gia một vòng.
 
 ## 3. Cách tiến hành
 
@@ -100,4 +100,4 @@ Mỗi vấn đề được chọn có một GitHub issue, một PR và ảnh tr�
 
 | Ngày | Thay đổi | Lý do |
 |---|---|---|
-| | | |
+| 19/12/2026 (sau vòng 1) | Điều kiện "ít nhất một nửa không phải sinh viên cùng trường" đổi thành "ít nhất một nửa không phải bạn cùng lớp"; cột `cung_truong` đổi thành `cung_lop` | Bám đúng tiêu chí TC2.7 ("không chỉ bạn cùng lớp"). Điều kiện cũ chặt hơn tiêu chí. Không đổi tác vụ, chỉ số hay cách tính |
