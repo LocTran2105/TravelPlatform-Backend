@@ -46,3 +46,7 @@ deploy/backups/
 # Kiểm thử API (Newman)
 api-tests/node_modules/
 api-tests/reports/
+
+# Thuc nghiem nguoi dung (TC2.7): bien ban da dien khong dua len repo cong khai
+nfr/sus/tc2.7/bien-ban/
+nfr/sus/__pycache__/
