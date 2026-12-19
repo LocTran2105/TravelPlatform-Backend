@@ -75,7 +75,7 @@ public class WeatherService {
     private String metNorwayUrl;
 
     /** MET Norway bắt buộc User-Agent định danh ứng dụng: dùng chung cấu hình với OSM. */
-    @Value("${osm.user-agent:TravelPlatform-HCMUTE/1.0}")
+    @Value("${osm.user-agent:TripMates-HCMUTE/1.0}")
     private String userAgent;
 
     public WeatherService(JsonMapper jsonMapper) {

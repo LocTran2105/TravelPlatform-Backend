@@ -454,7 +454,7 @@ public class GeminiAiService {
 
         StringBuilder system = new StringBuilder(buildTripSummary(context));
         system.append("\n=== NHIỆM VỤ ===\n")
-                .append("Bạn là trợ lý du lịch của TravelPlatform, thân thiện, ngắn gọn. Trả lời bằng ").append(replyLanguage()).append(".\n")
+                .append("Bạn là trợ lý du lịch của TripMates, thân thiện, ngắn gọn. Trả lời bằng ").append(replyLanguage()).append(".\n")
                 .append("1. relevant = false nếu yêu cầu không liên quan du lịch/địa điểm hoặc vi phạm pháp luật; ")
                 .append("khi đó reply là lời từ chối lịch sự.\n")
                 .append("2. reply: 2–4 câu giới thiệu chung về danh sách gợi ý. KHÔNG liệt kê lại từng địa điểm, ")
@@ -693,7 +693,7 @@ public class GeminiAiService {
         }
         StringBuilder system = new StringBuilder(buildTripSummary(context));
         system.append("\n=== QUY TẮC ===\n")
-                .append("Bạn là trợ lý du lịch của TravelPlatform, tự nhiên, tối đa khoảng 200 từ. Trả lời bằng ").append(replyLanguage()).append(".\n")
+                .append("Bạn là trợ lý du lịch của TripMates, tự nhiên, tối đa khoảng 200 từ. Trả lời bằng ").append(replyLanguage()).append(".\n")
                 .append("- Chỉ hỗ trợ nội dung liên quan đến chuyến đi, du lịch, lịch trình, ngân sách. Yêu cầu khác: từ chối lịch sự.\n")
                 .append("- Không hỏi lại điểm đến, ngày đi, số người, ngân sách nếu đã có ở trên.\n")
                 .append("- Không bịa giá, giờ mở cửa, số sao. Không dùng markdown (không dùng **, #, gạch đầu dòng kiểu markdown).\n")

@@ -113,7 +113,7 @@ public class MailService {
         MimeMessage message = mailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
         if (!fromAddress.isEmpty()) {
-            helper.setFrom(fromAddress, "TravelPlatform");
+            helper.setFrom(fromAddress, "TripMates");
         }
         helper.setTo(mail.toEmail());
         helper.setSubject(buildSubject(mail));
@@ -134,7 +134,7 @@ public class MailService {
                 MimeMessage message = mailSender.createMimeMessage();
                 MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
                 if (!fromAddress.isEmpty()) {
-                    helper.setFrom(fromAddress, "TravelPlatform");
+                    helper.setFrom(fromAddress, "TripMates");
                 }
                 helper.setTo(mail.toEmail());
                 helper.setSubject(buildResultSubject(mail));
@@ -155,7 +155,7 @@ public class MailService {
         MimeMessage message = mailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
         if (!fromAddress.isEmpty()) {
-            helper.setFrom(fromAddress, "TravelPlatform");
+            helper.setFrom(fromAddress, "TripMates");
         }
         helper.setTo(mail.toEmail());
         helper.setSubject(buildCodeSubject(mail));
@@ -173,10 +173,10 @@ public class MailService {
                 MimeMessage message = mailSender.createMimeMessage();
                 MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
                 if (!fromAddress.isEmpty()) {
-                    helper.setFrom(fromAddress, "TravelPlatform");
+                    helper.setFrom(fromAddress, "TripMates");
                 }
                 helper.setTo(toEmail);
-                helper.setSubject("Mật khẩu TravelPlatform của bạn vừa được thay đổi");
+                helper.setSubject("Mật khẩu TripMates của bạn vừa được thay đổi");
                 helper.setText(buildPasswordChangedPlainText(fullName, changedAt, link),
                         buildPasswordChangedHtml(fullName, changedAt, link));
                 mailSender.send(message);
@@ -196,12 +196,12 @@ public class MailService {
                 MimeMessage message = mailSender.createMimeMessage();
                 MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
                 if (!fromAddress.isEmpty()) {
-                    helper.setFrom(fromAddress, "TravelPlatform");
+                    helper.setFrom(fromAddress, "TripMates");
                 }
                 helper.setTo(toEmail);
                 helper.setSubject(locked
-                        ? "Tài khoản TravelPlatform của bạn đã bị tạm khóa"
-                        : "Tài khoản TravelPlatform của bạn đã được mở khóa");
+                        ? "Tài khoản TripMates của bạn đã bị tạm khóa"
+                        : "Tài khoản TripMates của bạn đã được mở khóa");
                 helper.setText(buildAccountStatusPlainText(fullName, locked, reason, link),
                         buildAccountStatusHtml(fullName, locked, reason, link));
                 mailSender.send(message);
@@ -216,29 +216,29 @@ public class MailService {
         String name = notBlank(fullName) ? clean(fullName) : "bạn";
         if (locked) {
             return "Chào " + name + ",\n\n"
-                    + "Tài khoản TravelPlatform của bạn đã bị quản trị viên tạm khóa.\n"
+                    + "Tài khoản TripMates của bạn đã bị quản trị viên tạm khóa.\n"
                     + "Lý do: " + (notBlank(reason) ? clean(reason) : "vi phạm quy định cộng đồng") + "\n\n"
                     + "Trong thời gian bị khóa, bạn không thể đăng nhập. Nếu cho rằng đây là nhầm lẫn, "
                     + "hãy trả lời email này để được xem xét lại.\n\n"
-                    + "TravelPlatform";
+                    + "TripMates";
         }
         return "Chào " + name + ",\n\n"
-                + "Tài khoản TravelPlatform của bạn đã được mở khóa. Bạn có thể đăng nhập lại:\n"
+                + "Tài khoản TripMates của bạn đã được mở khóa. Bạn có thể đăng nhập lại:\n"
                 + link + "\n\n"
-                + "TravelPlatform";
+                + "TripMates";
     }
 
     static String buildAccountStatusHtml(String fullName, boolean locked, String reason, String link) {
         String name = esc(notBlank(fullName) ? clean(fullName) : "bạn");
         if (locked) {
             String body = "<p style=\"margin:0 0 18px;font-size:15px;line-height:1.6;color:#475569;\">Chào <strong style=\"color:#0f172a;\">"
-                    + name + "</strong>, tài khoản TravelPlatform của bạn đã bị quản trị viên tạm khóa.</p>"
+                    + name + "</strong>, tài khoản TripMates của bạn đã bị quản trị viên tạm khóa.</p>"
                     + infoBox("Lý do", esc(notBlank(reason) ? clean(reason) : "Vi phạm quy định cộng đồng"), "#fef2f2", "#fecaca");
             return emailLayout("Tài khoản đã bị tạm khóa", "#b91c1c", body,
                     "Trong thời gian bị khóa, bạn không thể đăng nhập. Nếu cho rằng đây là nhầm lẫn, hãy trả lời email này để được xem xét lại.");
         }
         String body = "<p style=\"margin:0 0 18px;font-size:15px;line-height:1.6;color:#475569;\">Chào <strong style=\"color:#0f172a;\">"
-                + name + "</strong>, tài khoản TravelPlatform của bạn đã được mở khóa.</p>"
+                + name + "</strong>, tài khoản TripMates của bạn đã được mở khóa.</p>"
                 + "<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 auto 22px;\"><tr><td style=\"background:#FF5645;border-radius:999px;\">"
                 + "<a href=\"" + esc(link) + "\" style=\"display:inline-block;padding:13px 34px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;\">Đăng nhập</a>"
                 + "</td></tr></table>";
@@ -259,8 +259,8 @@ public class MailService {
 
     static String buildCodeSubject(VerificationCodeMail m) {
         return m.changePassword()
-                ? m.code() + " là mã xác nhận đổi mật khẩu TravelPlatform"
-                : m.code() + " là mã xác minh email TravelPlatform của bạn";
+                ? m.code() + " là mã xác nhận đổi mật khẩu TripMates"
+                : m.code() + " là mã xác minh email TripMates của bạn";
     }
 
     static String buildCodePlainText(VerificationCodeMail m) {
@@ -268,16 +268,16 @@ public class MailService {
         StringBuilder sb = new StringBuilder();
         sb.append("Chào ").append(name).append(",\n\n");
         sb.append(m.changePassword()
-                ? "Bạn vừa yêu cầu đổi mật khẩu tài khoản TravelPlatform. Nhập mã sau để xác nhận:\n\n"
-                : "Cảm ơn bạn đã đăng ký TravelPlatform. Nhập mã sau để xác minh email và kích hoạt tài khoản:\n\n");
+                ? "Bạn vừa yêu cầu đổi mật khẩu tài khoản TripMates. Nhập mã sau để xác nhận:\n\n"
+                : "Cảm ơn bạn đã đăng ký TripMates. Nhập mã sau để xác minh email và kích hoạt tài khoản:\n\n");
         sb.append("    ").append(m.code()).append("\n\n");
         sb.append("Mã có hiệu lực trong ").append(m.expiresInMinutes()).append(" phút và chỉ dùng được một lần. ")
-                .append("Không chia sẻ mã này cho bất kỳ ai, kể cả người tự nhận là nhân viên TravelPlatform.\n\n");
+                .append("Không chia sẻ mã này cho bất kỳ ai, kể cả người tự nhận là nhân viên TripMates.\n\n");
         sb.append(m.changePassword()
                 ? "Nếu bạn không yêu cầu đổi mật khẩu, hãy bỏ qua email này: mật khẩu sẽ không thay đổi. "
                         + "Có người đã biết mật khẩu hiện tại của bạn, nên hãy đổi mật khẩu càng sớm càng tốt.\n\n"
                 : "Nếu bạn không đăng ký tài khoản, hãy bỏ qua email này.\n\n");
-        sb.append("TravelPlatform");
+        sb.append("TripMates");
         return sb.toString();
     }
 
@@ -285,12 +285,12 @@ public class MailService {
         String name = esc(notBlank(m.fullName()) ? clean(m.fullName()) : "bạn");
         String heading = m.changePassword() ? "Xác nhận đổi mật khẩu" : "Xác minh địa chỉ email";
         String intro = m.changePassword()
-                ? "Chào <strong style=\"color:#0f172a;\">" + name + "</strong>, bạn vừa yêu cầu đổi mật khẩu tài khoản TravelPlatform. Nhập mã dưới đây để xác nhận."
-                : "Chào <strong style=\"color:#0f172a;\">" + name + "</strong>, cảm ơn bạn đã đăng ký TravelPlatform. Nhập mã dưới đây để xác minh email và kích hoạt tài khoản.";
+                ? "Chào <strong style=\"color:#0f172a;\">" + name + "</strong>, bạn vừa yêu cầu đổi mật khẩu tài khoản TripMates. Nhập mã dưới đây để xác nhận."
+                : "Chào <strong style=\"color:#0f172a;\">" + name + "</strong>, cảm ơn bạn đã đăng ký TripMates. Nhập mã dưới đây để xác minh email và kích hoạt tài khoản.";
         String footer = m.changePassword()
                 ? "Nếu bạn không yêu cầu đổi mật khẩu, hãy bỏ qua email này: mật khẩu sẽ không thay đổi. "
                         + "Có người đã biết mật khẩu hiện tại của bạn, nên hãy đổi mật khẩu càng sớm càng tốt."
-                : "Nếu bạn không đăng ký tài khoản TravelPlatform, hãy bỏ qua email này.";
+                : "Nếu bạn không đăng ký tài khoản TripMates, hãy bỏ qua email này.";
 
         String body = "<p style=\"margin:0 0 20px;font-size:15px;line-height:1.6;color:#475569;\">" + intro + "</p>"
                 + "<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 auto 18px;\"><tr>"
@@ -299,25 +299,25 @@ public class MailService {
                 + esc(m.code()) + "</td></tr></table>"
                 + "<p style=\"margin:0 0 20px;font-size:13px;line-height:1.6;color:#64748b;text-align:center;\">"
                 + "Mã có hiệu lực trong <strong>" + m.expiresInMinutes() + " phút</strong> và chỉ dùng được một lần.<br>"
-                + "Không chia sẻ mã này cho bất kỳ ai, kể cả người tự nhận là nhân viên TravelPlatform.</p>";
+                + "Không chia sẻ mã này cho bất kỳ ai, kể cả người tự nhận là nhân viên TripMates.</p>";
         return emailLayout(heading, "#0f172a", body, footer);
     }
 
     static String buildPasswordChangedPlainText(String fullName, LocalDateTime changedAt, String link) {
         String name = notBlank(fullName) ? clean(fullName) : "bạn";
         return "Chào " + name + ",\n\n"
-                + "Mật khẩu tài khoản TravelPlatform của bạn đã được thay đổi lúc " + changedAt.format(DATE_TIME) + ".\n\n"
+                + "Mật khẩu tài khoản TripMates của bạn đã được thay đổi lúc " + changedAt.format(DATE_TIME) + ".\n\n"
                 + "Nếu đó là bạn, bạn không cần làm gì thêm.\n"
                 + "Nếu không phải bạn, hãy dùng chức năng \"Quên mật khẩu\" ở trang đăng nhập để lấy lại tài khoản ngay:\n"
                 + link + "\n\n"
-                + "TravelPlatform";
+                + "TripMates";
     }
 
     static String buildPasswordChangedHtml(String fullName, LocalDateTime changedAt, String link) {
         String name = esc(notBlank(fullName) ? clean(fullName) : "bạn");
         String href = esc(link);
         String body = "<p style=\"margin:0 0 18px;font-size:15px;line-height:1.6;color:#475569;\">Chào <strong style=\"color:#0f172a;\">"
-                + name + "</strong>, mật khẩu tài khoản TravelPlatform của bạn đã được thay đổi lúc <strong style=\"color:#0f172a;\">"
+                + name + "</strong>, mật khẩu tài khoản TripMates của bạn đã được thay đổi lúc <strong style=\"color:#0f172a;\">"
                 + esc(changedAt.format(DATE_TIME)) + "</strong>.</p>"
                 + infoBox("Không phải bạn?", "Hãy dùng chức năng <strong>Quên mật khẩu</strong> ở trang đăng nhập để đặt lại mật khẩu ngay.",
                         "#fef2f2", "#fecaca")
@@ -336,7 +336,7 @@ public class MailService {
                 + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f1f5f9;padding:32px 12px;\"><tr><td align=\"center\">"
                 + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:520px;background:#ffffff;border-radius:16px;overflow:hidden;\">"
                 + "<tr><td style=\"padding:22px 32px;border-bottom:1px solid #f1f5f9;font-size:18px;font-weight:800;color:#0f172a;\">"
-                + "<span style=\"color:#FF5645;\">&#9679;</span> TravelPlatform</td></tr>"
+                + "<span style=\"color:#FF5645;\">&#9679;</span> TripMates</td></tr>"
                 + "<tr><td style=\"padding:28px 32px 8px;\">"
                 + "<h1 style=\"margin:0 0 10px;font-size:22px;line-height:1.3;color:" + headingColor + ";\">" + esc(heading) + "</h1>"
                 + bodyHtml
@@ -351,8 +351,8 @@ public class MailService {
 
     static String buildResultSubject(ModeratorResultMail m) {
         return m.approved()
-                ? "Chúc mừng! Bạn đã trở thành kiểm duyệt viên TravelPlatform"
-                : "Kết quả ứng tuyển kiểm duyệt viên TravelPlatform";
+                ? "Chúc mừng! Bạn đã trở thành kiểm duyệt viên TripMates"
+                : "Kết quả ứng tuyển kiểm duyệt viên TripMates";
     }
 
     static String buildResultPlainText(ModeratorResultMail m, String link) {
@@ -375,7 +375,7 @@ public class MailService {
             if (notBlank(m.note())) sb.append("Lý do: ").append(m.note().trim()).append("\n\n");
             sb.append("Bạn có thể ứng tuyển ở các đợt tuyển sau. Xem đợt tuyển:\n").append(link).append("\n\n");
         }
-        sb.append("TravelPlatform");
+        sb.append("TripMates");
         return sb.toString();
     }
 
@@ -411,7 +411,7 @@ public class MailService {
                     + round + ". Rất tiếc, đơn của bạn lần này chưa được chấp nhận.";
             if (!note.isEmpty()) noteBlock = infoBox("Lý do", note, "#fef2f2", "#fecaca");
             button = "Xem đợt tuyển";
-            footer = "Bạn có thể ứng tuyển ở các đợt tuyển sau. Cảm ơn bạn đã chung tay xây dựng cộng đồng TravelPlatform.";
+            footer = "Bạn có thể ứng tuyển ở các đợt tuyển sau. Cảm ơn bạn đã chung tay xây dựng cộng đồng TripMates.";
         }
 
         return "<!DOCTYPE html><html lang=\"vi\"><head><meta charset=\"UTF-8\">"
@@ -420,7 +420,7 @@ public class MailService {
                 + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f1f5f9;padding:32px 12px;\"><tr><td align=\"center\">"
                 + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:520px;background:#ffffff;border-radius:16px;overflow:hidden;\">"
                 + "<tr><td style=\"padding:22px 32px;border-bottom:1px solid #f1f5f9;font-size:18px;font-weight:800;color:#0f172a;\">"
-                + "<span style=\"color:#FF5645;\">&#9679;</span> TravelPlatform</td></tr>"
+                + "<span style=\"color:#FF5645;\">&#9679;</span> TripMates</td></tr>"
                 + "<tr><td style=\"padding:28px 32px 8px;\">"
                 + "<h1 style=\"margin:0 0 10px;font-size:22px;line-height:1.3;color:" + accent + ";\">" + heading + "</h1>"
                 + "<p style=\"margin:0 0 18px;font-size:15px;line-height:1.6;color:#475569;\">" + intro + "</p>"
@@ -456,7 +456,7 @@ public class MailService {
     static String buildPlainText(TripInvitationMail m, String link) {
         StringBuilder sb = new StringBuilder();
         sb.append(clean(m.inviterName())).append(" mời bạn tham gia chuyến đi \"")
-                .append(clean(m.tripTitle())).append("\" trên TravelPlatform.\n\n");
+                .append(clean(m.tripTitle())).append("\" trên TripMates.\n\n");
         if (notBlank(m.destination())) sb.append("Điểm đến: ").append(clean(m.destination())).append('\n');
         String dates = dateRange(m.startDate(), m.endDate());
         if (!dates.isEmpty()) sb.append("Thời gian: ").append(dates).append('\n');
@@ -495,7 +495,7 @@ public class MailService {
                 + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f1f5f9;padding:32px 12px;\"><tr><td align=\"center\">"
                 + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:520px;background:#ffffff;border-radius:16px;overflow:hidden;\">"
                 + "<tr><td style=\"padding:22px 32px;border-bottom:1px solid #f1f5f9;font-size:18px;font-weight:800;color:#0f172a;\">"
-                + "<span style=\"color:#FF5645;\">&#9679;</span> TravelPlatform</td></tr>"
+                + "<span style=\"color:#FF5645;\">&#9679;</span> TripMates</td></tr>"
                 + "<tr><td style=\"padding:28px 32px 8px;\">"
                 + "<h1 style=\"margin:0 0 10px;font-size:22px;line-height:1.3;color:#0f172a;\">" + inviter + " mời bạn cùng lên kế hoạch chuyến đi</h1>"
                 + "<p style=\"margin:0 0 18px;font-size:15px;line-height:1.6;color:#475569;\">Bạn được mời tham gia chuyến đi <strong style=\"color:#0f172a;\">" + title + "</strong>.</p>"

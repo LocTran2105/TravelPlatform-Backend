@@ -406,7 +406,7 @@ public class RecommendationService {
                 .sourceUrl(null)
                 // Ghi đúng nguồn: Place PARTNER là dữ liệu nội bộ, không phải dữ liệu OpenStreetMap.
                 .attribution(partnerPlace
-                        ? I18n.tr("Dữ liệu đối tác · Travel Platform đã xác minh")
+                        ? I18n.tr("Dữ liệu đối tác · TripMates đã xác minh")
                         : "OVERTURE".equalsIgnoreCase(place.getProvider())
                         ? "© Overture Maps Foundation · CDLA-Permissive-2.0"
                         : "© OpenStreetMap contributors")

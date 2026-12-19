@@ -1,6 +1,6 @@
 # Giam sat sau trien khai: 30 phut kiem tra web mot lan.
 # Loi thi lan chay nay do -> GitHub gui email cho nguoi sua lich cron gan nhat (canh bao).
-# Chi chay khi da dat bien PUBLIC_URL (vd. https://travelplatform.id.vn).
+# Chi chay khi da dat bien PUBLIC_URL (vd. https://tripmates.id.vn).
 
 name: Uptime staging
 
