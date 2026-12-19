@@ -101,3 +101,5 @@ Mỗi vấn đề được chọn có một GitHub issue, một PR và ảnh tr�
 | Ngày | Thay đổi | Lý do |
 |---|---|---|
 | 19/12/2026 (sau vòng 1) | Điều kiện "ít nhất một nửa không phải sinh viên cùng trường" đổi thành "ít nhất một nửa không phải bạn cùng lớp"; cột `cung_truong` đổi thành `cung_lop` | Bám đúng tiêu chí TC2.7 ("không chỉ bạn cùng lớp"). Điều kiện cũ chặt hơn tiêu chí. Không đổi tác vụ, chỉ số hay cách tính |
+| 19/12/2026 | Ghi nhận phiên bản vòng 1: web được deploy lại lúc 14:19 ngày 17/12, tức giữa vòng 1. P01, P02 (16/12) dùng bản trước đó. Thay đổi chỉ gồm chuyển hướng tên miền và nâng thư viện, không đổi giao diện | Minh bạch phiên bản. Bản dùng cho vòng 1 gắn nhãn `ux-round1` (Frontend `1cb083a`, Backend `64aa7f1`) |
+| 19/12/2026 | Phiên bản vòng 2 gắn nhãn `ux-round2` (Frontend `cfc3f26`, Backend `dc95f3b`), deploy lúc 16:14 ngày 19/12. So với `ux-round1`, chức năng chỉ khác bản sửa V1, V2 (Frontend PR #4) | Để mức thay đổi giữa hai vòng quy được cho phần cải tiến |
