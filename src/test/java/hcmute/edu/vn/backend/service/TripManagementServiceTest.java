@@ -41,11 +41,12 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
  * Mô-đun TRIP / ITIN – kiểm thử đơn vị các thao tác quản lý chuyến đi của TripService
- * (danh sách, chi tiết, ngân sách, quyền hiển thị, sửa thông tin, ghi chú, xóa) – AC-TRIP-05 → 08, AC-ITIN-01.
+ * (danh sách, chi tiết, ngân sách, quyền hiển thị, sửa thông tin, ghi chú, xóa) – AC-TRIP-05 → 08, AC-TRIP-10, AC-ITIN-01.
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -194,7 +195,7 @@ class TripManagementServiceTest {
     }
 
     @Test
-    @DisplayName("Ngân sách: biên 0 và 1.000.000.000.000 chấp nhận; âm, vượt, null từ chối; người ngoài 403")
+    @DisplayName("TC-TRIP-040: Ngân sách: biên 0 và 1.000.000.000.000 chấp nhận; âm, vượt, null từ chối; người ngoài 403")
     void budget() throws Exception {
         assertThat(tripService.updateBudget(7L, BigDecimal.ZERO, "a@test.com")).isEqualByComparingTo("0");
         assertThat(tripService.updateBudget(7L, new BigDecimal("1000000000000"), "a@test.com"))
@@ -207,6 +208,19 @@ class TripManagementServiceTest {
                 .hasMessage("Ngân sách quá lớn");
         assertThatThrownBy(() -> tripService.updateBudget(7L, BigDecimal.TEN, "d@test.com"))
                 .isInstanceOf(TripAccessException.class);
+    }
+
+    @Test
+    @DisplayName("TC-TRIP-041: Đổi ngân sách được ghi vào lịch sử chuyến đi; lưu lại đúng số cũ thì không ghi thêm")
+    void budget_activityLog() throws Exception {
+        trip.setTotalBudget(new BigDecimal("1000000"));
+
+        tripService.updateBudget(7L, new BigDecimal("1000000.00"), "a@test.com");
+        verifyNoInteractions(activityService);
+
+        tripService.updateBudget(7L, new BigDecimal("5000000"), "a@test.com");
+        verify(activityService).logCoalesced(eq(trip), eq("a@test.com"), eq(TripActivityService.BUDGET_CHANGED),
+                eq("TRIP"), eq(7L), any(), eq("5000000"));
     }
 
     // ------------------------------------------------------------------ AC-ITIN-01: kéo dài / rút ngắn chuyến đi

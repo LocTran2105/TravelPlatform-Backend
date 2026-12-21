@@ -24,6 +24,11 @@ const USERS = [
   ['rate_1', 'rate.1@example.com', 'Kiểm thử giới hạn', 'ROLE_TRAVELLER', 'ACTIVE', null],
   ['partner_1', 'partner.1@example.com', 'Đối tác Một', 'ROLE_TRAVELLER', 'ACTIVE', null],
   ['cand_1', 'cand.1@example.com', 'Ứng viên kiểm duyệt', 'ROLE_TRAVELLER', 'ACTIVE', null],
+  // Mô-đun USER: trang cá nhân, tìm kiếm, theo dõi, thông báo
+  ['nu_lan', 'nu.lan@example.com', 'Trịnh Ngọc Lan', 'ROLE_TRAVELLER', 'ACTIVE', null],
+  ['nu_mai', 'nu.mai@example.com', 'Trịnh Ngọc Mai', 'ROLE_TRAVELLER', 'ACTIVE', null],
+  ['nu_hoa', 'nu.hoa@example.com', 'Hoa Trịnh Ngọc', 'ROLE_TRAVELLER', 'ACTIVE', null],
+  ['nu_khoa', 'nu.khoa@example.com', 'Trịnh Ngọc Khóa', 'ROLE_TRAVELLER', 'LOCKED', 'Vi phạm quy định cộng đồng'],
 ];
 
 async function main() {
@@ -57,6 +62,14 @@ async function main() {
          locked_reason = VALUES(locked_reason), email_verified = 1, password_changed_at = NULL`,
       [username, email, fullName, hash, role, status, reason]);
   }
+  // Thư viện ảnh bìa (UC_18): 1 ảnh đang dùng khớp điểm đến Nha Trang, 1 ảnh đã ngừng dùng
+  await conn.query('DELETE FROM cover_images');
+  await conn.query(
+    `INSERT INTO cover_images (title, image_url, keywords, sort_order, active) VALUES
+     ('Biển Nha Trang', 'https://example.com/covers/nha-trang.jpg', 'nha trang,khanh hoa', 1, 1),
+     ('Ảnh đã ngừng dùng', 'https://example.com/covers/ngung-dung.jpg', 'nha trang', 2, 0)`);
+  const [[retired]] = await conn.query("SELECT id FROM cover_images WHERE active = 0");
+  console.log(`[seed] thư viện ảnh bìa: 1 ảnh đang dùng, 1 ảnh ngừng dùng (id ${retired.id})`);
   await conn.end();
   console.log(`[seed] ${USERS.length} tài khoản cố định đã sẵn sàng trong ${DB}`);
 }
