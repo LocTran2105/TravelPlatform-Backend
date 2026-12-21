@@ -29,10 +29,11 @@ class TCMEM041Test extends E2ESupport {
         loginUi(USER_A);
         openPage("/trips/" + tripId);
         waitForText(title);
-        clickable(button("Chia sẻ")).click();
-        clickable(By.xpath("//*[@role='tab' and normalize-space()='Chỉ xem']")).click();
-        wait.until(ExpectedConditions.attributeToBe(
-                By.xpath("//*[@role='tab' and normalize-space()='Chỉ xem']"), "aria-selected", "true"));
+        clickable(button("Mời & chia sẻ")).click();
+        // Hộp thoại có hai nhóm quyền (mời qua email, gửi link); link mặc định là “Chỉ xem”
+        By viewerTab = By.xpath("//*[@role='tablist' and @aria-label='Quyền của người có link']//*[@role='tab' and normalize-space()='Chỉ xem']");
+        clickable(viewerTab).click();
+        wait.until(ExpectedConditions.attributeToBe(viewerTab, "aria-selected", "true"));
         By linkInput = By.cssSelector("input[aria-label='Link chia sẻ']");
         wait.until(d -> d.findElement(linkInput).getAttribute("value").contains("/share/"));
         waitForText("chỉ xem được chuyến đi, không chỉnh sửa");
@@ -53,7 +54,7 @@ class TCMEM041Test extends E2ESupport {
         visible(By.xpath("//span[normalize-space()='Chỉ xem']"));
         assertThat(driver.findElements(button("Sửa"))).isEmpty();
         assertThat(driver.findElements(buttonContaining("Thêm địa điểm vào Ngày"))).isEmpty();
-        assertThat(driver.findElements(button("Chia sẻ"))).isEmpty();
+        assertThat(driver.findElements(button("Mời & chia sẻ"))).isEmpty();
 
         // API: user_c thử thêm ngày → 403
         ApiResponse edit = api("POST", "/api/trips/" + tripId + "/days?dayNumber=3", apiToken(USER_C), null);
