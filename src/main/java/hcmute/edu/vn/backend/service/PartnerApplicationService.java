@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 @Service
@@ -39,8 +40,22 @@ public class PartnerApplicationService {
     private static final Pattern PHONE_PATTERN =
             Pattern.compile("^(0|\\+84)\\d{9,10}$");
 
-    private static final Pattern EMAIL_PATTERN =
-            Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+    /**
+     * Email liên hệ: phần trước và sau @ không có khoảng trắng hay @. Mỗi phần chỉ là một lớp ký tự,
+     * không có nhóm lặp, nên không quay lui theo cấp đa thức (CodeQL) và không tràn stack (Sonar S5998).
+     * Cấu trúc tên miền được kiểm tra tiếp ở {@link #isValidContactEmail(String)}.
+     */
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^\\s@]+@([^\\s@]+)$");
+
+    /** Tên miền gồm ít nhất hai nhãn không rỗng ngăn bởi dấu chấm (không ".vn", "a.", "a..vn"). */
+    static boolean isValidContactEmail(String email) {
+        Matcher m = EMAIL_PATTERN.matcher(email);
+        if (!m.matches()) {
+            return false;
+        }
+        String domain = m.group(1);
+        return domain.indexOf('.') > 0 && !domain.endsWith(".") && !domain.contains("..");
+    }
 
     private static final List<String> ACTIVE_STATUSES =
             List.of("PENDING", "APPROVED");
@@ -214,7 +229,7 @@ public class PartnerApplicationService {
 
         String email = trim(request.getContactEmail());
         if (email != null
-                && (email.length() > 255 || !EMAIL_PATTERN.matcher(email).matches())) {
+                && (email.length() > 255 || !isValidContactEmail(email))) {
             throw new IllegalArgumentException(
                     "Email liên hệ không hợp lệ."
             );

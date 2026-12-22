@@ -20,9 +20,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
+import java.time.Duration;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -155,6 +157,30 @@ class PartnerOnboardingServiceTest {
         assertThatThrownBy(() -> applicationService.apply(r5, TRAVELLER))
                 .hasMessage("Tên đơn vị / tên hiển thị không được vượt quá 255 ký tự.");
         verify(applicationRepository, never()).save(any());
+    }
+
+    @ParameterizedTest(name = "email \"{0}\" → hợp lệ = {1}")
+    @CsvSource({"lienhe@homestay.vn,true", "a.b+c@sub.domain.com.vn,true",
+            "khong-phai-email,false", "a@b,false", "a@b..vn,false", "a@.vn,false", "a@b.vn.,false", "a b@c.vn,false"})
+    @DisplayName("TC-PART-003 (đơn vị): Định dạng email liên hệ: tên miền gồm các nhãn không rỗng ngăn bởi dấu chấm")
+    void contactEmailFormat(String email, boolean valid) {
+        PartnerApplicationRequest r = validRequest();
+        r.setContactEmail(email);
+        if (valid) {
+            assertThat(applicationService.apply(r, TRAVELLER).getContactEmail()).isEqualTo(email);
+        } else {
+            assertThatThrownBy(() -> applicationService.apply(r, TRAVELLER)).hasMessage("Email liên hệ không hợp lệ.");
+        }
+    }
+
+    @Test
+    @DisplayName("TC-PART-003 (đơn vị): Email sai dài 255 ký tự dạng dễ gây quay lui vẫn bị từ chối ngay (dưới 1 giây)")
+    void contactEmailNoBacktracking() {
+        PartnerApplicationRequest r = validRequest();
+        r.setContactEmail("a@" + "a.".repeat(126) + " ");
+        assertThat(r.getContactEmail()).hasSize(255);
+        assertTimeoutPreemptively(Duration.ofSeconds(1), () ->
+                assertThatThrownBy(() -> applicationService.apply(r, TRAVELLER)).hasMessage("Email liên hệ không hợp lệ."));
     }
 
     @Test
