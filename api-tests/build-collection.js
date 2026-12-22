@@ -1,5 +1,5 @@
 // Sinh bộ Postman collection kiểm thử API cho 5 mô-đun cốt lõi (AUTH, TRIP, ITIN, MEM, MOD), các mô-đun mở rộng
-// (EXP, REV, SOC, PLACE, ROUTE, AI, PART, ADMIN, RECRUIT) + NFR bảo mật.
+// (EXP, REV, SOC, PLACE, ROUTE, AI, PART, ADMIN, RECRUIT, USER) + NFR bảo mật.
 // Mỗi request kiểm thử có tên bắt đầu bằng mã test case (TC-<MODULE>-<nnn>) để truy vết về sheet Test Cases.
 // Request có tên "[Chuẩn bị] ..." chỉ dựng dữ liệu, không phải test case.
 // Chạy: node build-collection.js  ->  TravelPlatform.postman_collection.json, local.postman_environment.json
@@ -87,6 +87,7 @@ for (const [tok, idVar, email] of [
   ['tokD', 'idD', 'user.d@example.com'], ['tokE', 'idE', 'user.e@example.com'], ['tokM1', 'idM1', 'mod.1@example.com'],
   ['tokM2', 'idM2', 'mod.2@example.com'], ['tokAdmin', 'idAdmin', 'admin.1@example.com'],
   ['tokP', 'idP', 'partner.1@example.com'], ['tokR', 'idR', 'cand.1@example.com'],
+  ['tokLan', 'idLan', 'nu.lan@example.com'], ['tokMai', 'idMai', 'nu.mai@example.com'], ['tokHoa', 'idHoa', 'nu.hoa@example.com'],
 ]) {
   r(`[Chuẩn bị] Đăng nhập ${email}`, 'POST', '/api/auth/login', {
     body: { email, password: '{{password}}' },
@@ -1215,6 +1216,197 @@ api('GET', '/api/admin/moderators', 'tokAdmin', undefined, (res) => check('danh 
 });
 r('TC-RECRUIT-021: Traveller gọi API quản trị bài tuyển', 'POST', '/api/admin/moderator-recruitments', {
   auth: 'tokA', body: { title: 'Không được', content: 'x' }, test: 'status(403);',
+});
+
+// =====================================================================================
+mod('USER');
+// =====================================================================================
+sub('1. Trang cá nhân và tìm kiếm');
+r('[Chuẩn bị] nu_lan đăng 1 bài công khai', 'POST', '/api/posts', {
+  auth: 'tokLan', form: [{ key: 'caption', value: 'Bài công khai của Lan', type: 'text' }, { key: 'visibility', value: 'PUBLIC', type: 'text' }],
+  test: 'status(200);',
+});
+r('[Chuẩn bị] nu_lan đăng 1 bài riêng tư', 'POST', '/api/posts', {
+  auth: 'tokLan', form: [{ key: 'caption', value: 'Bài riêng tư của Lan', type: 'text' }, { key: 'visibility', value: 'PRIVATE', type: 'text' }],
+  test: 'status(200);',
+});
+r('TC-USER-001: Khách xem trang cá nhân: có tên, username; không lộ email, số điện thoại, vai trò', 'GET', '/api/users/nu_lan', {
+  test: `status(200);
+check('đúng người', () => { pm.expect(json.username).to.eql('nu_lan'); pm.expect(json.fullName).to.eql('Trịnh Ngọc Lan'); });
+check('không lộ thông tin riêng', () => { pm.expect(raw).to.not.include('nu.lan@example.com'); pm.expect(json).to.not.have.any.keys('email', 'phoneNumber', 'password', 'passwordHash', 'role'); });`,
+});
+r('TC-USER-003: Trang cá nhân của username không tồn tại', 'GET', '/api/users/khong_co', { test: 'status(404); contains("Không tìm thấy người dùng");' });
+r('TC-USER-004: Trang cá nhân chỉ liệt kê bài viết người xem được phép thấy', 'GET', '/api/posts/user/nu_lan', {
+  test: `status(200); contains('Bài công khai của Lan'); notContains('Bài riêng tư của Lan');
+api('GET', '/api/posts/user/nu_lan', 'tokMai', undefined, (res) => check('người khác không thấy bài riêng tư', () => { pm.expect(res.text()).to.include('Bài công khai của Lan'); pm.expect(res.text()).to.not.include('Bài riêng tư của Lan'); }));
+api('GET', '/api/posts/user/nu_lan', 'tokLan', undefined, (res) => check('chủ trang thấy cả hai bài', () => pm.expect(res.text()).to.include('Bài riêng tư của Lan')));`,
+});
+r('TC-USER-005: Tìm người dùng theo username có @, không phân biệt hoa thường', 'GET', '/api/search/users?q=%40NU_LAN', {
+  auth: 'tokA', test: `status(200);
+check('chỉ có nu_lan', () => pm.expect(json.map((u) => u.username)).to.eql(['nu_lan']));
+check('chỉ có thông tin công khai', () => pm.expect(json[0]).to.have.all.keys('id', 'username', 'fullName', 'avatar'));`,
+});
+r('TC-USER-006: Tìm theo họ tên không dấu; họ tên bắt đầu bằng từ khóa xếp trước', 'GET', '/api/search/users?q=trinh%20ngoc', {
+  auth: 'tokA', test: `status(200);
+check('Lan, Mai trước; Hoa Trịnh Ngọc sau', () => pm.expect(json.map((u) => u.username)).to.eql(['nu_lan', 'nu_mai', 'nu_hoa']));`,
+});
+r('TC-USER-007: Tài khoản bị khóa không xuất hiện trong kết quả; khách chưa đăng nhập → 401', 'GET', '/api/search/users?q=nu_khoa', {
+  auth: 'tokA', test: `status(200); check('danh sách rỗng', () => pm.expect(json).to.eql([]));
+api('GET', '/api/search/users?q=nu_lan', null, undefined, (res) => check('khách → 401', () => pm.expect(res.code).to.eql(401)));`,
+});
+
+sub('2. Theo dõi và người theo dõi');
+r('TC-USER-010: Theo dõi: số người theo dõi tăng, người kia nhận 1 thông báo', 'POST', '/api/social/users/nu_lan/follow', {
+  auth: 'tokMai', test: `status(200);
+check('followersCount = 1, FOLLOWING', () => { pm.expect(json.followersCount).to.eql(1); pm.expect(json.followedByMe).to.eql(true); pm.expect(json.relationship).to.eql('FOLLOWING'); });
+api('GET', '/api/notifications', 'tokLan', undefined, (res) => check('nu_lan có 1 thông báo FOLLOW từ nu_mai', () =>
+  pm.expect(res.json().items.filter((n) => n.type === 'FOLLOW').map((n) => n.actor.username)).to.eql(['nu_mai'])));`,
+});
+r('TC-USER-011: Hai bên theo dõi nhau → bạn bè', 'POST', '/api/social/users/nu_mai/follow', {
+  auth: 'tokLan', test: `status(200); check('FRIENDS', () => pm.expect(json.relationship).to.eql('FRIENDS'));
+api('GET', '/api/social/users/nu_lan/follow-info', null, undefined, (res) => check('khách xem được số liệu, không có quan hệ', () => {
+  pm.expect(res.code).to.eql(200); pm.expect(res.json().followersCount).to.eql(1); pm.expect(res.json().followingCount).to.eql(1); pm.expect(res.json().relationship).to.eql('NONE'); }));`,
+});
+r('TC-USER-012: Theo dõi lặp lại không tăng số đếm, không thêm thông báo', 'POST', '/api/social/users/nu_lan/follow', {
+  auth: 'tokMai', test: `status(200); check('followersCount vẫn là 1', () => pm.expect(json.followersCount).to.eql(1));
+api('GET', '/api/notifications', 'tokLan', undefined, (res) => check('vẫn 1 thông báo FOLLOW', () => pm.expect(res.json().items.filter((n) => n.type === 'FOLLOW')).to.have.length(1)));`,
+});
+r('TC-USER-013: Tự theo dõi chính mình', 'POST', '/api/social/users/nu_lan/follow', {
+  auth: 'tokLan', test: 'status(400); contains("Bạn không thể tự theo dõi chính mình");',
+});
+r('TC-USER-014: Theo dõi tài khoản bị khóa hoặc không tồn tại → 404; khách → 401', 'POST', '/api/social/users/nu_khoa/follow', {
+  auth: 'tokLan', test: `status(404); contains('Không tìm thấy người dùng');
+api('POST', '/api/social/users/khong_co/follow', 'tokLan', undefined, (res) => check('không tồn tại → 404', () => pm.expect(res.code).to.eql(404)));
+api('POST', '/api/social/users/nu_lan/follow', null, undefined, (res) => check('khách → 401', () => pm.expect(res.code).to.eql(401)));`,
+});
+r('[Chuẩn bị] nu_hoa theo dõi nu_lan', 'POST', '/api/social/users/nu_lan/follow', { auth: 'tokHoa', test: 'status(200);' });
+r('TC-USER-017: Xem danh sách người theo dõi và đang theo dõi', 'GET', '/api/social/users/nu_lan/followers', {
+  auth: 'tokLan', test: `status(200);
+check('2 người theo dõi, mới nhất trước', () => pm.expect(json.content.map((u) => u.username)).to.eql(['nu_hoa', 'nu_mai']));
+check('cờ quan hệ đúng', () => { pm.expect(json.content[0].followedByMe).to.eql(false); pm.expect(json.content[1].followedByMe).to.eql(true); });
+check('không lộ email', () => pm.expect(raw).to.not.include('@example.com'));
+api('GET', '/api/social/users/nu_lan/following', 'tokLan', undefined, (res) => check('đang theo dõi nu_mai', () => pm.expect(res.json().content.map((u) => u.username)).to.eql(['nu_mai'])));`,
+});
+r('TC-USER-020: Phân trang danh sách: trang cuối có 1 người, trang vượt quá thì rỗng', 'GET', '/api/social/users/nu_lan/followers?size=1&page=1', {
+  auth: 'tokLan', test: `status(200); check('trang 2 có đúng 1 người', () => pm.expect(json.content.map((u) => u.username)).to.eql(['nu_mai']));
+api('GET', '/api/social/users/nu_lan/followers?size=1&page=2', 'tokLan', undefined, (res) => check('trang 3 rỗng', () => { pm.expect(res.code).to.eql(200); pm.expect(res.json().content).to.eql([]); }));`,
+});
+r('TC-USER-018: Gỡ người theo dõi mình; mình vẫn theo dõi họ', 'DELETE', '/api/social/users/nu_mai/remove-follower', {
+  auth: 'tokLan', test: `status(200); check('còn 1 người theo dõi', () => pm.expect(json.followersCount).to.eql(1));
+api('GET', '/api/social/users/nu_mai/follow-info', 'tokLan', undefined, (res) => check('nu_lan vẫn theo dõi nu_mai', () => pm.expect(res.json().relationship).to.eql('FOLLOWING')));
+api('GET', '/api/social/users/nu_lan/followers', 'tokLan', undefined, (res) => check('nu_mai không còn trong danh sách', () => pm.expect(res.json().content.map((u) => u.username)).to.eql(['nu_hoa'])));`,
+});
+r('TC-USER-019: Gỡ người không theo dõi mình → không đổi gì; danh sách của tài khoản bị khóa → 404; khách gỡ → 401', 'DELETE', '/api/social/users/nu_mai/remove-follower', {
+  auth: 'tokLan', test: `status(200); check('vẫn 1 người theo dõi', () => pm.expect(json.followersCount).to.eql(1));
+api('GET', '/api/social/users/nu_khoa/followers', 'tokLan', undefined, (res) => check('tài khoản bị khóa → 404', () => pm.expect(res.code).to.eql(404)));
+api('DELETE', '/api/social/users/nu_hoa/remove-follower', null, undefined, (res) => check('khách → 401', () => pm.expect(res.code).to.eql(401)));`,
+});
+r('TC-USER-015: Bỏ theo dõi (lặp lại không lỗi); theo dõi lại không tạo thông báo mới', 'DELETE', '/api/social/users/nu_lan/follow', {
+  auth: 'tokHoa', test: `status(200); check('NONE, 0 người theo dõi', () => { pm.expect(json.relationship).to.eql('NONE'); pm.expect(json.followersCount).to.eql(0); });
+api('DELETE', '/api/social/users/nu_lan/follow', 'tokHoa', undefined, (res) => {
+  check('bỏ theo dõi lần 2 vẫn 200', () => pm.expect(res.code).to.eql(200));
+  api('POST', '/api/social/users/nu_lan/follow', 'tokHoa', undefined, () => api('GET', '/api/notifications', 'tokLan', undefined, (r3) =>
+    check('nu_hoa chỉ tạo 1 thông báo FOLLOW', () => pm.expect(r3.json().items.filter((n) => n.type === 'FOLLOW' && n.actor.username === 'nu_hoa')).to.have.length(1))));
+});`,
+});
+
+sub('3. Thông báo');
+r('TC-USER-021: Xem thông báo (mới nhất trước) và số chưa đọc', 'GET', '/api/notifications', {
+  auth: 'tokLan', test: `status(200);
+const follows = json.items.filter((n) => n.type === 'FOLLOW');
+check('2 thông báo FOLLOW, nu_hoa trước nu_mai, chưa đọc', () => { pm.expect(follows.map((n) => n.actor.username)).to.eql(['nu_hoa', 'nu_mai']); pm.expect(follows.every((n) => n.read === false)).to.eql(true); });
+S('NT1', follows[0].id); S('NT2', follows[1].id); S('unread0', json.unreadCount);
+api('GET', '/api/notifications/unread-count', 'tokLan', undefined, (res) => check('unread-count khớp danh sách', () => pm.expect(res.json().count).to.eql(json.unreadCount)));`,
+});
+r('TC-USER-024: Đọc hoặc xóa thông báo của người khác → 404, thông báo không đổi', 'PATCH', '/api/notifications/{{NT1}}/read', {
+  auth: 'tokMai', test: `status(404); contains('Không tìm thấy thông báo.');
+api('DELETE', '/api/notifications/' + E('NT1'), 'tokMai', undefined, (res) => {
+  check('xóa → 404', () => pm.expect(res.code).to.eql(404));
+  api('GET', '/api/notifications', 'tokLan', undefined, (r2) => check('thông báo của nu_lan còn nguyên, chưa đọc', () =>
+    pm.expect(r2.json().items.find((n) => n.id === Number(E('NT1'))).read).to.eql(false)));
+});`,
+});
+r('TC-USER-022: Đánh dấu đã đọc một thông báo rồi tất cả', 'PATCH', '/api/notifications/{{NT1}}/read', {
+  auth: 'tokLan', test: `status(200);
+api('GET', '/api/notifications?unreadOnly=true', 'tokLan', undefined, (res) => {
+  check('số chưa đọc giảm 1', () => pm.expect(res.json().unreadCount).to.eql(Number(E('unread0')) - 1));
+  check('lọc chưa đọc không còn thông báo vừa đọc', () => pm.expect(res.json().items.map((n) => n.id)).to.not.include(Number(E('NT1'))));
+  api('PATCH', '/api/notifications/read-all', 'tokLan', undefined, (r2) => {
+    check('read-all → 200', () => pm.expect(r2.code).to.eql(200));
+    api('GET', '/api/notifications/unread-count', 'tokLan', undefined, (r3) => check('còn 0 chưa đọc', () => pm.expect(r3.json().count).to.eql(0)));
+  });
+});`,
+});
+r('TC-USER-023: Xóa thông báo của mình; xóa lần nữa → 404', 'DELETE', '/api/notifications/{{NT2}}', {
+  auth: 'tokLan', test: `status(200);
+api('GET', '/api/notifications', 'tokLan', undefined, (res) => check('thông báo đã biến mất', () => pm.expect(res.json().items.map((n) => n.id)).to.not.include(Number(E('NT2')))));
+api('DELETE', '/api/notifications/' + E('NT2'), 'tokLan', undefined, (res) => check('xóa lần 2 → 404', () => pm.expect(res.code).to.eql(404)));`,
+});
+r('TC-USER-025: Khách chưa đăng nhập xem thông báo', 'GET', '/api/notifications', {
+  test: `status(401);
+api('GET', '/api/notifications/unread-count', null, undefined, (res) => check('unread-count → 401', () => pm.expect(res.code).to.eql(401)));`,
+});
+
+// =====================================================================================
+mod('TRIP (bổ sung)');
+// =====================================================================================
+sub('0. Chuẩn bị chuyến đi TB (nu_lan chủ, nu_mai EDITOR, nu_hoa VIEWER)');
+r('[Chuẩn bị] nu_lan tạo chuyến TB (PRIVATE, Nha Trang)', 'POST', '/api/trips', {
+  auth: 'tokLan', body: { title: 'Chuyến TB', destination: 'Nha Trang', startDate: '2027-09-01', endDate: '2027-09-02' },
+  test: 'status(200); S("TB", json.id);',
+});
+r('[Chuẩn bị] Mời nu_mai (EDITOR) và nu_hoa (VIEWER) vào TB', 'POST', '/api/trips/{{TB}}/invitations', {
+  auth: 'tokLan', pre: 'api("POST", "/api/trips/" + E("TB") + "/invitations", "tokLan", { emails: ["nu.hoa@example.com"], role: "VIEWER" }, (res) => S("invHoa", res.json().invited[0].id));',
+  body: { emails: ['nu.mai@example.com'], role: 'EDITOR' }, test: 'status(200); S("invMai", json.invited[0].id);',
+});
+r('[Chuẩn bị] nu_mai và nu_hoa chấp nhận lời mời vào TB', 'POST', '/api/invitations/{{invMai}}/accept', {
+  auth: 'tokMai', pre: 'api("POST", "/api/invitations/" + E("invHoa") + "/accept", "tokHoa", undefined, () => {});', test: 'status(200);',
+});
+
+sub('1. Ngân sách');
+r('TC-TRIP-037: Chủ và người có quyền chỉnh sửa cập nhật ngân sách', 'PATCH', '/api/trips/{{TB}}/budget', {
+  auth: 'tokLan', body: { totalBudget: 5000000 },
+  test: `status(200);
+api('PATCH', '/api/trips/' + E('TB') + '/budget', 'tokMai', { totalBudget: 6500000 }, (res) => {
+  check('EDITOR → 200', () => pm.expect(res.code).to.eql(200));
+  api('GET', '/api/trips/' + E('TB'), 'tokLan', undefined, (r2) => check('ngân sách mới 6.500.000', () => pm.expect(Number(r2.json().totalBudget)).to.eql(6500000)));
+});`,
+});
+r('TC-TRIP-038: Người chỉ xem, người ngoài → 403; khách → 401; ngân sách không đổi', 'PATCH', '/api/trips/{{TB}}/budget', {
+  auth: 'tokHoa', body: { totalBudget: 1 },
+  test: `status(403);
+api('PATCH', '/api/trips/' + E('TB') + '/budget', 'tokD', { totalBudget: 1 }, (res) => check('người ngoài → 403', () => pm.expect(res.code).to.eql(403)));
+api('PATCH', '/api/trips/' + E('TB') + '/budget', null, { totalBudget: 1 }, (res) => check('khách → 401', () => pm.expect(res.code).to.eql(401)));
+api('GET', '/api/trips/' + E('TB'), 'tokLan', undefined, (res) => check('vẫn 6.500.000', () => pm.expect(Number(res.json().totalBudget)).to.eql(6500000)));`,
+});
+r('TC-TRIP-039: Ngân sách âm hoặc để trống', 'PATCH', '/api/trips/{{TB}}/budget', {
+  auth: 'tokLan', body: { totalBudget: -1 },
+  test: `status(400); contains('Ngân sách phải lớn hơn hoặc bằng 0');
+api('PATCH', '/api/trips/' + E('TB') + '/budget', 'tokLan', {}, (res) => check('để trống → 400', () => pm.expect(res.code).to.eql(400)));`,
+});
+
+sub('2. Ảnh bìa');
+r('TC-TRIP-042: Chọn ảnh bìa từ thư viện (chỉ có ảnh đang dùng)', 'PUT', '/api/trips/{{TB}}/cover', {
+  auth: 'tokMai', pre: 'api("GET", "/api/cover-images", "tokMai", undefined, (res) => { S("coverCount", res.json().length); S("CV", res.json()[0].id); });',
+  body: '{"coverImageId": {{CV}}}',
+  test: `status(200); check('thư viện chỉ liệt kê 1 ảnh đang dùng', () => pm.expect(Number(E('coverCount'))).to.eql(1));
+check('ảnh bìa là ảnh đã chọn', () => pm.expect(json.coverImageUrl).to.eql('https://example.com/covers/nha-trang.jpg'));
+api('GET', '/api/trips/' + E('TB'), 'tokLan', undefined, (res) => check('chuyến đi đã lưu ảnh bìa', () => pm.expect(res.json().coverImageUrl).to.eql('https://example.com/covers/nha-trang.jpg')));`,
+});
+r('TC-TRIP-045: Người chỉ xem và người ngoài đổi hoặc gỡ ảnh bìa', 'DELETE', '/api/trips/{{TB}}/cover', {
+  auth: 'tokHoa', test: `status(403);
+api('PUT', '/api/trips/' + E('TB') + '/cover', 'tokD', { coverImageId: Number(E('CV')) }, (res) => check('người ngoài → 403', () => pm.expect(res.code).to.eql(403)));
+api('GET', '/api/trips/' + E('TB'), 'tokLan', undefined, (res) => check('ảnh bìa không đổi', () => pm.expect(res.json().coverImageUrl).to.eql('https://example.com/covers/nha-trang.jpg')));`,
+});
+r('TC-TRIP-046: Ảnh đã ngừng dùng hoặc không có trong thư viện → 404; thiếu mã ảnh → 400', 'PUT', '/api/trips/{{TB}}/cover', {
+  auth: 'tokLan', pre: 'S("CVX", Number(E("CV")) + 1);', body: '{"coverImageId": {{CVX}}}',
+  test: `status(404); contains('Ảnh này không còn trong thư viện.');
+api('PUT', '/api/trips/' + E('TB') + '/cover', 'tokLan', { coverImageId: 999999 }, (res) => check('mã không tồn tại → 404', () => pm.expect(res.code).to.eql(404)));
+api('PUT', '/api/trips/' + E('TB') + '/cover', 'tokLan', {}, (res) => check('thiếu mã ảnh → 400', () => pm.expect(res.code).to.eql(400)));`,
+});
+r('TC-TRIP-044: Gỡ ảnh bìa → quay về ảnh gợi ý theo điểm đến', 'DELETE', '/api/trips/{{TB}}/cover', {
+  auth: 'tokLan', test: `status(200);
+check('không còn ảnh riêng, có ảnh gợi ý Nha Trang', () => { pm.expect(json.coverImageUrl).to.eql(null); pm.expect(json.suggestedCoverUrl).to.eql('https://example.com/covers/nha-trang.jpg'); });`,
 });
 
 // =====================================================================================

@@ -529,6 +529,150 @@
           }
         },
         {
+          "name": "[Chuẩn bị] Đăng nhập nu.lan@example.com",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const ID = \"[Chuẩn bị]\";",
+                  "const E = (k) => pm.environment.get(k);",
+                  "const S = (k, v) => pm.environment.set(k, v);",
+                  "const raw = pm.response.text();",
+                  "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                  "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                  "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                  "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                  "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                  "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                  "  url: E('baseUrl') + p, method,",
+                  "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                  "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                  "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                  "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                  "status(200); S('tokLan', json.token); S('idLan', json.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "vi"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nu.lan@example.com\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "[Chuẩn bị] Đăng nhập nu.mai@example.com",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const ID = \"[Chuẩn bị]\";",
+                  "const E = (k) => pm.environment.get(k);",
+                  "const S = (k, v) => pm.environment.set(k, v);",
+                  "const raw = pm.response.text();",
+                  "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                  "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                  "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                  "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                  "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                  "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                  "  url: E('baseUrl') + p, method,",
+                  "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                  "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                  "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                  "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                  "status(200); S('tokMai', json.token); S('idMai', json.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "vi"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nu.mai@example.com\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "[Chuẩn bị] Đăng nhập nu.hoa@example.com",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "const ID = \"[Chuẩn bị]\";",
+                  "const E = (k) => pm.environment.get(k);",
+                  "const S = (k, v) => pm.environment.set(k, v);",
+                  "const raw = pm.response.text();",
+                  "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                  "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                  "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                  "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                  "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                  "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                  "  url: E('baseUrl') + p, method,",
+                  "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                  "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                  "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                  "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                  "status(200); S('tokHoa', json.token); S('idHoa', json.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept-Language",
+                "value": "vi"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nu.hoa@example.com\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
           "name": "[Chuẩn bị] Lấy id tài khoản bị khóa",
           "event": [
             {
@@ -13097,6 +13241,1745 @@
             },
             "url": "{{baseUrl}}/api/admin/moderator-recruitments"
           }
+        }
+      ]
+    },
+    {
+      "name": "USER",
+      "item": [
+        {
+          "name": "1. Trang cá nhân và tìm kiếm",
+          "item": [
+            {
+              "name": "[Chuẩn bị] nu_lan đăng 1 bài công khai",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"[Chuẩn bị]\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(200);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokLan}}"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "caption",
+                      "value": "Bài công khai của Lan",
+                      "type": "text"
+                    },
+                    {
+                      "key": "visibility",
+                      "value": "PUBLIC",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": "{{baseUrl}}/api/posts"
+              }
+            },
+            {
+              "name": "[Chuẩn bị] nu_lan đăng 1 bài riêng tư",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"[Chuẩn bị]\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(200);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokLan}}"
+                  }
+                ],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "caption",
+                      "value": "Bài riêng tư của Lan",
+                      "type": "text"
+                    },
+                    {
+                      "key": "visibility",
+                      "value": "PRIVATE",
+                      "type": "text"
+                    }
+                  ]
+                },
+                "url": "{{baseUrl}}/api/posts"
+              }
+            },
+            {
+              "name": "TC-USER-001: Khách xem trang cá nhân: có tên, username; không lộ email, số điện thoại, vai trò",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"TC-USER-001\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(200);",
+                      "check('đúng người', () => { pm.expect(json.username).to.eql('nu_lan'); pm.expect(json.fullName).to.eql('Trịnh Ngọc Lan'); });",
+                      "check('không lộ thông tin riêng', () => { pm.expect(raw).to.not.include('nu.lan@example.com'); pm.expect(json).to.not.have.any.keys('email', 'phoneNumber', 'password', 'passwordHash', 'role'); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/users/nu_lan"
+              }
+            },
+            {
+              "name": "TC-USER-003: Trang cá nhân của username không tồn tại",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"TC-USER-003\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(404); contains(\"Không tìm thấy người dùng\");"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/users/khong_co"
+              }
+            },
+            {
+              "name": "TC-USER-004: Trang cá nhân chỉ liệt kê bài viết người xem được phép thấy",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"TC-USER-004\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(200); contains('Bài công khai của Lan'); notContains('Bài riêng tư của Lan');",
+                      "api('GET', '/api/posts/user/nu_lan', 'tokMai', undefined, (res) => check('người khác không thấy bài riêng tư', () => { pm.expect(res.text()).to.include('Bài công khai của Lan'); pm.expect(res.text()).to.not.include('Bài riêng tư của Lan'); }));",
+                      "api('GET', '/api/posts/user/nu_lan', 'tokLan', undefined, (res) => check('chủ trang thấy cả hai bài', () => pm.expect(res.text()).to.include('Bài riêng tư của Lan')));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/posts/user/nu_lan"
+              }
+            },
+            {
+              "name": "TC-USER-005: Tìm người dùng theo username có @, không phân biệt hoa thường",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"TC-USER-005\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(200);",
+                      "check('chỉ có nu_lan', () => pm.expect(json.map((u) => u.username)).to.eql(['nu_lan']));",
+                      "check('chỉ có thông tin công khai', () => pm.expect(json[0]).to.have.all.keys('id', 'username', 'fullName', 'avatar'));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokA}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/search/users?q=%40NU_LAN"
+              }
+            },
+            {
+              "name": "TC-USER-006: Tìm theo họ tên không dấu; họ tên bắt đầu bằng từ khóa xếp trước",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"TC-USER-006\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(200);",
+                      "check('Lan, Mai trước; Hoa Trịnh Ngọc sau', () => pm.expect(json.map((u) => u.username)).to.eql(['nu_lan', 'nu_mai', 'nu_hoa']));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokA}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/search/users?q=trinh%20ngoc"
+              }
+            },
+            {
+              "name": "TC-USER-007: Tài khoản bị khóa không xuất hiện trong kết quả; khách chưa đăng nhập → 401",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"TC-USER-007\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(200); check('danh sách rỗng', () => pm.expect(json).to.eql([]));",
+                      "api('GET', '/api/search/users?q=nu_lan', null, undefined, (res) => check('khách → 401', () => pm.expect(res.code).to.eql(401)));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokA}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/search/users?q=nu_khoa"
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Theo dõi và người theo dõi",
+          "item": [
+            {
+              "name": "TC-USER-010: Theo dõi: số người theo dõi tăng, người kia nhận 1 thông báo",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"TC-USER-010\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(200);",
+                      "check('followersCount = 1, FOLLOWING', () => { pm.expect(json.followersCount).to.eql(1); pm.expect(json.followedByMe).to.eql(true); pm.expect(json.relationship).to.eql('FOLLOWING'); });",
+                      "api('GET', '/api/notifications', 'tokLan', undefined, (res) => check('nu_lan có 1 thông báo FOLLOW từ nu_mai', () =>",
+                      "  pm.expect(res.json().items.filter((n) => n.type === 'FOLLOW').map((n) => n.actor.username)).to.eql(['nu_mai'])));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokMai}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/social/users/nu_lan/follow"
+              }
+            },
+            {
+              "name": "TC-USER-011: Hai bên theo dõi nhau → bạn bè",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"TC-USER-011\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(200); check('FRIENDS', () => pm.expect(json.relationship).to.eql('FRIENDS'));",
+                      "api('GET', '/api/social/users/nu_lan/follow-info', null, undefined, (res) => check('khách xem được số liệu, không có quan hệ', () => {",
+                      "  pm.expect(res.code).to.eql(200); pm.expect(res.json().followersCount).to.eql(1); pm.expect(res.json().followingCount).to.eql(1); pm.expect(res.json().relationship).to.eql('NONE'); }));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokLan}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/social/users/nu_mai/follow"
+              }
+            },
+            {
+              "name": "TC-USER-012: Theo dõi lặp lại không tăng số đếm, không thêm thông báo",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"TC-USER-012\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(200); check('followersCount vẫn là 1', () => pm.expect(json.followersCount).to.eql(1));",
+                      "api('GET', '/api/notifications', 'tokLan', undefined, (res) => check('vẫn 1 thông báo FOLLOW', () => pm.expect(res.json().items.filter((n) => n.type === 'FOLLOW')).to.have.length(1)));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokMai}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/social/users/nu_lan/follow"
+              }
+            },
+            {
+              "name": "TC-USER-013: Tự theo dõi chính mình",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"TC-USER-013\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(400); contains(\"Bạn không thể tự theo dõi chính mình\");"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokLan}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/social/users/nu_lan/follow"
+              }
+            },
+            {
+              "name": "TC-USER-014: Theo dõi tài khoản bị khóa hoặc không tồn tại → 404; khách → 401",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"TC-USER-014\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(404); contains('Không tìm thấy người dùng');",
+                      "api('POST', '/api/social/users/khong_co/follow', 'tokLan', undefined, (res) => check('không tồn tại → 404', () => pm.expect(res.code).to.eql(404)));",
+                      "api('POST', '/api/social/users/nu_lan/follow', null, undefined, (res) => check('khách → 401', () => pm.expect(res.code).to.eql(401)));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokLan}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/social/users/nu_khoa/follow"
+              }
+            },
+            {
+              "name": "[Chuẩn bị] nu_hoa theo dõi nu_lan",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"[Chuẩn bị]\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(200);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokHoa}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/social/users/nu_lan/follow"
+              }
+            },
+            {
+              "name": "TC-USER-017: Xem danh sách người theo dõi và đang theo dõi",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"TC-USER-017\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(200);",
+                      "check('2 người theo dõi, mới nhất trước', () => pm.expect(json.content.map((u) => u.username)).to.eql(['nu_hoa', 'nu_mai']));",
+                      "check('cờ quan hệ đúng', () => { pm.expect(json.content[0].followedByMe).to.eql(false); pm.expect(json.content[1].followedByMe).to.eql(true); });",
+                      "check('không lộ email', () => pm.expect(raw).to.not.include('@example.com'));",
+                      "api('GET', '/api/social/users/nu_lan/following', 'tokLan', undefined, (res) => check('đang theo dõi nu_mai', () => pm.expect(res.json().content.map((u) => u.username)).to.eql(['nu_mai'])));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokLan}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/social/users/nu_lan/followers"
+              }
+            },
+            {
+              "name": "TC-USER-020: Phân trang danh sách: trang cuối có 1 người, trang vượt quá thì rỗng",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"TC-USER-020\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(200); check('trang 2 có đúng 1 người', () => pm.expect(json.content.map((u) => u.username)).to.eql(['nu_mai']));",
+                      "api('GET', '/api/social/users/nu_lan/followers?size=1&page=2', 'tokLan', undefined, (res) => check('trang 3 rỗng', () => { pm.expect(res.code).to.eql(200); pm.expect(res.json().content).to.eql([]); }));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokLan}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/social/users/nu_lan/followers?size=1&page=1"
+              }
+            },
+            {
+              "name": "TC-USER-018: Gỡ người theo dõi mình; mình vẫn theo dõi họ",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"TC-USER-018\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(200); check('còn 1 người theo dõi', () => pm.expect(json.followersCount).to.eql(1));",
+                      "api('GET', '/api/social/users/nu_mai/follow-info', 'tokLan', undefined, (res) => check('nu_lan vẫn theo dõi nu_mai', () => pm.expect(res.json().relationship).to.eql('FOLLOWING')));",
+                      "api('GET', '/api/social/users/nu_lan/followers', 'tokLan', undefined, (res) => check('nu_mai không còn trong danh sách', () => pm.expect(res.json().content.map((u) => u.username)).to.eql(['nu_hoa'])));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokLan}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/social/users/nu_mai/remove-follower"
+              }
+            },
+            {
+              "name": "TC-USER-019: Gỡ người không theo dõi mình → không đổi gì; danh sách của tài khoản bị khóa → 404; khách gỡ → 401",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"TC-USER-019\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(200); check('vẫn 1 người theo dõi', () => pm.expect(json.followersCount).to.eql(1));",
+                      "api('GET', '/api/social/users/nu_khoa/followers', 'tokLan', undefined, (res) => check('tài khoản bị khóa → 404', () => pm.expect(res.code).to.eql(404)));",
+                      "api('DELETE', '/api/social/users/nu_hoa/remove-follower', null, undefined, (res) => check('khách → 401', () => pm.expect(res.code).to.eql(401)));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokLan}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/social/users/nu_mai/remove-follower"
+              }
+            },
+            {
+              "name": "TC-USER-015: Bỏ theo dõi (lặp lại không lỗi); theo dõi lại không tạo thông báo mới",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"TC-USER-015\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(200); check('NONE, 0 người theo dõi', () => { pm.expect(json.relationship).to.eql('NONE'); pm.expect(json.followersCount).to.eql(0); });",
+                      "api('DELETE', '/api/social/users/nu_lan/follow', 'tokHoa', undefined, (res) => {",
+                      "  check('bỏ theo dõi lần 2 vẫn 200', () => pm.expect(res.code).to.eql(200));",
+                      "  api('POST', '/api/social/users/nu_lan/follow', 'tokHoa', undefined, () => api('GET', '/api/notifications', 'tokLan', undefined, (r3) =>",
+                      "    check('nu_hoa chỉ tạo 1 thông báo FOLLOW', () => pm.expect(r3.json().items.filter((n) => n.type === 'FOLLOW' && n.actor.username === 'nu_hoa')).to.have.length(1))));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokHoa}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/social/users/nu_lan/follow"
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Thông báo",
+          "item": [
+            {
+              "name": "TC-USER-021: Xem thông báo (mới nhất trước) và số chưa đọc",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"TC-USER-021\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(200);",
+                      "const follows = json.items.filter((n) => n.type === 'FOLLOW');",
+                      "check('2 thông báo FOLLOW, nu_hoa trước nu_mai, chưa đọc', () => { pm.expect(follows.map((n) => n.actor.username)).to.eql(['nu_hoa', 'nu_mai']); pm.expect(follows.every((n) => n.read === false)).to.eql(true); });",
+                      "S('NT1', follows[0].id); S('NT2', follows[1].id); S('unread0', json.unreadCount);",
+                      "api('GET', '/api/notifications/unread-count', 'tokLan', undefined, (res) => check('unread-count khớp danh sách', () => pm.expect(res.json().count).to.eql(json.unreadCount)));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokLan}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/notifications"
+              }
+            },
+            {
+              "name": "TC-USER-024: Đọc hoặc xóa thông báo của người khác → 404, thông báo không đổi",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"TC-USER-024\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(404); contains('Không tìm thấy thông báo.');",
+                      "api('DELETE', '/api/notifications/' + E('NT1'), 'tokMai', undefined, (res) => {",
+                      "  check('xóa → 404', () => pm.expect(res.code).to.eql(404));",
+                      "  api('GET', '/api/notifications', 'tokLan', undefined, (r2) => check('thông báo của nu_lan còn nguyên, chưa đọc', () =>",
+                      "    pm.expect(r2.json().items.find((n) => n.id === Number(E('NT1'))).read).to.eql(false)));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokMai}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/notifications/{{NT1}}/read"
+              }
+            },
+            {
+              "name": "TC-USER-022: Đánh dấu đã đọc một thông báo rồi tất cả",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"TC-USER-022\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(200);",
+                      "api('GET', '/api/notifications?unreadOnly=true', 'tokLan', undefined, (res) => {",
+                      "  check('số chưa đọc giảm 1', () => pm.expect(res.json().unreadCount).to.eql(Number(E('unread0')) - 1));",
+                      "  check('lọc chưa đọc không còn thông báo vừa đọc', () => pm.expect(res.json().items.map((n) => n.id)).to.not.include(Number(E('NT1'))));",
+                      "  api('PATCH', '/api/notifications/read-all', 'tokLan', undefined, (r2) => {",
+                      "    check('read-all → 200', () => pm.expect(r2.code).to.eql(200));",
+                      "    api('GET', '/api/notifications/unread-count', 'tokLan', undefined, (r3) => check('còn 0 chưa đọc', () => pm.expect(r3.json().count).to.eql(0)));",
+                      "  });",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokLan}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/notifications/{{NT1}}/read"
+              }
+            },
+            {
+              "name": "TC-USER-023: Xóa thông báo của mình; xóa lần nữa → 404",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"TC-USER-023\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(200);",
+                      "api('GET', '/api/notifications', 'tokLan', undefined, (res) => check('thông báo đã biến mất', () => pm.expect(res.json().items.map((n) => n.id)).to.not.include(Number(E('NT2')))));",
+                      "api('DELETE', '/api/notifications/' + E('NT2'), 'tokLan', undefined, (res) => check('xóa lần 2 → 404', () => pm.expect(res.code).to.eql(404)));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokLan}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/notifications/{{NT2}}"
+              }
+            },
+            {
+              "name": "TC-USER-025: Khách chưa đăng nhập xem thông báo",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"TC-USER-025\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(401);",
+                      "api('GET', '/api/notifications/unread-count', null, undefined, (res) => check('unread-count → 401', () => pm.expect(res.code).to.eql(401)));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/notifications"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "TRIP (bổ sung)",
+      "item": [
+        {
+          "name": "0. Chuẩn bị chuyến đi TB (nu_lan chủ, nu_mai EDITOR, nu_hoa VIEWER)",
+          "item": [
+            {
+              "name": "[Chuẩn bị] nu_lan tạo chuyến TB (PRIVATE, Nha Trang)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"[Chuẩn bị]\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(200); S(\"TB\", json.id);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokLan}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Chuyến TB\",\n  \"destination\": \"Nha Trang\",\n  \"startDate\": \"2027-09-01\",\n  \"endDate\": \"2027-09-02\"\n}"
+                },
+                "url": "{{baseUrl}}/api/trips"
+              }
+            },
+            {
+              "name": "[Chuẩn bị] Mời nu_mai (EDITOR) và nu_hoa (VIEWER) vào TB",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => cb(res));",
+                      "api(\"POST\", \"/api/trips/\" + E(\"TB\") + \"/invitations\", \"tokLan\", { emails: [\"nu.hoa@example.com\"], role: \"VIEWER\" }, (res) => S(\"invHoa\", res.json().invited[0].id));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"[Chuẩn bị]\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(200); S(\"invMai\", json.invited[0].id);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokLan}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"emails\": [\n    \"nu.mai@example.com\"\n  ],\n  \"role\": \"EDITOR\"\n}"
+                },
+                "url": "{{baseUrl}}/api/trips/{{TB}}/invitations"
+              }
+            },
+            {
+              "name": "[Chuẩn bị] nu_mai và nu_hoa chấp nhận lời mời vào TB",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => cb(res));",
+                      "api(\"POST\", \"/api/invitations/\" + E(\"invHoa\") + \"/accept\", \"tokHoa\", undefined, () => {});"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"[Chuẩn bị]\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(200);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokMai}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/invitations/{{invMai}}/accept"
+              }
+            }
+          ]
+        },
+        {
+          "name": "1. Ngân sách",
+          "item": [
+            {
+              "name": "TC-TRIP-037: Chủ và người có quyền chỉnh sửa cập nhật ngân sách",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"TC-TRIP-037\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(200);",
+                      "api('PATCH', '/api/trips/' + E('TB') + '/budget', 'tokMai', { totalBudget: 6500000 }, (res) => {",
+                      "  check('EDITOR → 200', () => pm.expect(res.code).to.eql(200));",
+                      "  api('GET', '/api/trips/' + E('TB'), 'tokLan', undefined, (r2) => check('ngân sách mới 6.500.000', () => pm.expect(Number(r2.json().totalBudget)).to.eql(6500000)));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokLan}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"totalBudget\": 5000000\n}"
+                },
+                "url": "{{baseUrl}}/api/trips/{{TB}}/budget"
+              }
+            },
+            {
+              "name": "TC-TRIP-038: Người chỉ xem, người ngoài → 403; khách → 401; ngân sách không đổi",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"TC-TRIP-038\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(403);",
+                      "api('PATCH', '/api/trips/' + E('TB') + '/budget', 'tokD', { totalBudget: 1 }, (res) => check('người ngoài → 403', () => pm.expect(res.code).to.eql(403)));",
+                      "api('PATCH', '/api/trips/' + E('TB') + '/budget', null, { totalBudget: 1 }, (res) => check('khách → 401', () => pm.expect(res.code).to.eql(401)));",
+                      "api('GET', '/api/trips/' + E('TB'), 'tokLan', undefined, (res) => check('vẫn 6.500.000', () => pm.expect(Number(res.json().totalBudget)).to.eql(6500000)));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokHoa}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"totalBudget\": 1\n}"
+                },
+                "url": "{{baseUrl}}/api/trips/{{TB}}/budget"
+              }
+            },
+            {
+              "name": "TC-TRIP-039: Ngân sách âm hoặc để trống",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"TC-TRIP-039\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(400); contains('Ngân sách phải lớn hơn hoặc bằng 0');",
+                      "api('PATCH', '/api/trips/' + E('TB') + '/budget', 'tokLan', {}, (res) => check('để trống → 400', () => pm.expect(res.code).to.eql(400)));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokLan}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"totalBudget\": -1\n}"
+                },
+                "url": "{{baseUrl}}/api/trips/{{TB}}/budget"
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Ảnh bìa",
+          "item": [
+            {
+              "name": "TC-TRIP-042: Chọn ảnh bìa từ thư viện (chỉ có ảnh đang dùng)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => cb(res));",
+                      "api(\"GET\", \"/api/cover-images\", \"tokMai\", undefined, (res) => { S(\"coverCount\", res.json().length); S(\"CV\", res.json()[0].id); });"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"TC-TRIP-042\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(200); check('thư viện chỉ liệt kê 1 ảnh đang dùng', () => pm.expect(Number(E('coverCount'))).to.eql(1));",
+                      "check('ảnh bìa là ảnh đã chọn', () => pm.expect(json.coverImageUrl).to.eql('https://example.com/covers/nha-trang.jpg'));",
+                      "api('GET', '/api/trips/' + E('TB'), 'tokLan', undefined, (res) => check('chuyến đi đã lưu ảnh bìa', () => pm.expect(res.json().coverImageUrl).to.eql('https://example.com/covers/nha-trang.jpg')));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokMai}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"coverImageId\": {{CV}}}"
+                },
+                "url": "{{baseUrl}}/api/trips/{{TB}}/cover"
+              }
+            },
+            {
+              "name": "TC-TRIP-045: Người chỉ xem và người ngoài đổi hoặc gỡ ảnh bìa",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"TC-TRIP-045\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(403);",
+                      "api('PUT', '/api/trips/' + E('TB') + '/cover', 'tokD', { coverImageId: Number(E('CV')) }, (res) => check('người ngoài → 403', () => pm.expect(res.code).to.eql(403)));",
+                      "api('GET', '/api/trips/' + E('TB'), 'tokLan', undefined, (res) => check('ảnh bìa không đổi', () => pm.expect(res.json().coverImageUrl).to.eql('https://example.com/covers/nha-trang.jpg')));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokHoa}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/trips/{{TB}}/cover"
+              }
+            },
+            {
+              "name": "TC-TRIP-046: Ảnh đã ngừng dùng hoặc không có trong thư viện → 404; thiếu mã ảnh → 400",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => cb(res));",
+                      "S(\"CVX\", Number(E(\"CV\")) + 1);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"TC-TRIP-046\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(404); contains('Ảnh này không còn trong thư viện.');",
+                      "api('PUT', '/api/trips/' + E('TB') + '/cover', 'tokLan', { coverImageId: 999999 }, (res) => check('mã không tồn tại → 404', () => pm.expect(res.code).to.eql(404)));",
+                      "api('PUT', '/api/trips/' + E('TB') + '/cover', 'tokLan', {}, (res) => check('thiếu mã ảnh → 400', () => pm.expect(res.code).to.eql(400)));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokLan}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"coverImageId\": {{CVX}}}"
+                },
+                "url": "{{baseUrl}}/api/trips/{{TB}}/cover"
+              }
+            },
+            {
+              "name": "TC-TRIP-044: Gỡ ảnh bìa → quay về ảnh gợi ý theo điểm đến",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "",
+                      "const ID = \"TC-TRIP-044\";",
+                      "const E = (k) => pm.environment.get(k);",
+                      "const S = (k, v) => pm.environment.set(k, v);",
+                      "const raw = pm.response.text();",
+                      "let json = null; try { json = pm.response.json(); } catch (e) { json = null; }",
+                      "const status = (c) => pm.test(ID + ': HTTP ' + c, () => pm.response.to.have.status(c));",
+                      "const contains = (t) => pm.test(ID + ': phản hồi chứa \"' + t + '\"', () => pm.expect(raw).to.include(t));",
+                      "const notContains = (t) => pm.test(ID + ': phản hồi không chứa \"' + t + '\"', () => pm.expect(raw).to.not.include(t));",
+                      "const check = (name, fn) => pm.test(ID + ': ' + name, fn);",
+                      "const api = (method, p, tok, body, cb) => pm.sendRequest({",
+                      "  url: E('baseUrl') + p, method,",
+                      "  header: Object.assign({ 'Content-Type': 'application/json', 'Accept-Language': 'vi' }, tok ? { Authorization: 'Bearer ' + E(tok) } : {}),",
+                      "  body: body === undefined ? undefined : { mode: 'raw', raw: typeof body === 'string' ? body : JSON.stringify(body) },",
+                      "}, (err, res) => { if (err) { pm.test(ID + ': lỗi gọi phụ ' + p, () => { throw err; }); return; } cb(res); });",
+                      "const mail = (to, cb) => pm.sendRequest(E('mailUrl') + '/messages?to=' + encodeURIComponent(to), (err, res) => cb(err ? [] : res.json()));",
+                      "status(200);",
+                      "check('không còn ảnh riêng, có ảnh gợi ý Nha Trang', () => { pm.expect(json.coverImageUrl).to.eql(null); pm.expect(json.suggestedCoverUrl).to.eql('https://example.com/covers/nha-trang.jpg'); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept-Language",
+                    "value": "vi"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokLan}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/trips/{{TB}}/cover"
+              }
+            }
+          ]
         }
       ]
     },

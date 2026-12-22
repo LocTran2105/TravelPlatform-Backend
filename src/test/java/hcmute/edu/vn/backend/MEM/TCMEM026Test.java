@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * TC-MEM-026 (AC-MEM-03, UC_32 + UC_33): mời bạn đồng hành qua email và chấp nhận lời mời.
  * Điều kiện trước (API): user_a có chuyến đi; user_b chưa là thành viên.
- * Giao diện: user_a mở “Chia sẻ”, nhập email user_b, gửi lời mời → email mời tới hộp thư giả lập;
+ * Giao diện: user_a mở “Mời & chia sẻ”, nhập email user_b, gửi lời mời → email mời tới hộp thư giả lập;
  * user_b đăng nhập, mở liên kết trong email, bấm “Tham gia chuyến đi”.
  * Mong đợi: user_b thấy chuyến đi trong “Chuyến đi của tôi” (trang chủ) và mở được trang chi tiết.
  */
@@ -38,7 +38,7 @@ class TCMEM026Test extends E2ESupport {
         loginUi(USER_A);
         openPage("/trips/" + tripId);
         waitForText(title);
-        clickable(button("Chia sẻ")).click();
+        clickable(button("Mời & chia sẻ")).click();
         WebElement invite = visible(By.cssSelector("input[aria-label='Mời bằng email hoặc tên người dùng']"));
         invite.sendKeys(USER_B);
         clickable(buttonContaining("Gửi lời mời")).click();

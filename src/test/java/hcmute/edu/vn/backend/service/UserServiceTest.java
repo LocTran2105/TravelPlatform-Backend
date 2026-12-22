@@ -35,6 +35,7 @@ import static org.mockito.Mockito.when;
 /**
  * Mô-đun AUTH – UserService: hồ sơ (AC-AUTH-04, AC-AUTH-11) và đổi mật khẩu (AC-AUTH-14) ở tầng đơn vị.
  * TC-AUTH-011 → 015 (quy tắc username 3–10 ký tự), TC-AUTH-032/034, TC-AUTH-049/050/051.
+ * Mô-đun USER – trang cá nhân người khác (AC-USER-01): TC-USER-002.
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -161,6 +162,27 @@ class UserServiceTest {
         assertThat(other.isFollowingMe()).isFalse();
         assertThat(userService.getPublicProfile("userb", null).isFollowedByMe()).isFalse();
         assertThatThrownBy(() -> userService.getPublicProfile("nobody", null)).isInstanceOf(Exception.class);
+    }
+
+    // ------------------------------------------------------------------ UC_08, AC-USER-01
+
+    @Test
+    @DisplayName("TC-USER-002: Trang cá nhân người khác báo đúng quan hệ theo dõi hai chiều; xem chính mình hoặc chưa đăng nhập thì không có quan hệ")
+    void publicProfile_followFlags() throws Exception {
+        when(followRepository.existsByFollowerAndFollowed(userA, userB)).thenReturn(true);
+        when(followRepository.existsByFollowerAndFollowed(userB, userA)).thenReturn(true);
+
+        UserMinimalDTO friend = userService.getPublicProfile("userb", "a@test.com");
+        assertThat(friend.isFollowedByMe()).isTrue();
+        assertThat(friend.isFollowingMe()).isTrue();
+
+        UserMinimalDTO guestView = userService.getPublicProfile("userb", null);
+        assertThat(guestView.isFollowedByMe()).isFalse();
+        assertThat(guestView.isFollowingMe()).isFalse();
+
+        UserMinimalDTO self = userService.getPublicProfile("usera", "a@test.com");
+        assertThat(self.isFollowedByMe()).isFalse();
+        assertThat(self.isFollowingMe()).isFalse();
     }
 
     @Test
