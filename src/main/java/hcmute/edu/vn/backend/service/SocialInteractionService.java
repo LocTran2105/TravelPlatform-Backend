@@ -1,5 +1,7 @@
 package hcmute.edu.vn.backend.service;
 
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Lazy;
 import hcmute.edu.vn.backend.dto.InteractionRequest;
 import hcmute.edu.vn.backend.dto.UserMinimalDTO;
 import hcmute.edu.vn.backend.entity.Follow;
@@ -10,7 +12,6 @@ import hcmute.edu.vn.backend.repository.FollowRepository;
 import hcmute.edu.vn.backend.repository.ShareRepository;
 import hcmute.edu.vn.backend.repository.UserLikeRepository;
 import hcmute.edu.vn.backend.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -19,26 +20,20 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 public class SocialInteractionService {
 
-    @Autowired
-    private UserLikeRepository userLikeRepository;
-    @Autowired
-    private FollowRepository followRepository;
-    @Autowired
-    private ShareRepository shareRepository;
-    @Autowired
-    private UserRepository userRepository;
+    private final UserLikeRepository userLikeRepository;
+    private final FollowRepository followRepository;
+    private final ShareRepository shareRepository;
+    private final UserRepository userRepository;
 
-    @Autowired
-    private hcmute.edu.vn.backend.repository.TripRepository tripRepository;
+    private final hcmute.edu.vn.backend.repository.TripRepository tripRepository;
 
-    @Autowired
-    private hcmute.edu.vn.backend.repository.TripCommentRepository tripCommentRepository;
+    private final hcmute.edu.vn.backend.repository.TripCommentRepository tripCommentRepository;
 
-    @Autowired
-    @org.springframework.context.annotation.Lazy
-    private TripService tripService;
+    @Lazy
+    private final TripService tripService;
 
     // 1. Logic Thả tim / Hủy thả tim (Toggle Like)
     public String toggleLike(InteractionRequest request, String userEmail) throws Exception {

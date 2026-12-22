@@ -46,7 +46,7 @@ class TCTRIP002Test {
 
   private static final String API_URL = System.getProperty("e2e.apiUrl", "http://localhost:8080");
   // Trang chi tiết có dạng /trips/{id}
-  private static final Pattern TRIP_DETAIL_URL = Pattern.compile(".*/trips/(\\d+)(?:[/?#].*)?$");
+  private static final Pattern TRIP_DETAIL_URL = Pattern.compile("/trips/(\\d+)(?:[/?#]|$)");
 
   private static final String DESTINATION = "Ho Chi Minh";
 
@@ -155,7 +155,7 @@ class TCTRIP002Test {
     // Mong đợi 1: chuyển tới trang chi tiết của chuyến đi vừa tạo
     wait.until(ExpectedConditions.urlMatches(TRIP_DETAIL_URL.pattern()));
     Matcher m = TRIP_DETAIL_URL.matcher(driver.getCurrentUrl());
-    Assertions.assertTrue(m.matches(), "Không ở trang chi tiết chuyến đi, URL thực tế: " + driver.getCurrentUrl());
+    Assertions.assertTrue(m.find(), "Không ở trang chi tiết chuyến đi, URL thực tế: " + driver.getCurrentUrl());
     createdTripId = m.group(1);
     wait.until(ExpectedConditions.textToBePresentInElementLocated(By.tagName("body"), DESTINATION));
   }

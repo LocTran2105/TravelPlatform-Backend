@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.service;
 
+import lombok.RequiredArgsConstructor;
 import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
 import hcmute.edu.vn.backend.dto.PlaceReviewPageResponse;
@@ -13,7 +14,6 @@ import hcmute.edu.vn.backend.repository.PlaceReviewMediaRepository;
 import hcmute.edu.vn.backend.repository.PlaceReviewRepository;
 import hcmute.edu.vn.backend.repository.UserLikeRepository;
 import hcmute.edu.vn.backend.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +29,7 @@ import java.util.Set;
 import java.util.TreeMap;
 
 @Service
+@RequiredArgsConstructor
 public class PlaceReviewService {
 
     // Giới hạn đính kèm cho mỗi đánh giá (đổi ở đây nếu cần; frontend cũng có hằng số tương ứng)
@@ -36,11 +37,11 @@ public class PlaceReviewService {
     private static final int MAX_CONTENT = 2000;
     private static final int MAX_PAGE_SIZE = 30;
 
-    @Autowired private PlaceReviewRepository placeReviewRepository;
-    @Autowired private PlaceReviewMediaRepository placeReviewMediaRepository;
-    @Autowired private UserRepository userRepository;
-    @Autowired private UserLikeRepository likeRepository;
-    @Autowired private Cloudinary cloudinary;
+    private final PlaceReviewRepository placeReviewRepository;
+    private final PlaceReviewMediaRepository placeReviewMediaRepository;
+    private final UserRepository userRepository;
+    private final UserLikeRepository likeRepository;
+    private final Cloudinary cloudinary;
 
     @Transactional(rollbackFor = Exception.class)
     public PlaceReview addOrUpdateReview(String locationName, Integer rating, String content, String email,

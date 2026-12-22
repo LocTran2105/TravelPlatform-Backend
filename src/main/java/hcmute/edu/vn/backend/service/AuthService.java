@@ -1,5 +1,6 @@
 package hcmute.edu.vn.backend.service;
 
+import lombok.RequiredArgsConstructor;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
 import com.google.api.client.http.javanet.NetHttpTransport;
@@ -12,7 +13,6 @@ import hcmute.edu.vn.backend.entity.EmailVerificationCode;
 import hcmute.edu.vn.backend.entity.User;
 import hcmute.edu.vn.backend.repository.UserRepository;
 import hcmute.edu.vn.backend.security.JwtUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.mail.SimpleMailMessage;
@@ -25,8 +25,10 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.util.StringUtils;
 
 @Service // Đánh dấu đây là tầng Service
+@RequiredArgsConstructor
 public class AuthService {
 
     /** Sai email hoặc mật khẩu (controller dùng để đếm số lần đăng nhập sai). */
@@ -38,14 +40,11 @@ public class AuthService {
 
     private static final int SAVE_ATTEMPTS = 5;
 
-    @Autowired
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
 
-    @Autowired
-    private PasswordEncoder passwordEncoder;
+    private final PasswordEncoder passwordEncoder;
 
-    @Autowired
-    private JwtUtils jwtUtils;
+    private final JwtUtils jwtUtils;
 
     @Value("${google.client.id}")
     private String googleClientId;
@@ -56,17 +55,13 @@ public class AuthService {
     /** Một câu chung cho mọi lần đăng nhập sai: không cho người lạ dò email nào đã đăng ký. */
     public static final String BAD_CREDENTIALS = "Email hoặc mật khẩu không chính xác";
 
-    @Autowired
-    private JavaMailSender mailSender;
+    private final JavaMailSender mailSender;
 
-    @Autowired
-    private VerificationCodeService verificationCodeService;
+    private final VerificationCodeService verificationCodeService;
 
-    @Autowired
-    private DemoAccountPolicy demoAccountPolicy;
+    private final DemoAccountPolicy demoAccountPolicy;
 
-    @Autowired
-    private EmailAddressPolicy emailAddressPolicy;
+    private final EmailAddressPolicy emailAddressPolicy;
 
     /**
      * Logic Đăng ký: tạo tài khoản CHƯA xác minh và gửi mã 6 số về email.
@@ -242,7 +237,7 @@ public class AuthService {
         userRepository.save(user);
 
         // Gửi email
-        String resetLink = frontendUrl.replaceAll("/+$", "") + "/reset-password?token=" + token; // Link trỏ về ReactJS
+        String resetLink = StringUtils.trimTrailingCharacter(frontendUrl, '/') + "/reset-password?token=" + token; // Link trỏ về ReactJS
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(user.getEmail());
         message.setSubject("[TripMates] Yêu cầu khôi phục mật khẩu");

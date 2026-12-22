@@ -3,7 +3,7 @@ package hcmute.edu.vn.backend.controller;
 import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.dto.InteractionRequest;
 import hcmute.edu.vn.backend.service.SocialInteractionService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,10 +14,10 @@ import java.security.Principal;
  */
 @RestController
 @RequestMapping("/api/social")
+@RequiredArgsConstructor
 public class SocialInteractionController {
 
-    @Autowired
-    private SocialInteractionService socialService;
+    private final SocialInteractionService socialService;
 
     // API: Like / Unlike
     @PostMapping("/likes")

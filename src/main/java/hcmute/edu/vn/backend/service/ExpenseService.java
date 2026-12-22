@@ -6,7 +6,7 @@ import hcmute.edu.vn.backend.dto.ExpenseResponse;
 import hcmute.edu.vn.backend.dto.SettlementResponse;
 import hcmute.edu.vn.backend.entity.*;
 import hcmute.edu.vn.backend.repository.*;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,6 +17,7 @@ import java.time.LocalDate;
 import java.util.*;
 
 @Service
+@RequiredArgsConstructor
 public class ExpenseService {
 
     private static final BigDecimal MAX_MONEY = new BigDecimal("1000000000000");
@@ -24,20 +25,13 @@ public class ExpenseService {
             "FLIGHTS", "LODGING", "CAR_RENTAL", "TRANSIT", "FOOD", "DRINKS",
             "SIGHTSEEING", "ACTIVITIES", "SHOPPING", "GAS", "GROCERIES", "OTHER");
 
-    @Autowired
-    private ExpenseRepository expenseRepository;
-    @Autowired
-    private TripRepository tripRepository;
-    @Autowired
-    private UserRepository userRepository;
-    @Autowired
-    private TripMemberRepository tripMemberRepository;
-    @Autowired
-    private TripDestinationRepository tripDestinationRepository;
-    @Autowired
-    private TripAccessService accessService;
-    @Autowired
-    private TripActivityService activityService;
+    private final ExpenseRepository expenseRepository;
+    private final TripRepository tripRepository;
+    private final UserRepository userRepository;
+    private final TripMemberRepository tripMemberRepository;
+    private final TripDestinationRepository tripDestinationRepository;
+    private final TripAccessService accessService;
+    private final TripActivityService activityService;
 
     // ==========================================
     // HÀM HỖ TRỢ

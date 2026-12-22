@@ -1,6 +1,7 @@
 package hcmute.edu.vn.backend.controller;
 
 import hcmute.edu.vn.backend.config.ApiErrors;
+import lombok.RequiredArgsConstructor;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
 import com.google.api.client.http.javanet.NetHttpTransport;
@@ -20,7 +21,6 @@ import hcmute.edu.vn.backend.security.JwtUtils;
 import hcmute.edu.vn.backend.service.AuthService;
 import hcmute.edu.vn.backend.service.EmailNotVerifiedException;
 import hcmute.edu.vn.backend.service.VerificationCodeService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpHeaders;
@@ -34,27 +34,22 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
+@RequiredArgsConstructor
 public class AuthController {
 
     @Value("${google.client.id}")
     private String googleClientId;
 
-    @Autowired
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
 
-    @Autowired
-    private PasswordEncoder passwordEncoder;
+    private final PasswordEncoder passwordEncoder;
 
-    @Autowired
-    private JwtUtils jwtUtils;
-    @Autowired
-    private AuthService authService; // Chỉ tiêm Service vào Controller
+    private final JwtUtils jwtUtils;
+    private final AuthService authService; // Chỉ tiêm Service vào Controller
 
-    @Autowired
-    private VerificationCodeService verificationCodeService;
+    private final VerificationCodeService verificationCodeService;
 
-    @Autowired
-    private AuthRateLimiter rateLimiter;
+    private final AuthRateLimiter rateLimiter;
 
     /** Gọi quá nhiều lần: 429 + Retry-After, body là câu thông báo (frontend hiển thị trực tiếp). */
     private static ResponseEntity<String> tooMany(LimitExceededException e) {

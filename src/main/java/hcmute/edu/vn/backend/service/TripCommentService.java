@@ -7,7 +7,7 @@ import hcmute.edu.vn.backend.entity.User;
 import hcmute.edu.vn.backend.repository.TripCommentRepository;
 import hcmute.edu.vn.backend.repository.TripRepository;
 import hcmute.edu.vn.backend.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -19,20 +19,17 @@ import java.util.List;
  * chuyến không xem được trả 404 như chuyến không tồn tại để không lộ chuyến riêng tư.
  */
 @Service
+@RequiredArgsConstructor
 public class TripCommentService {
 
     static final int MAX_CONTENT = 1000;
     private static final String TRIP_NOT_FOUND = "Không tìm thấy chuyến đi";
 
-    @Autowired
-    private TripCommentRepository tripCommentRepository;
-    @Autowired
-    private TripRepository tripRepository;
-    @Autowired
-    private UserRepository userRepository;
-    @Autowired
+    private final TripCommentRepository tripCommentRepository;
+    private final TripRepository tripRepository;
+    private final UserRepository userRepository;
     @Lazy
-    private TripService tripService;
+    private final TripService tripService;
 
     public TripComment addComment(Long tripId, CommentRequest request, String userEmail) throws Exception {
         User user = userRepository.findByEmail(userEmail)

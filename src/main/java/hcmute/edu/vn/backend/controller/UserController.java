@@ -7,17 +7,17 @@ import hcmute.edu.vn.backend.dto.UpdateProfileRequest;
 import hcmute.edu.vn.backend.dto.UserMinimalDTO;
 import hcmute.edu.vn.backend.dto.UserProfileDTO;
 import hcmute.edu.vn.backend.service.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/users")
+@RequiredArgsConstructor
 public class UserController {
 
-    @Autowired
-    private UserService userService;
+    private final UserService userService;
 
     private String getCurrentUserEmail() {
         return SecurityContextHolder.getContext().getAuthentication().getName();

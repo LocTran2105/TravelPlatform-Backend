@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -46,8 +47,10 @@ public class CoverImageService {
         }
     }
 
+    @Transactional(readOnly = true)
     public void applySuggestion(Trip trip) {
-        if (trip != null) applySuggestions(List.of(trip));
+        // applySuggestions tự bỏ qua phần tử null nên không cần kiểm tra ở đây
+        applySuggestions(Collections.singletonList(trip));
     }
 
     /** Điền suggestedCoverUrl cho danh sách tóm tắt (trang cá nhân). Truy vấn thư viện tối đa 1 lần. */

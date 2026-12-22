@@ -2,6 +2,7 @@ package hcmute.edu.vn.backend.config;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.util.StringUtils;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -19,7 +20,7 @@ public class CorsConfig implements WebMvcConfigurer {
     public CorsConfig(@Value("${app.cors.allowed-origins:http://localhost:5173}") String origins) {
         this.allowedOrigins = Arrays.stream(origins.split(","))
                 .map(String::trim)
-                .map(origin -> origin.replaceAll("/+$", ""))
+                .map(origin -> StringUtils.trimTrailingCharacter(origin, '/'))
                 .filter(origin -> !origin.isEmpty())
                 .toArray(String[]::new);
     }

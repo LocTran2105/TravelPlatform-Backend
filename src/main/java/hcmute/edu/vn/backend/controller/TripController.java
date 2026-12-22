@@ -9,7 +9,7 @@ import hcmute.edu.vn.backend.dto.TripVisibilityRequest;
 import hcmute.edu.vn.backend.service.TripAccessException;
 import hcmute.edu.vn.backend.service.CoverImageService;
 import hcmute.edu.vn.backend.service.TripService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,13 +20,12 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/trips")
+@RequiredArgsConstructor
 public class TripController {
 
-    @Autowired
-    private TripService tripService;
+    private final TripService tripService;
 
-    @Autowired
-    private CoverImageService coverImageService;
+    private final CoverImageService coverImageService;
 
     // API 1: Tạo chuyến đi mới
     @PostMapping
