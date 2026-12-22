@@ -1,4 +1,5 @@
-# Phat hien cua gitleaks da kiem tra va xac nhan KHONG phai khoa that (CI/CD chang 4 bo qua cac dong nay).
+# Phat hien cua gitleaks da kiem tra (CI/CD chang 4 bo qua cac dong nay): 10 dong khong phai khoa that,
+# 1 dong la khoa Cloudinary that da thu hoi (muc cuoi tep).
 # Moi dong: fingerprint = commit:file:rule:dong. Them dong moi phai ghi ly do va nguoi kiem tra.
 # Kiem tra ngay 13/12/2026.
 
