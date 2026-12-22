@@ -3,7 +3,6 @@ package hcmute.edu.vn.backend.service;
 import com.cloudinary.Cloudinary;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -156,9 +155,7 @@ public class CloudinaryService {
             return "travel-platform";
         }
 
-        String folder = folderName.trim()
-                .replace('\\', '/');
-        folder = StringUtils.trimLeadingCharacter(StringUtils.trimTrailingCharacter(folder, '/'), '/');
+        String folder = stripSlashes(folderName.trim().replace('\\', '/'));
 
         if (!folder.matches("[a-zA-Z0-9/_-]+")) {
             throw new IllegalArgumentException(
@@ -167,5 +164,14 @@ public class CloudinaryService {
         }
 
         return folder;
+    }
+
+    /** Bỏ các dấu '/' ở đầu và cuối (không dùng regex để tránh quay lui). */
+    static String stripSlashes(String value) {
+        int start = 0;
+        int end = value.length();
+        while (start < end && value.charAt(start) == '/') start++;
+        while (end > start && value.charAt(end - 1) == '/') end--;
+        return value.substring(start, end);
     }
 }
