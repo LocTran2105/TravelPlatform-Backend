@@ -39,8 +39,12 @@ public class PartnerApplicationService {
     private static final Pattern PHONE_PATTERN =
             Pattern.compile("^(0|\\+84)\\d{9,10}$");
 
+    /**
+     * Email liên hệ: tên miền gồm các nhãn không rỗng ngăn bởi dấu chấm. Nhãn không chứa dấu chấm nên
+     * biểu thức không quay lui theo cấp đa thức (cảnh báo CodeQL "Polynomial regular expression").
+     */
     private static final Pattern EMAIL_PATTERN =
-            Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+            Pattern.compile("^[^\\s@]+@[^\\s@.]+(\\.[^\\s@.]+)+$");
 
     private static final List<String> ACTIVE_STATUSES =
             List.of("PENDING", "APPROVED");

@@ -141,7 +141,8 @@ public class TripService {
 
         // --- BƯỚC B: TỰ ĐỘNG SINH CÁC NGÀY (TRIP_DAYS) ---
         if (request.getStartDate() != null && request.getEndDate() != null) {
-            long totalDays = ChronoUnit.DAYS.between(request.getStartDate(), request.getEndDate()) + 1;
+            // Đã kiểm tra ở trên: tối đa MAX_TRIP_DAYS ngày, nên ép về int an toàn (biến đếm cùng kiểu với cận)
+            int totalDays = Math.toIntExact(ChronoUnit.DAYS.between(request.getStartDate(), request.getEndDate()) + 1);
 
             for (int i = 0; i < totalDays; i++) {
                 TripDay day = new TripDay();
