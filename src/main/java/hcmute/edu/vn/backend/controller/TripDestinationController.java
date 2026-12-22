@@ -6,7 +6,7 @@ import hcmute.edu.vn.backend.dto.ItineraryOrderRequest;
 import hcmute.edu.vn.backend.service.TripAccessException;
 import hcmute.edu.vn.backend.service.TripAccessService;
 import hcmute.edu.vn.backend.service.TripDestinationService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,13 +14,12 @@ import java.security.Principal;
 
 @RestController
 @RequestMapping("/api/trips/days") // Base URL trỏ thẳng vào các Day
+@RequiredArgsConstructor
 public class TripDestinationController {
 
-    @Autowired
-    private TripDestinationService tripDestinationService;
+    private final TripDestinationService tripDestinationService;
 
-    @Autowired
-    private TripAccessService accessService;
+    private final TripAccessService accessService;
 
     // API: Thêm điểm đến (Destination) vào một Ngày cụ thể
     @PostMapping("/{dayId}/destinations")

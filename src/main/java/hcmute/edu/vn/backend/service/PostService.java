@@ -81,7 +81,7 @@ public class PostService {
      * Quyền hiển thị được kiểm tra trước khi lưu: giá trị lạ trả về 400
      * thay vì để DB ném lỗi CHECK constraint (500).
      */
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public Post createPost(
             String email,
             String caption,

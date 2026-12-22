@@ -1,6 +1,7 @@
 package hcmute.edu.vn.backend.service;
 
 import hcmute.edu.vn.backend.entity.TripDay;
+import lombok.RequiredArgsConstructor;
 import java.util.Objects;
 import java.util.Map;
 import java.util.LinkedHashMap;
@@ -13,7 +14,6 @@ import hcmute.edu.vn.backend.dto.TripSummaryResponse;
 import hcmute.edu.vn.backend.entity.*;
 import hcmute.edu.vn.backend.repository.*;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -22,37 +22,28 @@ import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 @Service
+@RequiredArgsConstructor
 public class TripService {
 
-    @Autowired
-    private TripRepository tripRepository;
+    private final TripRepository tripRepository;
 
-    @Autowired
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
 
-    @Autowired
-    private TripDayRepository tripDayRepository;
+    private final TripDayRepository tripDayRepository;
 
-    @Autowired
-    private TripDestinationRepository tripDestinationRepository;
+    private final TripDestinationRepository tripDestinationRepository;
 
-    @Autowired
-    private TripMemberRepository tripMemberRepository;
+    private final TripMemberRepository tripMemberRepository;
 
-    @Autowired
-    private FollowRepository followRepository;
+    private final FollowRepository followRepository;
 
-    @Autowired
-    private TripInvitationService invitationService;
+    private final TripInvitationService invitationService;
 
-    @Autowired
-    private TripAccessService accessService;
+    private final TripAccessService accessService;
 
-    @Autowired
-    private TripActivityService activityService;
+    private final TripActivityService activityService;
 
-    @Autowired
-    private TripCloneService tripCloneService;
+    private final TripCloneService tripCloneService;
 
     private static final Set<String> VISIBILITIES =
             Set.of("PUBLIC", "FOLLOWERS", "FRIENDS", "PRIVATE");

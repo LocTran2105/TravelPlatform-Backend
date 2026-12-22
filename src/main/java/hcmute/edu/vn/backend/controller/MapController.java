@@ -4,7 +4,7 @@ import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.dto.AlertRequest;
 import hcmute.edu.vn.backend.dto.CustomPlaceRequest;
 import hcmute.edu.vn.backend.service.MapService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,10 +12,10 @@ import java.security.Principal;
 
 @RestController
 @RequestMapping("/api/map")
+@RequiredArgsConstructor
 public class MapController {
 
-    @Autowired
-    private MapService mapService;
+    private final MapService mapService;
 
     // ================= CUSTOM PLACES =================
     @PostMapping("/places")

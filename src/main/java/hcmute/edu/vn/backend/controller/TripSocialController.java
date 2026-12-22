@@ -5,7 +5,7 @@ import hcmute.edu.vn.backend.dto.CommentRequest;
 import hcmute.edu.vn.backend.dto.ReviewRequest;
 import hcmute.edu.vn.backend.service.TripCommentService;
 import hcmute.edu.vn.backend.service.TripReviewService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,13 +13,12 @@ import java.security.Principal;
 
 @RestController
 @RequestMapping("/api/trips/{tripId}")
+@RequiredArgsConstructor
 public class TripSocialController {
 
-    @Autowired
-    private TripReviewService tripReviewService;
+    private final TripReviewService tripReviewService;
 
-    @Autowired
-    private TripCommentService tripCommentService;
+    private final TripCommentService tripCommentService;
 
     // ============ REVIEWS ============
     @PostMapping("/reviews")

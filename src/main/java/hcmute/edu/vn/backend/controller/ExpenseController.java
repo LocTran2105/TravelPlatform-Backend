@@ -4,7 +4,7 @@ import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.dto.ExpenseRequest;
 import hcmute.edu.vn.backend.service.ExpenseService;
 import hcmute.edu.vn.backend.service.TripAccessException;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,10 +12,10 @@ import java.security.Principal;
 
 @RestController
 @RequestMapping("/api/trips/{tripId}/expenses")
+@RequiredArgsConstructor
 public class ExpenseController {
 
-    @Autowired
-    private ExpenseService expenseService;
+    private final ExpenseService expenseService;
 
     // API: Dữ liệu tab Ngân sách (danh sách chi phí + thành viên + người dùng hiện tại)
     @GetMapping

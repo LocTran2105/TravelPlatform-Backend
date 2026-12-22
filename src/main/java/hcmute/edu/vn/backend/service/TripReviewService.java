@@ -8,7 +8,7 @@ import hcmute.edu.vn.backend.entity.User;
 import hcmute.edu.vn.backend.repository.TripRepository;
 import hcmute.edu.vn.backend.repository.TripReviewRepository;
 import hcmute.edu.vn.backend.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -27,6 +27,7 @@ import java.util.Set;
  * SAU KHI chuyến đi kết thúc. Mỗi người một đánh giá (gửi lại = sửa). Ai xem được chuyến đi thì xem được đánh giá.
  */
 @Service
+@RequiredArgsConstructor
 public class TripReviewService {
 
     private static final int MAX_COMMENT = 1000;
@@ -34,19 +35,14 @@ public class TripReviewService {
     /** Người chỉ xem không tính là đã tham gia chuyến đi. */
     private static final Set<String> REVIEWER_ROLES = Set.of("OWNER", "EDITOR", "MEMBER");
 
-    @Autowired
-    private TripReviewRepository tripReviewRepository;
-    @Autowired
-    private TripRepository tripRepository;
-    @Autowired
-    private UserRepository userRepository;
-    @Autowired
-    private TripAccessService accessService;
-    @Autowired
+    private final TripReviewRepository tripReviewRepository;
+    private final TripRepository tripRepository;
+    private final UserRepository userRepository;
+    private final TripAccessService accessService;
     @Lazy
-    private TripService tripService;
+    private final TripService tripService;
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public ReviewResponse addOrUpdateReview(Long tripId, ReviewRequest request, String userEmail) throws Exception {
         Byte rating = request == null ? null : request.getRating();
         if (rating == null || rating < 1 || rating > 5) {

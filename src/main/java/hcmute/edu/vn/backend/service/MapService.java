@@ -8,20 +8,18 @@ import hcmute.edu.vn.backend.entity.User;
 import hcmute.edu.vn.backend.repository.AlertRepository;
 import hcmute.edu.vn.backend.repository.CustomPlaceRepository;
 import hcmute.edu.vn.backend.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class MapService {
 
-    @Autowired
-    private CustomPlaceRepository customPlaceRepository;
-    @Autowired
-    private AlertRepository alertRepository;
-    @Autowired
-    private UserRepository userRepository;
+    private final CustomPlaceRepository customPlaceRepository;
+    private final AlertRepository alertRepository;
+    private final UserRepository userRepository;
 
     // --- XỬ LÝ ĐỊA ĐIỂM TÙY CHỈNH ---
     public CustomPlace addCustomPlace(CustomPlaceRequest request, String userEmail) throws Exception {

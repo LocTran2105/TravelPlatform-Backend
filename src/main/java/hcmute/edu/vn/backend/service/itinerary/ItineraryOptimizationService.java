@@ -40,7 +40,8 @@ public class ItineraryOptimizationService {
     public static final String STATUS_UNCHANGED = "UNCHANGED";
     public static final String STATUS_SKIPPED = "SKIPPED";
 
-    private static final Pattern TIME_RANGE = Pattern.compile("^\\s*(\\d{1,2}):(\\d{2})\\s*(?:-\\s*(\\d{1,2}):(\\d{2}))?\\s*$");
+    // Khoảng trắng hai đầu được cắt bằng trim() trước khi so khớp, nên biểu thức không quay lui
+    private static final Pattern TIME_RANGE = Pattern.compile("^(\\d{1,2}):(\\d{2})(?:\\s*-\\s*(\\d{1,2}):(\\d{2}))?$");
     private static final Pattern APPLY_TIME = Pattern.compile("^\\d{2}:\\d{2} - \\d{2}:\\d{2}$");
     private static final String[] WEEKDAY_LABELS = {"", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật"};
     private static final double MOVE_MIN_SAVED_MINUTES = 10;
@@ -246,7 +247,7 @@ public class ItineraryOptimizationService {
 
         Integer fixedStart = null;
         Integer fixedDwell = null;
-        Matcher m = TIME_RANGE.matcher(dest.getTimeRange() == null ? "" : dest.getTimeRange());
+        Matcher m = TIME_RANGE.matcher(dest.getTimeRange() == null ? "" : dest.getTimeRange().trim());
         if (m.matches()) {
             fixedStart = Integer.parseInt(m.group(1)) * 60 + Integer.parseInt(m.group(2));
             if (m.group(3) != null) {

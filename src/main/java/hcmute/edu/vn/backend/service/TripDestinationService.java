@@ -9,7 +9,7 @@ import hcmute.edu.vn.backend.entity.TripDestination;
 import hcmute.edu.vn.backend.repository.PlaceRepository; // Thêm repo này
 import hcmute.edu.vn.backend.repository.TripDayRepository;
 import hcmute.edu.vn.backend.repository.TripDestinationRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,21 +27,17 @@ import java.util.Set;
 import java.util.Objects;
 
 @Service
+@RequiredArgsConstructor
 public class TripDestinationService {
-    @Autowired
-    private TripDestinationRepository tripDestinationRepository;
+    private final TripDestinationRepository tripDestinationRepository;
 
-    @Autowired
-    private TripDayRepository tripDayRepository;
+    private final TripDayRepository tripDayRepository;
 
-    @Autowired
-    private TripAccessService accessService;
+    private final TripAccessService accessService;
 
-    @Autowired
-    private TripActivityService activityService;
+    private final TripActivityService activityService;
 
-    @Autowired
-    private PlaceRepository placeRepository; // Inject thêm PlaceRepository
+    private final PlaceRepository placeRepository; // Inject thêm PlaceRepository
 
     @Transactional(rollbackFor = Exception.class)
     public TripDestination addDestinationToDay(Long dayId, DestinationRequest request, String userEmail) throws Exception {

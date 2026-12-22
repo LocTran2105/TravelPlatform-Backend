@@ -4,7 +4,7 @@ import hcmute.edu.vn.backend.entity.Trip;
 import hcmute.edu.vn.backend.entity.TripDay;
 import hcmute.edu.vn.backend.repository.TripDayRepository;
 import hcmute.edu.vn.backend.repository.TripRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
@@ -14,18 +14,15 @@ import java.util.List;
 import java.util.Objects;
 
 @Service
+@RequiredArgsConstructor
 public class TripDayService {
-    @Autowired
-    private TripDayRepository tripDayRepository;
+    private final TripDayRepository tripDayRepository;
 
-    @Autowired
-    private TripRepository tripRepository;
+    private final TripRepository tripRepository;
 
-    @Autowired
-    private TripAccessService accessService;
+    private final TripAccessService accessService;
 
-    @Autowired
-    private TripActivityService activityService;
+    private final TripActivityService activityService;
 
     @Transactional(rollbackFor = Exception.class)
     public TripDay addDayToTrip(Long tripId, Integer dayNumber, LocalDate dayDate, String userEmail) throws Exception {

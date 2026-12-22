@@ -3,6 +3,7 @@ package hcmute.edu.vn.backend.service;
 import com.cloudinary.Cloudinary;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -156,8 +157,8 @@ public class CloudinaryService {
         }
 
         String folder = folderName.trim()
-                .replace('\\', '/')
-                .replaceAll("^/+|/+$", "");
+                .replace('\\', '/');
+        folder = StringUtils.trimLeadingCharacter(StringUtils.trimTrailingCharacter(folder, '/'), '/');
 
         if (!folder.matches("[a-zA-Z0-9/_-]+")) {
             throw new IllegalArgumentException(

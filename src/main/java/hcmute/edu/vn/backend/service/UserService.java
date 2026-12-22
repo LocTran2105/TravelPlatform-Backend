@@ -8,7 +8,7 @@ import hcmute.edu.vn.backend.entity.EmailVerificationCode;
 import hcmute.edu.vn.backend.entity.User;
 import hcmute.edu.vn.backend.repository.FollowRepository;
 import hcmute.edu.vn.backend.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,28 +16,22 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 public class UserService {
 
-    @Autowired
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
 
-    @Autowired
-    private PasswordEncoder passwordEncoder;
+    private final PasswordEncoder passwordEncoder;
 
-    @Autowired
-    private FollowRepository followRepository;
+    private final FollowRepository followRepository;
 
-    @Autowired
-    private VerificationCodeService verificationCodeService;
+    private final VerificationCodeService verificationCodeService;
 
-    @Autowired
-    private MailService mailService;
+    private final MailService mailService;
 
-    @Autowired
-    private hcmute.edu.vn.backend.security.JwtUtils jwtUtils;
+    private final hcmute.edu.vn.backend.security.JwtUtils jwtUtils;
 
-    @Autowired
-    private CloudinaryService cloudinaryService;
+    private final CloudinaryService cloudinaryService;
 
     // 1. Lấy thông tin User
     public UserProfileDTO getUserProfile(String email) throws Exception {
@@ -145,7 +139,8 @@ public class UserService {
     }
 
     /** Bước 2: nhập đúng mã thì áp dụng mật khẩu mới và gửi email thông báo. */
-    @Transactional
+    // Cố ý: checked Exception (sai mã) vẫn commit để lưu số lần nhập sai; RuntimeException thì rollback như mặc định.
+    @Transactional(rollbackFor = RuntimeException.class, noRollbackFor = Exception.class)
     public String confirmPasswordChange(String email, String code) throws Exception {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new Exception("Không tìm thấy người dùng"));

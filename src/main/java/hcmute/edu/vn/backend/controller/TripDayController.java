@@ -4,7 +4,7 @@ import hcmute.edu.vn.backend.config.ApiErrors;
 import hcmute.edu.vn.backend.service.TripAccessException;
 import hcmute.edu.vn.backend.service.TripAccessService;
 import hcmute.edu.vn.backend.service.TripDayService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,13 +13,12 @@ import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/api/trips") // Vẫn giữ base URL này để URL API là /api/trips/{tripId}/days
+@RequiredArgsConstructor
 public class TripDayController {
 
-    @Autowired
-    private TripDayService tripDayService;
+    private final TripDayService tripDayService;
 
-    @Autowired
-    private TripAccessService accessService;
+    private final TripAccessService accessService;
 
     // API: Thêm một ngày (Day) vào chuyến đi
     @PostMapping("/{tripId}/days")
